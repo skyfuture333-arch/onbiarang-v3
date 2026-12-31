@@ -8,12 +8,12 @@
     },
     {
       "label": "CBOE VIX",
-      "value": "16.82",
+      "value": "17.58",
       "sub": "자동 갱신 (2026-12-31)"
     },
     {
       "label": "달러 인덱스 (DXY)",
-      "value": "107.22",
+      "value": "107.15",
       "sub": "자동 갱신 (2026-12-31)"
     },
     {
@@ -43,8 +43,6 @@
     }
   ],
   "calendarEvents": [],
-  "updatedAt": "2026-12-31T17:27:40+09:00",
-  "extraRatios": {
-    "krwUsd": 1329.4
-  }
+  "updatedAt": "2026-12-31T17:38:51+09:00",
+  "extraRatios": {}
 }
