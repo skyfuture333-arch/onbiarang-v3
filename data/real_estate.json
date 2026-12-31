@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T18:13:39+09:00",
+  "updatedAt": "2026-12-31T18:58:22+09:00",
   "youtube": [
     {
       "channel": "부읽남TV",
@@ -317,6 +317,16 @@
     },
     {
       "category": "교통망·개발계획",
+      "source": "한국경제",
+      "title": "\"서울도 광명도 너무 비싸\"…'가성비 준서울'로 급부상한 곳 [철길옆집]",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5NS0xCTjdrdXZFMXd2SzhDRUFhNzRrR1ltUVlzUl9kVHQ5Y3RfZ0xNNmJYeldQcXk1bDNoWjRfS0pJTUo4Vi05U3JUc1BEWG1tZjNEOUNwU0cyZw?oc=5",
+      "date": "Sun, 16 Aug 2026",
+      "domains": [
+        19
+      ]
+    },
+    {
+      "category": "교통망·개발계획",
       "source": "머니투데이",
       "title": "[챗집피티]\"서울역까지 5분\"…다시 시동 건 '1조' 용산 서계동 재개발",
       "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9hbUx3U3AxcUhoY05CN19xOWtMOVFDOGJjT3J4SUlFZTNEcHgwRmVnU3N5LUxmVzNTSDQ5djJ4RzcyMUlxb1pXclZuQkliTzQxeWNXTFM1MkRmUzZ0OXdKcHlrTHliRUxTb2fSAW9BVV95cUxPcGVacksxTEgwZmQwT1I5QkxnTjlJYmtCcFZ4T1ZBbmFURkpMdzY4aS1wRHplQTZDRW9KS0JXcG1EcDhjNkdzcWdxTU9FbjU0QmRBYWpoUEFpNjFEMXdhVnBDZjB4aFVlWlBtZlF6SFE?oc=5",
@@ -341,16 +351,6 @@
       "title": "\"서울만 있는 게 아니다\"…부천 집값 1·3기 신도시 호재에 '들썩'",
       "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5JSDYxUVRNXzhTY0NDT1ZYMW5JcFAxdHBIeXlkMkFsX0tKOUxKc2lpLUdOODNFSGN6WjZUVWlzT1lfZlZTZ3FjdmRMWVo3SWZpSHZRUk9kdGhTNVFlVGc?oc=5",
       "date": "Sun, 30 Aug 2026",
-      "domains": [
-        19
-      ]
-    },
-    {
-      "category": "교통망·개발계획",
-      "source": "청년일보",
-      "title": "GTX 개통이 집값 보증수표(?)…'반짝효과' 이면에 조정 속출",
-      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5VMlREWnlHcEpoQ0xzcExHQ2VEN2JfQm95Y2FXUTRVSXB5Vm5wcGxiLUhmeF8xZXNITFluSHdpTlVYV0c3SUNybG5aX3JwaFUwVEMyMjNHUksweU0td3RfTGxHZkl5dmc?oc=5",
-      "date": "Sat, 04 Oct 2025",
       "domains": [
         19
       ]
