@@ -1,6 +1,6 @@
 {
   "version": "3.8.0",
-  "updatedAt": "2026-12-31T19:10:23+09:00",
+  "updatedAt": "2026-12-31T19:15:19+09:00",
   "macro": [
     {
       "label": "미국 10년물 국채",
@@ -14,18 +14,18 @@
     },
     {
       "label": "CBOE VIX",
-      "value": "17.61",
-      "rawValue": 17.61,
-      "changePct": 4.7,
-      "chg1w": 12.31,
-      "chg1m": -4.19,
+      "value": "17.58",
+      "rawValue": 17.58,
+      "changePct": 4.52,
+      "chg1w": 12.12,
+      "chg1m": -4.35,
       "ticker": "^VIX",
       "sub": "자동 갱신 (2026-12-31)"
     },
     {
       "label": "달러 인덱스 (DXY)",
       "value": "106.95",
-      "rawValue": 106.949,
+      "rawValue": 106.948,
       "changePct": -0.05,
       "chg1w": 0.54,
       "chg1m": 2.01,
@@ -74,22 +74,22 @@
     },
     {
       "label": "원/달러 환율",
-      "value": "1,330.66원",
-      "rawValue": 1330.66,
-      "changePct": 0.01,
-      "chg1w": -0.42,
-      "chg1m": 0.24,
+      "value": "1,331.08원",
+      "rawValue": 1331.08,
+      "changePct": 0.04,
+      "chg1w": -0.39,
+      "chg1m": 0.27,
       "ticker": "KRW=X",
       "sub": "자동 갱신 (2026-12-31)"
     }
   ],
   "extraRatios": {
     "copperGoldRatio": 0.00171,
-    "krwUsd": 1330.7
+    "krwUsd": 1331.1
   },
   "krDirection": {
     "light": "RED",
-    "score": -61,
+    "score": -62,
     "label": "🔴 약세 경계 (하락 출발·변동성 주의)",
     "action": "오전 장 급락 추격 매수 금지, 현금 비중 유지 및 지지선 확인 우선",
     "reasons": [
@@ -130,8 +130,8 @@
       },
       {
         "label": "원/달러 환율",
-        "value": "1,330.66원",
-        "changePct": 0.01,
+        "value": "1,331.08원",
+        "changePct": 0.04,
         "date": "2026-12-31"
       }
     ]
@@ -403,10 +403,10 @@
       "flag": "🇬🇧",
       "name": "영국 FTSE 100",
       "ticker": "^FTSE",
-      "price": 10942.92,
-      "chg1d": -0.05,
-      "chg1w": 1.3,
-      "chg1m": 1.46,
+      "price": 10947.12,
+      "chg1d": -0.01,
+      "chg1w": 1.34,
+      "chg1m": 1.5,
       "date": "2026-12-31",
       "yahooUrl": "https://finance.yahoo.com/quote/%5EFTSE",
       "naverUrl": "https://m.stock.naver.com/worldstock/index/.FTSE/total"
