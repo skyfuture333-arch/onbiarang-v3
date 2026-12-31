@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>온비아랑 데이터창고 v3.7 — 투자·자산관리 나침반</title>
+<title>온비아랑 데이터창고 v3.7.1 — 투자·자산관리 나침반</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -429,6 +429,43 @@
   @media (max-width: 900px) { .re-pill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 520px) { .re-pill-grid { grid-template-columns: 1fr; } }
 
+
+  /* v3.7.1: Custom Reorderable Tabs (Drag & Drop + Mobile Order Modal + Sleek Scrollbar) */
+  .nav-wrap::-webkit-scrollbar { height: 5px; }
+  .nav-wrap::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+  .nav-wrap::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); border-radius: 999px; }
+  .nav-wrap::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.75); }
+  .nav-btn { position: relative; user-select: none; }
+  .nav-btn[draggable="true"] { cursor: grab; }
+  .nav-btn[draggable="true"]:active { cursor: grabbing; }
+  .nav-btn.dragging { opacity: 0.4; }
+  .nav-btn.drag-over-left { box-shadow: inset 3px 0 0 #60A5FA; background: rgba(96,165,250,0.16); }
+  .nav-btn.drag-over-right { box-shadow: inset -3px 0 0 #60A5FA; background: rgba(96,165,250,0.16); }
+  .order-list {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: 55vh; overflow-y: auto; padding-right: 4px;
+  }
+  .order-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; font-size: 13px; cursor: grab;
+  }
+  .order-row.dragging { opacity: 0.45; border-style: dashed; }
+  .order-row.drag-over { border-color: var(--accent); background: var(--accent-soft); }
+  .order-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .order-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    background: var(--card); border: 1px solid var(--border); color: var(--muted); flex-shrink: 0;
+  }
+  .order-btns { display: flex; gap: 4px; flex-shrink: 0; }
+  .order-btns button {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .order-btns button:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .order-btns button:disabled { opacity: 0.35; cursor: not-allowed; }
+
 </style>
 </head>
 <body>
@@ -436,7 +473,7 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-badge">온비아랑 v3.7</div>
+      <div class="brand-badge">온비아랑 v3.7.1</div>
       <div>
         <div class="brand-title">투자·자산관리 데이터창고</div>
         <div class="brand-sub">주식·ETF·매크로·부동산 30년 사이클 · 자산+가계부 올인원</div>
@@ -447,6 +484,7 @@
       <div class="clock-pill"><span class="dot dot-g"></span>뉴욕 EST <strong id="clockEST">--:--:--</strong> <span id="statusUS" class="muted">점검중</span></div>
     </div>
     <div class="top-actions">
+      <button class="btn-top" onclick="openNavOrderModal()" title="상단 메뉴 순서를 자유롭게 변경">⚙️ 메뉴 순서</button>
       <button class="btn-top" onclick="openGasModal()">☁️ 시트 연동</button>
       <button class="btn-top" onclick="toggleTheme()" id="themeBtn">🌙 다크</button>
     </div>
@@ -1404,6 +1442,25 @@
       <button class="btn-primary" onclick="saveGasUrl()">저장 및 시트 동기화</button>
     </div>
     <div id="gasStatusMsg" class="small mt8 muted"></div>
+  </div>
+</div>
+
+<!-- Nav Order Modal (v3.7.1: PC Drag & Mobile Button Reorder) -->
+<div id="navOrderModal" class="modal-bg" onclick="if(event.target===this)closeNavOrderModal()">
+  <div class="modal" style="max-width:500px;">
+    <div class="card-title">
+      <span>⚙️ 상단 메뉴 순서 변경 (노트북 · 모바일)</span>
+      <button class="chip" onclick="closeNavOrderModal()">닫기</button>
+    </div>
+    <div class="small muted mb12">
+      원하는 메뉴를 <strong>드래그</strong>하거나 오른쪽 <strong>▲ / ▼ / 2번(오늘 옆)</strong> 버튼으로 이동하세요. 변경 즉시 상단 메뉴에 반영되고 브라우저에 자동 저장됩니다.<br>
+      <span style="color:var(--accent);font-weight:700;">💡 팁:</span> PC에서는 상단 메뉴바의 탭 자체를 마우스로 끌어다 놓아도 바로 이동됩니다!
+    </div>
+    <div id="navOrderList" class="order-list"></div>
+    <div class="row-between mt12">
+      <button class="chip" onclick="resetNavOrder()">↺ 기본 순서 초기화</button>
+      <button class="btn-primary" onclick="closeNavOrderModal()">완료</button>
+    </div>
   </div>
 </div>
 
@@ -2997,7 +3054,7 @@ function autoPushFinanceSilent() {
 }
 
 function exportFinanceJson() {
-  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), assets: getAssets(), budget: getBudget() }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), assets: getAssets(), budget: getBudget(), tabOrder: getCurrentNavOrder() }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'onbiarang_my_assets_budget_backup_' + new Date().toISOString().slice(0,10) + '.json';
@@ -3013,6 +3070,7 @@ function importFinanceJson(ev) {
       const data = JSON.parse(reader.result);
       if (Array.isArray(data.assets)) saveAssets(data.assets);
       if (Array.isArray(data.budget)) saveBudget(data.budget);
+      if (Array.isArray(data.tabOrder) && data.tabOrder.length) { applyNavOrder(data.tabOrder); saveNavOrder(data.tabOrder); }
       renderFinanceAll();
       alert('✅ JSON 파일 불러오기 완료! ([☁️ 지금 시트에 저장]을 누르면 모바일에도 바로 동기화됩니다.)');
     } catch (e) {
@@ -3432,6 +3490,207 @@ function initRealEstateStatic() {
   renderReMedia('all');
 }
 
+
+// ============================================================
+// v3.7.1 ENGINE: Custom Reorderable Top Navigation Tabs (PC Drag + Mobile Modal)
+// ============================================================
+const NAV_ORDER_KEY = 'onbiarang_tab_order_v37';
+let DEFAULT_NAV_ORDER = [];
+let draggedNavTab = null;
+
+function getCurrentNavOrder() {
+  return Array.from(document.querySelectorAll('#mainNav .nav-btn')).map(b => b.dataset.tab);
+}
+
+function saveNavOrder(orderArr) {
+  try { localStorage.setItem(NAV_ORDER_KEY, JSON.stringify(orderArr)); } catch (e) {}
+}
+
+function applyNavOrder(orderArr) {
+  const nav = document.getElementById('mainNav');
+  if (!nav || !Array.isArray(orderArr) || !orderArr.length) return;
+  const map = {};
+  Array.from(nav.querySelectorAll('.nav-btn')).forEach(btn => { map[btn.dataset.tab] = btn; });
+  const placed = new Set();
+  orderArr.forEach(tab => {
+    if (map[tab]) {
+      nav.appendChild(map[tab]);
+      placed.add(tab);
+    }
+  });
+  // Append any newly added tabs that weren't in saved order yet
+  Object.keys(map).forEach(tab => {
+    if (!placed.has(tab)) nav.appendChild(map[tab]);
+  });
+}
+
+function clearNavDragClasses() {
+  document.querySelectorAll('#mainNav .nav-btn').forEach(b => {
+    b.classList.remove('dragging', 'drag-over-left', 'drag-over-right');
+  });
+}
+
+function initNavDragAndOrder() {
+  const nav = document.getElementById('mainNav');
+  const wrap = document.querySelector('.nav-wrap');
+  if (!nav) return;
+
+  DEFAULT_NAV_ORDER = getCurrentNavOrder();
+
+  // Restore saved user order
+  try {
+    const saved = JSON.parse(localStorage.getItem(NAV_ORDER_KEY) || 'null');
+    if (Array.isArray(saved) && saved.length) applyNavOrder(saved);
+  } catch (e) {}
+
+  // Enable direct Drag & Drop on top nav buttons
+  nav.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.setAttribute('draggable', 'true');
+    btn.title = '클릭: 이동 · 드래그: 메뉴 순서 변경';
+
+    btn.addEventListener('dragstart', e => {
+      draggedNavTab = btn.dataset.tab;
+      btn.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', draggedNavTab); } catch (err) {}
+    });
+
+    btn.addEventListener('dragover', e => {
+      if (!draggedNavTab || draggedNavTab === btn.dataset.tab) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const rect = btn.getBoundingClientRect();
+      const isLeft = (e.clientX - rect.left) < rect.width / 2;
+      btn.classList.toggle('drag-over-left', isLeft);
+      btn.classList.toggle('drag-over-right', !isLeft);
+    });
+
+    btn.addEventListener('dragleave', () => {
+      btn.classList.remove('drag-over-left', 'drag-over-right');
+    });
+
+    btn.addEventListener('drop', e => {
+      e.preventDefault();
+      if (!draggedNavTab || draggedNavTab === btn.dataset.tab) { clearNavDragClasses(); return; }
+      const rect = btn.getBoundingClientRect();
+      const insertBefore = (e.clientX - rect.left) < rect.width / 2;
+      const srcEl = nav.querySelector(`.nav-btn[data-tab="${draggedNavTab}"]`);
+      if (srcEl) {
+        if (insertBefore) nav.insertBefore(srcEl, btn);
+        else nav.insertBefore(srcEl, btn.nextSibling);
+        saveNavOrder(getCurrentNavOrder());
+      }
+      draggedNavTab = null;
+      clearNavDragClasses();
+    });
+
+    btn.addEventListener('dragend', () => {
+      draggedNavTab = null;
+      clearNavDragClasses();
+    });
+  });
+
+  // Auto-scroll horizontal nav bar when dragging near left/right edge
+  if (wrap) {
+    wrap.addEventListener('dragover', e => {
+      if (!draggedNavTab) return;
+      const rect = wrap.getBoundingClientRect();
+      const edge = 70;
+      if (e.clientX - rect.left < edge) wrap.scrollLeft -= 18;
+      else if (rect.right - e.clientX < edge) wrap.scrollLeft += 18;
+    });
+  }
+}
+
+// Modal Controls (Touch & Precision Reorder)
+let modalDragIdx = null;
+
+function openNavOrderModal() {
+  renderNavOrderModal();
+  document.getElementById('navOrderModal').classList.add('open');
+}
+function closeNavOrderModal() {
+  document.getElementById('navOrderModal').classList.remove('open');
+}
+
+function moveNavOrderItem(fromIdx, toIdx) {
+  const order = getCurrentNavOrder();
+  if (toIdx < 0 || toIdx >= order.length || fromIdx === toIdx) return;
+  const [moved] = order.splice(fromIdx, 1);
+  order.splice(toIdx, 0, moved);
+  applyNavOrder(order);
+  saveNavOrder(order);
+  renderNavOrderModal();
+}
+
+function moveNextToToday(fromIdx) {
+  const order = getCurrentNavOrder();
+  const todayIdx = order.indexOf('today');
+  const [moved] = order.splice(fromIdx, 1);
+  const targetIdx = (todayIdx !== -1) ? (order.indexOf('today') + 1) : 1;
+  order.splice(Math.min(targetIdx, order.length), 0, moved);
+  applyNavOrder(order);
+  saveNavOrder(order);
+  renderNavOrderModal();
+}
+
+function resetNavOrder() {
+  if (!DEFAULT_NAV_ORDER.length) return;
+  applyNavOrder(DEFAULT_NAV_ORDER);
+  localStorage.removeItem(NAV_ORDER_KEY);
+  renderNavOrderModal();
+}
+
+function renderNavOrderModal() {
+  const listEl = document.getElementById('navOrderList');
+  if (!listEl) return;
+  const btns = Array.from(document.querySelectorAll('#mainNav .nav-btn'));
+  listEl.innerHTML = btns.map((btn, idx) => {
+    const isToday = btn.dataset.tab === 'today';
+    return `
+      <div class="order-row" draggable="true" data-idx="${idx}">
+        <div class="order-row-left">
+          <span class="order-num">${idx + 1}</span>
+          <span style="color:var(--muted);font-size:12px;">☰</span>
+          <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${btn.textContent.trim()}</strong>
+        </div>
+        <div class="order-btns">
+          ${!isToday ? `<button onclick="moveNextToToday(${idx})" title="오늘 탭 바로 옆으로 이동">오늘 옆</button>` : ''}
+          <button onclick="moveNavOrderItem(${idx}, 0)" ${idx === 0 ? 'disabled' : ''} title="맨 앞으로">⏫</button>
+          <button onclick="moveNavOrderItem(${idx}, ${idx - 1})" ${idx === 0 ? 'disabled' : ''} title="위로">▲</button>
+          <button onclick="moveNavOrderItem(${idx}, ${idx + 1})" ${idx === btns.length - 1 ? 'disabled' : ''} title="아래로">▼</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Bind vertical drag-and-drop inside modal
+  listEl.querySelectorAll('.order-row').forEach(row => {
+    row.addEventListener('dragstart', e => {
+      modalDragIdx = Number(row.dataset.idx);
+      row.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    row.addEventListener('dragover', e => {
+      e.preventDefault();
+      row.classList.add('drag-over');
+    });
+    row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+    row.addEventListener('drop', e => {
+      e.preventDefault();
+      const targetIdx = Number(row.dataset.idx);
+      row.classList.remove('drag-over');
+      if (modalDragIdx !== null && modalDragIdx !== targetIdx) {
+        moveNavOrderItem(modalDragIdx, targetIdx);
+      }
+      modalDragIdx = null;
+    });
+    row.addEventListener('dragend', () => {
+      modalDragIdx = null;
+      listEl.querySelectorAll('.order-row').forEach(r => r.classList.remove('dragging', 'drag-over'));
+    });
+  });
+}
+
 // Boot
 initToday();
 initDomains();
@@ -3466,6 +3725,7 @@ initTools();
   if (popEl) popEl.innerHTML = popEtfs.map(t => `<button class="chip" onclick="selectEtfTile('${t}', false)">🧬 ${t}</button>`).join('');
   selectEtfTile('VOO', false);
   initRealEstateStatic();
+  initNavDragAndOrder();
 })();
 
 </script>
