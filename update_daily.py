@@ -1,5 +1,6 @@
 import os
 import json
+import time
 import urllib.request
 from datetime import datetime, timezone, timedelta
 import yfinance as yf
@@ -74,22 +75,31 @@ def fetch_latest_close(ticker):
     return None
 
 
-def fetch_fred_csv(series_id):
-    """API 키 없이 무료 FRED 공개 CSV에서 최근 60개 관측치 수집"""
+def fetch_fred_csv(series_id, retries=2):
+    """API 키 없이 무료 FRED 공개 CSV에서 최근 60개 관측치 수집 (재시도 포함)"""
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            lines = resp.read().decode("utf-8").strip().splitlines()
-        out = []
-        for line in lines[1:]:
-            parts = line.split(",")
-            if len(parts) == 2 and parts[1] not in ("", "."):
-                out.append({"date": parts[0], "value": round(float(parts[1]), 2)})
-        return out[-60:]
-    except Exception as e:
-        print(f"[WARN] FRED {series_id} failed: {e}")
-        return []
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept": "text/csv,text/plain,*/*",
+    }
+    last_err = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                lines = resp.read().decode("utf-8").strip().splitlines()
+            out = []
+            for line in lines[1:]:
+                parts = line.split(",")
+                if len(parts) == 2 and parts[1] not in ("", "."):
+                    out.append({"date": parts[0], "value": round(float(parts[1]), 2)})
+            if out:
+                return out[-60:], None
+        except Exception as e:
+            last_err = str(e)
+            time.sleep(2)
+    print(f"[WARN] FRED {series_id} failed: {last_err}")
+    return [], last_err
 
 
 def build_history_30y():
@@ -114,19 +124,53 @@ def build_history_30y():
 
 
 def build_liquidity():
+    errors = {}
+    walcl, e1 = fetch_fred_csv("WALCL")
+    m2, e2 = fetch_fred_csv("M2SL")
+    rrp, e3 = fetch_fred_csv("RRPONTSYD")
+    tga, e4 = fetch_fred_csv("WTREGEN")
+    hy, e5 = fetch_fred_csv("BAMLH0A0HYM2")
+    ff, e6 = fetch_fred_csv("FEDFUNDS")
+
+    for k, err in [("WALCL", e1), ("M2SL", e2), ("RRPONTSYD", e3), ("WTREGEN", e4), ("BAMLH0A0HYM2", e5), ("FEDFUNDS", e6)]:
+        if err:
+            errors[k] = err
+
+    # yfinance 기반 유동성/금리/신용 보조 시계열 (FRED 일시 장애 시에도 그래프 항상 작동)
+    tnx = fetch_monthly_closes("^TNX", "2020-01-01")
+    irx = fetch_monthly_closes("^IRX", "2020-01-01")
+    hyg = fetch_monthly_closes("HYG", "2020-01-01")
+    tlt = fetch_monthly_closes("TLT", "2020-01-01")
+    dxy = fetch_monthly_closes("DX-Y.NYB", "2020-01-01")
+
+    irx_map = {x["date"]: x["close"] for x in irx}
+    yield_curve = [
+        {"date": x["date"], "value": round(x["close"] - irx_map[x["date"]], 2)}
+        for x in tnx if x["date"] in irx_map
+    ]
+    tlt_map = {x["date"]: x["close"] for x in tlt}
+    hyg_tlt_ratio = [
+        {"date": x["date"], "value": round(x["close"] / tlt_map[x["date"]], 3)}
+        for x in hyg if x["date"] in tlt_map and tlt_map[x["date"]] > 0
+    ]
+
     liq = {
         "updatedAt": NOW,
-        "fedAssets_WALCL": fetch_fred_csv("WALCL"),
-        "m2_M2SL": fetch_fred_csv("M2SL"),
-        "rrp_RRPONTSYD": fetch_fred_csv("RRPONTSYD"),
-        "tga_WTREGEN": fetch_fred_csv("WTREGEN"),
-        "hyOas_BAMLH0A0HYM2": fetch_fred_csv("BAMLH0A0HYM2"),
-        "fedFunds_FEDFUNDS": fetch_fred_csv("FEDFUNDS"),
+        "fedAssets_WALCL": walcl,
+        "m2_M2SL": m2,
+        "rrp_RRPONTSYD": rrp,
+        "tga_WTREGEN": tga,
+        "hyOas_BAMLH0A0HYM2": hy,
+        "fedFunds_FEDFUNDS": ff,
+        "backup_yieldCurve10Y3M": yield_curve,
+        "backup_hygTltRatio": hyg_tlt_ratio,
+        "backup_dxy": [{"date": x["date"], "value": x["close"]} for x in dxy],
+        "errors": errors,
     }
     try:
-        walcl_b = liq["fedAssets_WALCL"][-1]["value"] / 1000.0
-        tga_b = liq["tga_WTREGEN"][-1]["value"] / 1000.0
-        rrp_b = liq["rrp_RRPONTSYD"][-1]["value"]
+        walcl_b = walcl[-1]["value"] / 1000.0
+        tga_b = tga[-1]["value"] / 1000.0
+        rrp_b = rrp[-1]["value"]
         liq["netLiquidityLatestBillion"] = round(walcl_b - tga_b - rrp_b, 1)
     except Exception:
         liq["netLiquidityLatestBillion"] = None
@@ -134,7 +178,7 @@ def build_liquidity():
     out_path = os.path.join(DATA_DIR, "liquidity.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(liq, f, ensure_ascii=False, indent=2)
-    print(f"Saved {out_path}")
+    print(f"Saved {out_path} (FRED errors: {len(errors)})")
 
 
 def update_daily_macro():
@@ -144,7 +188,7 @@ def update_daily_macro():
             daily = json.load(f)
     except FileNotFoundError:
         daily = {
-            "version": "3.2.0",
+            "version": "3.2.1",
             "macro": [
                 {"label": "미국 10년물 국채", "value": "-", "sub": "자동 갱신"},
                 {"label": "CBOE VIX", "value": "-", "sub": "자동 갱신"},

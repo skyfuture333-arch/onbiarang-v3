@@ -690,7 +690,13 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    const tab = btn.dataset.tab;
+    document.getElementById('tab-' + tab).classList.add('active');
+    setTimeout(() => {
+      if (tab === 'cycle30') { renderCycle30Chart(); renderAssetCompare(); }
+      if (tab === 'btc') { renderBtcAndHalvings(); }
+      if (tab === 'liquidity') { renderLiquidity(); }
+    }, 30);
   });
 });
 
@@ -1086,7 +1092,7 @@ function renderCycle30Chart() {
   const checked = Array.from(document.querySelectorAll('#cycleIndexToggles input:checked')).map(el => el.value);
   const firstKey = checked.find(k => series[k] && series[k].length);
   if (!firstKey) {
-    document.getElementById('cycleStatusNote').textContent = 'ℹ️ data/history_30y.json 파일이 아직 비어 있습니다. GitHub Actions(update_daily.py)를 1회 실행하면 8대 글로벌 지수 30년 차트가 자동 표시됩니다.';
+    document.getElementById('cycleStatusNote').textContent = (location.protocol === 'file:') ? '⚠️ 로컬 파일(file://)에서는 data/history_30y.json을 읽을 수 없습니다. GitHub Pages 주소로 열어주세요.' : 'ℹ️ data/history_30y.json 파일이 아직 비어 있습니다. GitHub Actions(update_daily.py)를 1회 실행해 주세요.';
     return;
   }
   const labels = series[firstKey].map(p => p.date);
@@ -1146,29 +1152,75 @@ function renderBtcAndHalvings() {
 }
 
 function renderLiquidity() {
+  const noteEl = document.getElementById('liqStatusNote');
   if (!LIQ) {
-    document.getElementById('liqStatusNote').textContent = 'ℹ️ data/liquidity.json 파일이 아직 비어 있습니다. GitHub Actions(update_daily.py) 실행 후 FRED 지표가 자동 채워집니다.';
+    if (location.protocol === 'file:') {
+      noteEl.textContent = '⚠️ 현재 내 컴퓨터의 로컬 파일(file://)로 열려 있어 data/liquidity.json을 읽을 수 없습니다. GitHub Pages 주소(https://skyfuture333-arch.github.io/onbiarang-v3/)로 접속해 주세요.';
+    } else {
+      noteEl.textContent = 'ℹ️ data/liquidity.json을 불러오지 못했습니다. GitHub Pages 배포 완료(1~2분) 후 Ctrl+Shift+R로 새로고침해 주세요.';
+    }
     return;
   }
-  if (LIQ.netLiquidityLatestBillion != null) document.getElementById('liqNetVal').textContent = '$' + LIQ.netLiquidityLatestBillion.toLocaleString() + 'B';
-  if (LIQ.hyOas_BAMLH0A0HYM2 && LIQ.hyOas_BAMLH0A0HYM2.length) document.getElementById('liqHyVal').textContent = LIQ.hyOas_BAMLH0A0HYM2.slice(-1)[0].value + '%';
-  if (LIQ.m2_M2SL && LIQ.m2_M2SL.length) {
-    if (chM2) chM2.destroy();
-    chM2 = new Chart(document.getElementById('m2Chart'), {
-      type: 'line',
-      data: { labels: LIQ.m2_M2SL.map(x=>x.date), datasets: [{ label: 'M2 (십억 달러)', data: LIQ.m2_M2SL.map(x=>x.value), borderColor: '#0F766E', borderWidth: 2, pointRadius: 0 }] },
-      options: { responsive: true }
-    });
+  if (LIQ.netLiquidityLatestBillion != null) {
+    document.getElementById('liqNetVal').textContent = '$' + LIQ.netLiquidityLatestBillion.toLocaleString() + 'B';
+  } else if (LIQ.backup_yieldCurve10Y3M && LIQ.backup_yieldCurve10Y3M.length) {
+    const yc = LIQ.backup_yieldCurve10Y3M.slice(-1)[0].value;
+    document.getElementById('liqNetVal').textContent = (yc >= 0 ? '+' : '') + yc + '%p';
   }
-  if (LIQ.fedAssets_WALCL && LIQ.fedAssets_WALCL.length) {
-    if (chWalcl) chWalcl.destroy();
-    chWalcl = new Chart(document.getElementById('walclChart'), {
-      type: 'line',
-      data: { labels: LIQ.fedAssets_WALCL.map(x=>x.date), datasets: [{ label: 'WALCL (백만 달러)', data: LIQ.fedAssets_WALCL.map(x=>x.value), borderColor: '#1D4ED8', borderWidth: 2, pointRadius: 0 }] },
-      options: { responsive: true }
-    });
+  if (LIQ.hyOas_BAMLH0A0HYM2 && LIQ.hyOas_BAMLH0A0HYM2.length) {
+    document.getElementById('liqHyVal').textContent = LIQ.hyOas_BAMLH0A0HYM2.slice(-1)[0].value + '%';
+  } else if (LIQ.backup_hygTltRatio && LIQ.backup_hygTltRatio.length) {
+    document.getElementById('liqHyVal').textContent = 'HYG/TLT ' + LIQ.backup_hygTltRatio.slice(-1)[0].value;
   }
-  document.getElementById('liqStatusNote').textContent = '유동성 업데이트: ' + (LIQ.updatedAt || '');
+
+  // Chart 1: M2 (or fallback Yield Curve 10Y-3M)
+  const m2Ctx = document.getElementById('m2Chart');
+  if (m2Ctx) {
+    if (LIQ.m2_M2SL && LIQ.m2_M2SL.length) {
+      if (chM2) chM2.destroy();
+      chM2 = new Chart(m2Ctx, {
+        type: 'line',
+        data: { labels: LIQ.m2_M2SL.map(x=>x.date), datasets: [{ label: '미국 M2 통화량 (십억 달러)', data: LIQ.m2_M2SL.map(x=>x.value), borderColor: '#0F766E', backgroundColor: 'rgba(15,118,110,0.1)', fill: true, borderWidth: 2, pointRadius: 0 }] },
+        options: { responsive: true }
+      });
+    } else if (LIQ.backup_yieldCurve10Y3M && LIQ.backup_yieldCurve10Y3M.length) {
+      if (chM2) chM2.destroy();
+      chM2 = new Chart(m2Ctx, {
+        type: 'line',
+        data: { labels: LIQ.backup_yieldCurve10Y3M.map(x=>x.date), datasets: [{ label: '미국 장단기 금리차 10Y-3M (%p · 대체지표)', data: LIQ.backup_yieldCurve10Y3M.map(x=>x.value), borderColor: '#0F766E', borderWidth: 2, pointRadius: 0 }] },
+        options: { responsive: true }
+      });
+    }
+  }
+
+  // Chart 2: WALCL & RRP (or fallback HYG/TLT Credit Ratio)
+  const wCtx = document.getElementById('walclChart');
+  if (wCtx) {
+    if (LIQ.fedAssets_WALCL && LIQ.fedAssets_WALCL.length) {
+      if (chWalcl) chWalcl.destroy();
+      const labels = LIQ.fedAssets_WALCL.map(x=>x.date);
+      const datasets = [{ label: '연준 총자산 WALCL (조 달러)', data: LIQ.fedAssets_WALCL.map(x=>+(x.value/1000000).toFixed(2)), borderColor: '#1D4ED8', borderWidth: 2, pointRadius: 0, yAxisID: 'y' }];
+      if (LIQ.rrp_RRPONTSYD && LIQ.rrp_RRPONTSYD.length) {
+        const rrpMap = {}; LIQ.rrp_RRPONTSYD.forEach(x => rrpMap[x.date.slice(0,7)] = x.value);
+        datasets.push({ label: '역레포 RRP (십억 달러)', data: labels.map(d => rrpMap[d.slice(0,7)] ?? null), borderColor: '#D97706', borderWidth: 2, pointRadius: 0, spanGaps: true, yAxisID: 'y1' });
+      }
+      chWalcl = new Chart(wCtx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: { responsive: true, scales: { y: { position: 'left' }, y1: { position: 'right', grid: { drawOnChartArea: false } } } }
+      });
+    } else if (LIQ.backup_hygTltRatio && LIQ.backup_hygTltRatio.length) {
+      if (chWalcl) chWalcl.destroy();
+      chWalcl = new Chart(wCtx, {
+        type: 'line',
+        data: { labels: LIQ.backup_hygTltRatio.map(x=>x.date), datasets: [{ label: '신용 유동성 비율 HYG/TLT (대체지표)', data: LIQ.backup_hygTltRatio.map(x=>x.value), borderColor: '#1D4ED8', borderWidth: 2, pointRadius: 0 }] },
+        options: { responsive: true }
+      });
+    }
+  }
+
+  const errKeys = LIQ.errors ? Object.keys(LIQ.errors) : [];
+  noteEl.textContent = '유동성 업데이트: ' + (LIQ.updatedAt || '') + (errKeys.length ? ' (FRED 일시 미응답: ' + errKeys.join(', ') + ' → 대체 지표 표시)' : ' · FRED 정상 연동');
 }
 
 async function initV32ExternalData() {
