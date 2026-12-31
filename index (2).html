@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>온비아랑 데이터창고 v3.2 — 투자·자산관리 나침반</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #F8F6F1;
+    --card: #FFFFFF;
+    --card-alt: #F2EFE8;
+    --navy: #0F1D32;
+    --navy-2: #1A2D4A;
+    --text: #172030;
+    --muted: #5F6B7A;
+    --border: #E4DFD3;
+    --accent: #1D4ED8;
+    --accent-soft: #EBF2FF;
+    --green: #0F766E;
+    --green-soft: #E6F7F5;
+    --amber: #B45309;
+    --amber-soft: #FEF3C7;
+    --red: #B91C1C;
+    --red-soft: #FEE2E2;
+    --shadow: 0 2px 10px rgba(15, 29, 50, 0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #0B1220;
+    --card: #121C2E;
+    --card-alt: #19253B;
+    --navy: #080E1A;
+    --navy-2: #132036;
+    --text: #EEF2F7;
+    --muted: #9AA8BC;
+    --border: #25344E;
+    --accent: #60A5FA;
+    --accent-soft: #172A46;
+    --green: #2DD4BF;
+    --green-soft: #103235;
+    --amber: #FBBF24;
+    --amber-soft: #382A11;
+    --red: #F87171;
+    --red-soft: #3B1A1D;
+    --shadow: 0 4px 16px rgba(0,0,0,0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 40px;
+  }
+  /* Top Sticky Navy Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--navy); color: #fff;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  }
+  .topbar-inner {
+    max-width: 1400px; margin: 0 auto;
+    padding: 10px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    background: linear-gradient(135deg, #2563EB, #0F766E);
+    color: #fff; font-weight: 800; font-size: 13px;
+    padding: 6px 10px; border-radius: 8px; letter-spacing: -0.3px;
+  }
+  .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+  .brand-sub { font-size: 11px; color: #9FB2CC; }
+  .clocks { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .clock-pill {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 8px; padding: 4px 10px; font-size: 11px; display: flex; align-items: center; gap: 6px;
+  }
+  .clock-pill strong { font-size: 12px; font-variant-numeric: tabular-nums; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .dot-g { background: #34D399; } .dot-a { background: #FBBF24; } .dot-r { background: #F87171; }
+  .top-actions { display: flex; gap: 6px; align-items: center; }
+  .btn-top {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .btn-top:hover { background: rgba(255,255,255,0.2); }
+  /* Horizontal Nav */
+  .nav-wrap { background: var(--navy-2); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .nav {
+    max-width: 1400px; margin: 0 auto; padding: 0 12px;
+    display: flex; gap: 4px; white-space: nowrap;
+  }
+  .nav-btn {
+    background: transparent; color: #C5D2E3; border: none; border-bottom: 3px solid transparent;
+    padding: 11px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  .nav-btn:hover { color: #fff; }
+  .nav-btn.active { color: #fff; border-bottom-color: #60A5FA; background: rgba(255,255,255,0.06); }
+
+  /* Search Bar */
+  .search-bar-wrap {
+    max-width: 1400px; margin: 14px auto 0; padding: 0 16px;
+  }
+  .search-box {
+    display: flex; gap: 8px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px 12px; box-shadow: var(--shadow); align-items: center;
+  }
+  .search-box input {
+    flex: 1; border: none; background: transparent; color: var(--text);
+    font-size: 14px; outline: none; min-width: 0;
+  }
+  .btn-primary {
+    background: var(--navy); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  [data-theme="dark"] .btn-primary { background: #2563EB; }
+  .search-result {
+    margin-top: 8px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; box-shadow: var(--shadow); display: none;
+  }
+
+  /* Layout Container */
+  .container { max-width: 1400px; margin: 14px auto; padding: 0 16px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .grid { display: grid; gap: 14px; }
+  .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .g-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  @media (max-width: 1024px) {
+    .g-4, .g-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .g-2, .g-3, .g-4, .g-5 { grid-template-columns: 1fr; }
+    .topbar-inner { padding: 8px 12px; }
+    .clocks { width: 100%; justify-content: flex-start; }
+    .nav-btn { padding: 10px 11px; font-size: 12px; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; box-shadow: var(--shadow);
+  }
+  .card-title { font-size: 15px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; justify-content: space-between; flex-wrap: wrap; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .kpi-num { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+  .b-blue { background: var(--accent-soft); color: var(--accent); }
+  .b-green { background: var(--green-soft); color: var(--green); }
+  .b-amber { background: var(--amber-soft); color: var(--amber); }
+  .b-red { background: var(--red-soft); color: var(--red); }
+  .b-gray { background: var(--card-alt); color: var(--muted); }
+
+  /* Chips & Tags */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    background: var(--card-alt); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .chip:hover, .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  [data-theme="dark"] .chip.active { background: #2563EB; border-color: #2563EB; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  th { background: var(--card-alt); font-weight: 700; font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* 4-Step Bar */
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 768px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .step-box {
+    background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .step-box strong { font-size: 13px; display: block; }
+  .step-box span { font-size: 11px; color: var(--muted); }
+
+  /* Calendar Grid */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal-head { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 6px 0; }
+  .cal-cell {
+    background: var(--card-alt); border: 1px solid var(--border); border-radius: 8px;
+    min-height: 76px; padding: 5px; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+  }
+  .cal-cell:hover { border-color: var(--accent); }
+  .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-cell.today { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .cal-day { font-weight: 800; font-size: 11px; }
+  .cal-ev {
+    font-size: 10px; padding: 2px 4px; border-radius: 4px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; font-weight: 600;
+  }
+  .ev-us { background: var(--red-soft); color: var(--red); }
+  .ev-kr { background: var(--accent-soft); color: var(--accent); }
+  .ev-me { background: var(--green-soft); color: var(--green); }
+  @media (max-width: 640px) { .cal-cell { min-height: 54px; padding: 3px; } .cal-ev { font-size: 9px; } }
+
+  /* Periodic Table Grid */
+  .pt-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 900px) { .pt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .pt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .pt-tile {
+    border-radius: 10px; padding: 10px; color: #fff; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: space-between; min-height: 82px;
+  }
+  .pt-core { background: #1E6B52; } .pt-inc { background: #9A6B16; } .pt-sec { background: #1D4ED8; }
+  .pt-real { background: #6D28D9; } .pt-thm { background: #0F766E; } .pt-adv { background: #1F2937; }
+
+  /* Bar helper */
+  .bar-track { height: 10px; background: var(--card-alt); border-radius: 999px; overflow: hidden; display: flex; }
+  .bar-fill-a { background: #0EA5E9; height: 100%; }
+  .bar-fill-b { background: #10B981; height: 100%; }
+  .bar-fill-c { background: #6366F1; height: 100%; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--card); border-radius: 16px; max-width: 520px; width: 100%;
+    padding: 20px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+  .input-field {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text); font-size: 13px; margin-top: 4px;
+  }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; } .mt16 { margin-top: 16px; }
+  .mb8 { margin-bottom: 8px; } .mb12 { margin-bottom: 12px; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .notice {
+    background: var(--amber-soft); color: var(--amber); padding: 9px 12px;
+    border-radius: 10px; font-size: 12px; font-weight: 600; margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">온비아랑 v3.2</div>
+      <div>
+        <div class="brand-title">투자·자산관리 데이터창고</div>
+        <div class="brand-sub">고유 105장 설계 통합 · 노트북/모바일 반응형 · Zero-Leakage</div>
+      </div>
+    </div>
+    <div class="clocks">
+      <div class="clock-pill"><span class="dot dot-a"></span>서울 KST <strong id="clockKST">--:--:--</strong> <span id="statusKR" class="muted">점검중</span></div>
+      <div class="clock-pill"><span class="dot dot-g"></span>뉴욕 EST <strong id="clockEST">--:--:--</strong> <span id="statusUS" class="muted">점검중</span></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn-top" onclick="openGasModal()">☁️ 시트 연동</button>
+      <button class="btn-top" onclick="toggleTheme()" id="themeBtn">🌙 다크</button>
+    </div>
+  </div>
+  <div class="nav-wrap">
+    <nav class="nav" id="mainNav">
+      <button class="nav-btn active" data-tab="today">🏠 오늘 (관제센터)</button>
+      <button class="nav-btn" data-tab="domains">🧭 19대 산업 도메인</button>
+      <button class="nav-btn" data-tab="company">🏢 기업 딥다이브</button>
+      <button class="nav-btn" data-tab="etf">🧬 ETF 주기율표 36</button>
+      <button class="nav-btn" data-tab="dividend">💰 배당·커버드콜</button>
+      <button class="nav-btn" data-tab="signal">📡 시그널·스크리너</button>
+      <button class="nav-btn" data-tab="cycle30">📈 30년 사이클</button>
+      <button class="nav-btn" data-tab="btc">₿ 비트코인</button>
+      <button class="nav-btn" data-tab="liquidity">💧 유동성</button>
+      <button class="nav-btn" data-tab="calendar">📅 캘린더</button>
+      <button class="nav-btn" data-tab="tools">🔗 리서치 15 &amp; 자산보안</button>
+    </nav>
+  </div>
+</header>
+
+<!-- Universal Live Search -->
+<div class="search-bar-wrap">
+  <div class="search-box">
+    <span>🔎</span>
+    <input id="globalSearchInput" type="text" placeholder="전 종목 실시간 검색: 삼성전자, SK하이닉스, NVDA, ASML, 블룸에너지, 지니언스, 한화오션, O..." onkeydown="if(event.key==='Enter')runLiveSearch()" />
+    <button class="btn-primary" onclick="runLiveSearch()">실시간 조회</button>
+  </div>
+  <div id="searchResultBox" class="search-result"></div>
+</div>
+
+<main class="container">
+
+  <!-- TAB 1: TODAY -->
+  <section id="tab-today" class="section active">
+    <div class="steps">
+      <div class="step-box"><strong>01 시장 (Macro)</strong><span>국면·금리·물가·신용스프레드</span></div>
+      <div class="step-box"><strong>02 비중 (Cash)</strong><span>"종목보다 현금부터" · 200일선</span></div>
+      <div class="step-box"><strong>03 섹터 (RRG)</strong><span>상대강도·2027 주도섹터</span></div>
+      <div class="step-box"><strong>04 종목 (Earnings)</strong><span>제품·매출비중·컨센서스 상향</span></div>
+    </div>
+
+    <div class="grid g-3">
+      <div class="card">
+        <div class="card-title"><span>시장 국면 (Model C3)</span><span class="badge b-amber">리스크 온도 <span id="riskTempVal">74</span>/100</span></div>
+        <div class="kpi-num" style="font-size:20px;color:var(--amber);" id="regimeLabel">혼합 경계 구간</div>
+        <div class="card-sub mt8" id="regimeSeason">가을 끝 · 역금융장세 / 겨울 입구 · 역실적장세</div>
+        <div class="bar-track mt8">
+          <div id="barCash" class="bar-fill-a" style="width:56%"></div>
+          <div id="barAtk" class="bar-fill-b" style="width:44%"></div>
+        </div>
+        <div class="row-between small mt8">
+          <span>현금·방어 <strong id="txtCashPct">56%</strong></span>
+          <span>공격 비중 <strong id="txtAtkPct">44%</strong></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>매수/매도 TOP 5 시그널</span><span class="badge b-green" id="signalBadge">3/5 충족 · 분할 점검</span></div>
+        <div id="todaySignalList" class="small" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div class="muted small mt8">※ 변동성 테마주 개별 비중 <strong>3% 이내</strong> · 분할 매수</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>E-C-I-M-A 5단계 AI 체인</span><span class="badge b-blue">2027 주도</span></div>
+        <div class="chips">
+          <span class="chip" onclick="jumpDomain(3)">E · 에너지/전력</span>
+          <span class="chip" onclick="jumpDomain(4)">C · 칩/반도체</span>
+          <span class="chip" onclick="jumpDomain(5)">I · DC/인프라</span>
+          <span class="chip" onclick="jumpDomain(5)">M · AI 모델</span>
+          <span class="chip" onclick="jumpDomain(1)">A · 보안·에이전트</span>
+        </div>
+        <div class="small muted mt12">2027 주도 키워드 <strong>소.보.로</strong> (AI SW · AI 보안 · 로봇)</div>
+        <div class="chips mt8">
+          <span class="chip" onclick="jumpDomain(10)">⑩ 조선·엔진</span>
+          <span class="chip" onclick="jumpDomain(11)">⑪ 리츠</span>
+          <span class="chip" onclick="jumpDomain(9)">⑨ 방산·우주</span>
+          <span class="chip" onclick="jumpDomain(8)">⑧ 바이오</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt16">
+      <div class="card-title"><span>8대 핵심 매크로 지표 (참고 스냅샷)</span><span class="badge b-gray">daily_v3.json 연동</span></div>
+      <div class="grid g-4" id="macroGrid"></div>
+    </div>
+
+    <div class="grid g-2 mt16">
+      <div class="card">
+        <div class="card-title"><span>사계절 장세별 권장 비중</span><span class="badge b-blue">#046 모델</span></div>
+        <canvas id="seasonChart" height="190"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>향후 4년 예상 순이익 성장률 (블룸버그 참고)</span><span class="badge b-green">#066</span></div>
+        <canvas id="growth4YChart" height="190"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 19 DOMAINS -->
+  <section id="tab-domains" class="section">
+    <div class="card">
+      <div class="card-title"><span>19개 심층 산업 도메인 내비게이터</span><span class="badge b-blue">4단 표준 모듈: 컨셉 · 3축 대장주 · 숨은 진주 · 심층 실적</span></div>
+      <div class="chips mt8" id="domainChips"></div>
+    </div>
+    <div id="domainDetail" class="mt16"></div>
+  </section>
+
+  <!-- TAB 3: COMPANY DEEP DIVE -->
+  <section id="tab-company" class="section">
+    <div class="notice">ℹ️ 상단 검색창에 <strong>어떤 국내·미국 종목이나 ETF</strong>를 입력해도 Google Apps Script(Code.gs)를 통해 실시간 시세·52주 낙폭·외부 리서치(DART·FnGuide·Yahoo·Macrotrends) 바로가기를 즉시 조회합니다.</div>
+    <div class="card">
+      <div class="card-title"><span>핵심 9대 기업 · 조선/엔진 6사 · 리츠 6대 섹터 빠른 조회</span><span class="badge b-blue">실시간 검색 연동</span></div>
+      <div class="chips mt8" id="quickCompanyChips"></div>
+    </div>
+    <div class="grid g-2 mt16">
+      <div class="card">
+        <div class="card-title"><span>⑩ 조선 &amp; 선박 엔진 6사 (2026년 보강 요약)</span><span class="badge b-green">수주·OPM</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>기업명</th><th>역할</th><th>2026 핵심 수주·실적</th></tr></thead>
+            <tbody id="shipbuildingTable"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>⑪ 미국 6대 섹터 리츠(REITs) 구조</span><span class="badge b-blue">#004</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>티커</th><th>리츠명</th><th>핵심 임대 섹터</th><th>체크포인트</th></tr></thead>
+            <tbody>
+              <tr><td><strong>O</strong></td><td>Realty Income</td><td>리테일 (월배당)</td><td>금리 민감 · 장기 트리플넷</td></tr>
+              <tr><td><strong>PLD</strong></td><td>Prologis</td><td>물류창고</td><td>이커머스·공급망 임대료</td></tr>
+              <tr><td><strong>WELL</strong></td><td>Welltower</td><td>시니어 헬스케어</td><td>고령화 입주율·AFFO</td></tr>
+              <tr><td><strong>AMT</strong></td><td>American Tower</td><td>통신타워</td><td>5G/데이터 트래픽</td></tr>
+              <tr><td><strong>EQIX</strong></td><td>Equinix</td><td>AI 데이터센터</td><td>전력 확보·코로케이션</td></tr>
+              <tr><td><strong>SPG</strong></td><td>Simon Property</td><td>프리미엄 몰</td><td>소비 경기·임대율</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ETF PERIODIC TABLE 36 -->
+  <section id="tab-etf" class="section">
+    <div class="card">
+      <div class="card-title"><span>The ETF Periodic Table — 36개 카테고리 미국 최대 ETF</span><span class="badge b-green">#036 · 2026.12 참고</span></div>
+      <div class="chips mt8" id="etfGroupFilter">
+        <button class="chip active" data-g="all">전체 (36)</button>
+        <button class="chip" data-g="core">Core (11)</button>
+        <button class="chip" data-g="inc">Income·Factor (6)</button>
+        <button class="chip" data-g="sec">Sectors (6)</button>
+        <button class="chip" data-g="real">Real·Crypto (5)</button>
+        <button class="chip" data-g="thm">Themes·Country (6)</button>
+        <button class="chip" data-g="adv">Advanced (2)</button>
+      </div>
+      <div class="pt-grid mt12" id="ptGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: DIVIDEND & COVERED CALL -->
+  <section id="tab-dividend" class="section">
+    <div class="grid g-2">
+      <div class="card">
+        <div class="card-title"><span>커버드콜 원리 시뮬레이터 (#081)</span><span class="badge b-blue">상방 제한 vs 하방 완충</span></div>
+        <div class="grid g-2 mt8">
+          <label class="small">보유 주가 (원)<input id="ccBase" type="number" class="input-field" value="100" oninput="calcCC()" /></label>
+          <label class="small">콜 행사가 (원)<input id="ccStrike" type="number" class="input-field" value="105" oninput="calcCC()" /></label>
+          <label class="small">받은 프리미엄 (원)<input id="ccPrem" type="number" class="input-field" value="2" oninput="calcCC()" /></label>
+          <label class="small">만기 주가 (원)<input id="ccEnd" type="number" class="input-field" value="120" oninput="calcCC()" /></label>
+        </div>
+        <div id="ccResult" class="mt12 card" style="background:var(--card-alt);box-shadow:none;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>QQQ vs QYLD 하락·반등 비대칭 (#104)</span><span class="badge b-amber">USD 총수익률</span></div>
+        <canvas id="qqqQyldChart" height="190"></canvas>
+        <div class="small muted mt8">2년 누적(분배금 재투자): <strong>QQQ +4.41%</strong> vs <strong>QYLD -0.63%</strong> (-5.04%p 열위)</div>
+      </div>
+    </div>
+
+    <div class="card mt16">
+      <div class="card-title"><span>미국 월배당 ETF 15종 — 투자금별 월평균 세전 분배금 (#090)</span>
+        <span class="small">투자금: <input id="divPrincipal" type="number" value="10000" step="1000" style="width:90px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);" oninput="renderMonthlyDiv()" /> 만 원</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>티커</th><th>연 분배율 (2026.12 참고)</th><th>월평균 세전</th><th>월평균 세후 (15.4%)</th><th>바로 조회</th></tr></thead>
+          <tbody id="monthlyDivBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: SIGNALS & SCREENER -->
+  <section id="tab-signal" class="section">
+    <div class="grid g-2">
+      <div class="card">
+        <div class="card-title"><span>글로벌 주요 자산 역대 고점 대비 낙폭 (#089)</span><span class="badge b-red">ATH MDD</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>자산/종목</th><th>역대 고점</th><th>현재가(참고)</th><th>낙폭</th></tr></thead>
+            <tbody id="athTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>AI 주식 3단계 옥석 가리기 (#052)</span><span class="badge b-green">수익성 필터</span></div>
+        <div id="aiQualityBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+    <div class="card mt16">
+      <div class="card-title"><span>코스피 역사적 50%+ 폭락 벤치마크 (#067)</span><span class="badge b-gray">단기 반등 ≠ 추세 전환</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>시기</th><th>장중 고점</th><th>장중 저점</th><th>최대 낙폭</th><th>배경</th></tr></thead>
+          <tbody id="crashTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- TAB: 30Y GLOBAL CYCLE & ASSET COMPARE -->
+  <section id="tab-cycle30" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>📈 글로벌 8대 지수 30년 사이클 (1996~2026)</span>
+        <div class="chips">
+          <button class="chip active" id="btnNorm100" onclick="setCycleMode('norm')">정규화 (시작=100)</button>
+          <button class="chip" id="btnLogScale" onclick="setCycleMode('log')">로그 스케일</button>
+        </div>
+      </div>
+      <div class="card-sub">한국(KOSPI·KODEX200) · 미국(S&P500·나스닥·다우) · 아시아(닛케이225·대만 가권·상하이종합) · <code>data/history_30y.json</code> 자동 연동</div>
+      <div class="chips mb8" id="cycleIndexToggles">
+        <label class="chip"><input type="checkbox" checked value="KOSPI" onchange="renderCycle30Chart()"> KOSPI</label>
+        <label class="chip"><input type="checkbox" value="KODEX200" onchange="renderCycle30Chart()"> KODEX 200</label>
+        <label class="chip"><input type="checkbox" checked value="SP500" onchange="renderCycle30Chart()"> S&P 500</label>
+        <label class="chip"><input type="checkbox" checked value="NASDAQ" onchange="renderCycle30Chart()"> 나스닥</label>
+        <label class="chip"><input type="checkbox" value="DOW" onchange="renderCycle30Chart()"> 다우존스</label>
+        <label class="chip"><input type="checkbox" value="NIKKEI225" onchange="renderCycle30Chart()"> 닛케이225</label>
+        <label class="chip"><input type="checkbox" value="TAIEX" onchange="renderCycle30Chart()"> 대만 가권</label>
+        <label class="chip"><input type="checkbox" value="SHANGHAI" onchange="renderCycle30Chart()"> 상하이종합</label>
+      </div>
+      <canvas id="cycle30Chart" height="120"></canvas>
+      <div id="cycleStatusNote" class="small muted mt8"></div>
+    </div>
+
+    <div class="grid g-2 mt16">
+      <div class="card">
+        <div class="card-title"><span>⚖️ 주식 vs 채권 vs 원자재 vs 금 (시작=100)</span><span class="badge b-blue">자산 4각 비교</span></div>
+        <canvas id="assetCompareChart" height="180"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>🕰️ 30년 주요 매크로 이벤트 타임라인</span><span class="badge b-amber">변곡점</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>시기</th><th>이벤트</th><th>핵심 영향</th></tr></thead>
+            <tbody id="events30yBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: BITCOIN 16Y -->
+  <section id="tab-btc" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>₿ 비트코인 (BTC-USD) 장기 사이클 &amp; 반감기 (2010~2026)</span>
+        <span class="badge b-amber">약 16년 데이터 · 로그 스케일</span>
+      </div>
+      <div class="card-sub">비트코인은 2009년 탄생으로 30년 데이터가 없으며, 거래소 가용 시세 기준 로그 스케일과 4대 반감기(Halving) 마커를 제공합니다.</div>
+      <canvas id="btcCycleChart" height="120"></canvas>
+      <div id="btcStatusNote" class="small muted mt8"></div>
+    </div>
+    <div class="card mt16">
+      <div class="card-title"><span>⛏️ 비트코인 4대 반감기 (Halving) 히스토리</span><span class="badge b-blue">공급량 축소 주기</span></div>
+      <div class="grid g-4 mt8" id="btcHalvingGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB: GLOBAL LIQUIDITY -->
+  <section id="tab-liquidity" class="section">
+    <div class="grid g-4">
+      <div class="card">
+        <div class="small muted">연준 순유동성 (Net Liquidity)</div>
+        <div class="kpi-num" id="liqNetVal">-</div>
+        <div class="small muted">WALCL - TGA - RRP (십억 달러)</div>
+      </div>
+      <div class="card">
+        <div class="small muted">하이일드 스프레드 (HY OAS)</div>
+        <div class="kpi-num" id="liqHyVal">-</div>
+        <div class="small muted">신용 위기 선행 지표 (BAMLH0A0HYM2)</div>
+      </div>
+      <div class="card">
+        <div class="small muted">구리 / 금 비율</div>
+        <div class="kpi-num" id="liqCuAuVal">-</div>
+        <div class="small muted">상승=경기확장 / 하락=침체방어</div>
+      </div>
+      <div class="card">
+        <div class="small muted">원/달러 환율 (USD/KRW)</div>
+        <div class="kpi-num" id="liqFxVal">-</div>
+        <div class="small muted">외국인 수급 방향타</div>
+      </div>
+    </div>
+    <div class="grid g-2 mt16">
+      <div class="card">
+        <div class="card-title"><span>미국 M2 통화량 추이 (M2SL)</span><span class="badge b-green">FRED 자동</span></div>
+        <canvas id="m2Chart" height="180"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>연준 총자산 (WALCL) &amp; 역레포 (RRP)</span><span class="badge b-blue">FRED 자동</span></div>
+        <canvas id="walclChart" height="180"></canvas>
+      </div>
+    </div>
+    <div id="liqStatusNote" class="small muted mt8"></div>
+  </section>
+
+  <!-- TAB 7: CALENDAR (GRID <-> LIST TOGGLE) -->
+  <section id="tab-calendar" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>거시경제 &amp; 내 투자 캘린더</span>
+        <div class="chips">
+          <button class="chip" onclick="shiftMonth(-1)">◀ 이전달</button>
+          <strong id="calMonthTitle" style="padding:4px 8px;">2027년 1월</strong>
+          <button class="chip" onclick="shiftMonth(1)">다음달 ▶</button>
+          <button class="chip active" id="btnCalGrid" onclick="setCalMode('grid')">🗓️ 달력형</button>
+          <button class="chip" id="btnCalList" onclick="setCalMode('list')">📋 목록형</button>
+        </div>
+      </div>
+      <div id="calGridWrap" class="mt12">
+        <div class="cal-grid">
+          <div class="cal-head">일</div><div class="cal-head">월</div><div class="cal-head">화</div>
+          <div class="cal-head">수</div><div class="cal-head">목</div><div class="cal-head">금</div><div class="cal-head">토</div>
+        </div>
+        <div class="cal-grid" id="calDaysGrid"></div>
+      </div>
+      <div id="calListWrap" class="table-wrap mt12" style="display:none;">
+        <table>
+          <thead><tr><th>날짜</th><th>구분</th><th>일정</th><th>체크포인트/메모</th><th>삭제</th></tr></thead>
+          <tbody id="calListBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mt16">
+      <div class="card-title"><span>✍️ 내 개인 투자·실적 체크 일정 추가 (로컬 + 구글 시트 동기화)</span></div>
+      <div class="grid g-4 mt8">
+        <input id="evDate" type="date" class="input-field" value="2027-01-20" />
+        <input id="evTitle" type="text" class="input-field" placeholder="예: 삼성전자 실적발표 / 배당락일" />
+        <input id="evMemo" type="text" class="input-field" placeholder="메모 (선택)" />
+        <button class="btn-primary mt8" style="height:36px;" onclick="addMyEvent()">+ 일정 추가</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 8: TOOLS & PRIVATE ASSETS -->
+  <section id="tab-tools" class="section">
+    <div class="card">
+      <div class="card-title"><span>원클릭 무료 리서치 사이트 TOP 15 (#072)</span><span class="badge b-blue">새 창 바로가기</span></div>
+      <div class="grid g-5 mt8" id="toolsGrid"></div>
+    </div>
+    <div class="card mt16">
+      <div class="card-title"><span>🔒 개인 자산 JSON 로컬 불러오기 (Zero-Leakage)</span><span class="badge b-green">서버 전송 안 함</span></div>
+      <div class="card-sub">보유 중인 <code>onbiarang_my_assets_private_v2.json</code> 파일은 GitHub에 절대 올리지 않고, 이 브라우저 안에서만 안전하게 열어 확인합니다.</div>
+      <input type="file" id="privateJsonInput" accept=".json" onchange="loadPrivateAssets(event)" />
+      <div id="privateAssetSummary" class="mt12"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- GAS Settings Modal -->
+<div id="gasModal" class="modal-bg" onclick="if(event.target===this)closeGasModal()">
+  <div class="modal">
+    <div class="card-title"><span>☁️ Google Apps Script 실시간 연동 설정</span><button class="chip" onclick="closeGasModal()">닫기</button></div>
+    <div class="small muted mb12">배포한 <code>Code.gs</code> 웹 앱 URL을 저장하면 <strong>전 종목 실시간 검색</strong>과 <strong>캘린더 동기화</strong>가 활성화됩니다.</div>
+    <label class="small">웹 앱 URL (https://script.google.com/macros/s/.../exec)
+      <input id="gasUrlInput" type="text" class="input-field" placeholder="https://script.google.com/macros/s/.../exec" />
+    </label>
+    <div class="row-between mt12">
+      <button class="chip" onclick="testGasPing()">연결 테스트</button>
+      <button class="btn-primary" onclick="saveGasUrl()">저장</button>
+    </div>
+    <div id="gasStatusMsg" class="small mt8 muted"></div>
+  </div>
+</div>
+
+<script>
+const APP_DATA = {"daily": {"version": "3.0.0", "updatedAt": "2026-12-31T00:18:00+09:00", "regime": {"model": "Model C3 (히스테리시스 3거래일)", "code": "YELLOW", "label": "혼합 경계 구간 — 선별 대응 및 변동성 관리", "riskTemp": 74, "season": "가을 끝 · 역금융장세 / 겨울 입구 · 역실적장세", "cashDefenseTargetPct": 56, "attackTargetPct": 44, "signalsTop5": [{"id": 1, "name": "추세 & 히스테리시스 (200일선)", "status": "경계", "metBuy": false, "metSell": true, "detail": "나스닥 200일선 3일 연속 이탈 참고치"}, {"id": 2, "name": "참여 폭 & 과매도 (Breadth·RSI)", "status": "반전", "metBuy": true, "metSell": false, "detail": "섹터 50일선 상회 2/11 (18%) · 반전 구간"}, {"id": 3, "name": "변동성 기간구조 (VIX/VIX3M)", "status": "반전", "metBuy": true, "metSell": false, "detail": "VIX 21.91 · VIX/VIX3M 0.894 진정"}, {"id": 4, "name": "신용 스트레스 (HY OAS·HYG/TLT)", "status": "경계", "metBuy": false, "metSell": true, "detail": "HY OAS 3.91%p · CCC 18.31% (+43bp)"}, {"id": 5, "name": "밸류·심리 (PBR·신용잔고·AAII)", "status": "중립", "metBuy": true, "metSell": false, "detail": "핵심 16자산 고점 대비 -30%~-60% 조정"}]}, "macro": [{"label": "미국 10년물 국채", "value": "4.89%", "sub": "60일 -7bp (기준 참고)"}, {"label": "장단기 금리차 (10Y-3M)", "value": "+0.62%p", "sub": "정상화 구간"}, {"label": "연준 기준금리", "value": "4.00~4.25%", "sub": "실효 4.14%"}, {"label": "CBOE VIX", "value": "21.91", "sub": "VIX/VIX3M 0.894"}, {"label": "달러 인덱스 (DXY)", "value": "106.30", "sub": "1M +2.7%"}, {"label": "금 (GLD)", "value": "$335.1", "sub": "실물 금 방어선"}, {"label": "KOSPI (참고)", "value": "5,153.7", "sub": "yfinance 연동 시 실측 갱신"}, {"label": "근원 CPI / 실업률", "value": "2.9% / 4.0%", "sub": "GDPNow 1.5%"}], "calendarEvents": [{"date": "2027-01-01", "country": "KR", "importance": "상", "title": "한국 월간 수출입동향 (반도체 수출)", "note": "삼성전자·SK하이닉스 실적 선행지표"}, {"date": "2027-01-08", "country": "US", "importance": "상", "title": "미국 비농업 고용지표 (NFP) & 실업률", "note": "국채 10년물 금리·연준 경로 방향타"}, {"date": "2027-01-13", "country": "US", "importance": "상", "title": "미국 소비자물가지수 (CPI)", "note": "예상치 상회 시 성장주 변동성 주의"}, {"date": "2027-01-14", "country": "KR", "importance": "중", "title": "한국은행 금융통화위원회 (기준금리)", "note": "원/달러 환율 방어 및 국내 유동성"}, {"date": "2027-01-27", "country": "US", "importance": "상", "title": "미 연준 FOMC 기준금리 결정 & 기자회견", "note": "달러·채권·비트코인·증시 동시 반응"}, {"date": "2027-01-28", "country": "US", "importance": "상", "title": "빅테크 실적 & AI CapEx 가이던스", "note": "MSFT·META·TSLA·ASML 등 AI 사이클 촉매"}]}, "domains19": [{"no": 1, "name": "보안관련", "status": "최상급 확보 (미 PQC 6선 + 한 9대분야·양자보안 + ETF 3종)", "priority": "핵심", "slides": ["#001", "#011", "#042", "#045", "#053", "#059", "#063", "#099"], "usLeaders": ["PANW", "CRWD", "FTNT", "SNOW", "NET", "IBM", "ZS", "LAES", "ARQQ"], "krLeaders": ["안랩", "파이오링크", "휴네시온", "이글루", "패스카로", "지니언스", "라온시큐어", "샌즈랩", "파수AI", "윈스테크넷", "엑스게이트", "한싹", "인스피언", "에스피소프트", "아이씨티케이", "아톤", "드림시큐리티"], "etfs": ["CIBR", "HACK", "BUG"]}, {"no": 2, "name": "AI 의료", "status": "시드 확보 (4분면 완성)", "priority": "1차", "slides": ["#002", "#012", "#011", "#059", "#061"], "quadrants": {"AI 바이오 인프라": ["프로티나", "큐리오시스", "큐리옥스바이오시스템즈", "토모큐브", "마크로젠", "지니너스"], "정통 의료AI": ["루닛", "뷰노", "씨어스", "쓰리빌리언", "제이엘케이", "뉴로핏", "코어라인소프트", "딥노이드"], "AI 신약개발": ["보로노이", "파로스아이바이오", "온코크로스"], "오가노이드": ["오가노이드사이언스", "엠비디", "로킷헬스케어"]}, "usLeaders": ["ISRG", "TEM", "RXRX"], "etfs": ["ARKG", "HTEC"]}, {"no": 3, "name": "에너지 (전력·블룸에너지·연료전지·태양광)", "status": "충실 확보 (KR TOP20+SOFC+전통에너지+글로벌 전력·냉각)", "priority": "1차 최우선", "slides": ["#007", "#021", "#028", "#045", "#057", "#062", "#063", "#066", "#068", "#070", "#074", "#080", "#087", "#097", "#100"], "usLeaders": ["BE(블룸에너지)", "VRT", "CEG", "ETN", "SU", "CAT", "IREN", "GEV", "TLN"], "krPowerTop20": ["HD현대일렉트릭(267260)", "효성중공업(298040)", "LS ELECTRIC(010120)", "일진전기(103590)", "산일전기(062040)", "제룡전기(033100)", "대한전선(001440)", "가온전선(000500)", "대원전선(006340)", "광명전기(017040)", "비츠로테크(042370)", "보성파워텍(006910)", "제룡산업(147830)", "서전기전(189860)", "피앤씨테크(237750)", "지투파워(388050)", "세명전기(017510)", "비츠로시스(054220)", "LS마린솔루션(060370)", "KBI메탈(024840)"], "krBloomSOFC_DC": ["비나텍", "아모센스", "한선엔지니어링", "코세스", "지엔씨에너지", "SGC에너지", "LS에코에너지"], "krSolar": ["한화솔루션", "OCI홀딩스", "HD현대에너지솔루션"], "usEnergyHike": ["OXY", "HES", "XOM", "OIH", "XLE", "CEG"], "krEnergyEtf": ["KODEX 미국S&P500에너지"]}, {"no": 4, "name": "칩 (반도체)", "status": "최상급 확보 (컨셉+매출UX+4년이익성장+소부장+낙폭)", "priority": "1차 최우선", "slides": ["#013", "#014", "#015", "#020", "#029", "#033", "#045", "#049", "#051", "#052", "#057", "#060", "#061", "#062", "#063", "#066", "#068", "#070", "#074", "#080", "#084", "#085", "#086", "#087", "#089", "#094", "#100", "#102", "#105"], "usLeaders": ["NVDA", "ASML", "AVGO", "AMD", "MU", "TSM", "MRVL", "ARM", "AMAT", "QCOM", "ANET", "CLS", "SNDK", "INTC", "SNPS", "LRCX", "KLAC", "TEL", "Besi", "Advantest", "TER", "AMKR", "CDNS", "UMC", "GFS", "Shin-Etsu", "SUMCO", "MediaTek", "ST", "NXPI", "IFX", "TXN", "Aixtron"], "krLeaders": ["SK하이닉스", "삼성전자", "한미반도체", "솔브레인", "동진쎄미켐", "한솔케미칼", "티씨케이", "하나머티리얼즈", "원익IPS", "유진테크", "하나마이크론", "심텍", "인텍플러스", "리노공업", "파크시스템스", "이오테크닉스", "삼성전기", "LG이노텍"], "krOpticalComm": ["RF머트리얼즈", "RFHIC", "대한광통신", "케이엠더블유", "오이솔루션"], "etfs": ["SMH", "SOXX", "TIGER 반도체TOP10", "DRAM", "LAZR", "SOXY", "CHPY"]}, {"no": 5, "name": "하이퍼스케일러 (미국 빅테크·클라우드·SI)", "status": "최상급 확보 (옥석가리기+AI 5대기둥+에이전트 결제 6선)", "priority": "1차", "slides": ["#010", "#021", "#045", "#052", "#053", "#057", "#059", "#060", "#061", "#062", "#063", "#066", "#068", "#074", "#078", "#080", "#087", "#089", "#096", "#097", "#101", "#103", "#105"], "usLeaders": ["MSFT", "AMZN", "GOOGL", "META", "AAPL", "AVGO", "NVDA", "TSLA"], "krSI_Cloud": ["SK텔레콤", "NAVER", "NHN", "삼성에스디에스", "LG씨엔에스"], "usAiInfraCloud": ["ORCL", "CRWV", "NBIS", "PLTR", "SNOW", "NET", "DELL", "IREN", "ADSK", "CSU", "CRM", "ADBE", "NOW", "DDOG", "NXT(AU)"], "krAiChatbot": ["코난테크놀로지", "카페24", "솔트룩스", "셀바스AI", "와이즈넛", "인스웨이브", "폴라리스AI", "SKAI", "한컴", "플리토", "폴라리스오피스", "카카오", "이스트소프트"], "kr5gComm": ["CS", "다보링크", "다산네트웍스"], "krAiAgentPayment": ["NHN KCP", "카카오페이", "KG이니시스", "헥토파이낸셜", "다날", "갤럭시아머니트리"]}, {"no": 6, "name": "2차 전지", "status": "시드 확보 (12/8 양극재·전고체·장비 11선)", "priority": "2차", "slides": ["#011", "#020", "#053", "#057", "#100"], "krPartial": ["나노신소재", "알멕", "강원에너지", "TIGER 2차전지소재Fn"], "krLeaders": ["디아이씨", "레이크머티리얼즈", "이수스페셜티케미컬", "엑스비스", "에코프로비엠", "아이비젼웍스", "한농화성", "더블유씨피", "하나기술", "엘앤에프", "삼아알미늄", "LG에너지솔루션", "삼성SDI"]}, {"no": 7, "name": "로봇주", "status": "시드 확보 (한·중·일 21선 완성)", "priority": "2차", "slides": ["#020", "#021", "#025", "#029", "#053", "#059", "#063", "#091", "#100"], "jpLeaders": ["화낙(6954)", "하모닉드라이브(6324)", "나브테스코(6268)", "야스카와전기(6506)", "키엔스(6861)", "THK(6481)"], "krLeaders": ["현대차(005380)", "레인보우로보틱스(277810)", "LG전자(066570)", "로보티즈(108490)", "에스피지(058610)", "두산로보틱스(454910)", "현대모비스(012330)", "삼현(437730)", "빅웨이브로보틱스", "에이엘로봇", "디아이씨", "피앤에스로보틱스", "HL만도", "에스비비테크", "원익홀딩스", "현대오토에버", "LG씨엔에스"], "cnLeaders": ["유니트리(688836)", "이노밴스(300124)", "리더드라이브(688017)", "유비테크(9880.HK)", "에스툰(002747)", "도봇(2432.HK)", "삼화지공(002050)"], "etfs": ["KODEX 현대차로보틱스밸류체인TOP3플러스", "TIGER 코리아휴머노이드로봇산업", "BOTZ", "ROBO", "KOID"]}, {"no": 8, "name": "바이오", "status": "시드 확보 (AI 바이오 포함)", "priority": "1차", "slides": ["#011", "#012", "#020", "#057", "#061", "#062", "#091", "#096", "#100"], "krPartial": ["소마젠", "마크로젠", "지니너스", "프로티나", "로킷헬스케어", "이수앱지스", "녹십자", "대웅제약", "TIGER 바이오TOP10", "삼성바이오로직스", "셀트리온", "클래시스", "한미약품", "삼성에피스홀딩스", "파마리서치"], "usLeaders": ["LLY", "NVO", "ISRG"], "auLeaders": ["CSL"]}, {"no": 9, "name": "방산 (우주항공 포함)", "status": "시드 확보 (우주 25선 완성)", "priority": "1차", "slides": ["#020", "#023", "#029", "#057", "#060", "#066", "#096", "#100"], "space25": {"로켓·우주탐사": ["RKLB", "LUNR", "RDW", "SPCE", "FLY"], "위성·우주통신": ["ASTS", "IRDM", "VSAT", "GSAT", "SESG"], "우주방위산업": ["LMT", "NOC", "RTX", "BA", "LHX"], "우주데이터·지구관측": ["PL", "BKSY", "SPIR", "SATL", "MDA"], "대한민국우주산업": ["한화에어로스페이스(012450)", "한화시스템(272210)", "한국항공우주(047810)", "쎄트렉아이(099320)", "인텔리안테크(189300)"]}, "etfs": ["KODEX 방산TOP10", "UFO", "NASA", "ARKX"], "krDefenseAdded": ["LIG넥스원"], "auDrone": ["DRO(Droneshield)"]}, {"no": 10, "name": "조선", "status": "초기 시드(#057) + 조선·엔진 6사 2026 보강 데이터 확보", "priority": "1차", "slides": ["#057"], "krLeaders": ["HD현대중공업", "한화오션"]}, {"no": 11, "name": "리츠 (REITs)", "status": "시드 확보 (미국 6대 섹터)", "priority": "2차", "slides": ["#004", "#020"], "usLeaders": ["O", "PLD", "WELL", "AMT", "EQIX", "SPG"], "etfs": ["TIGER 리츠부동산인프라"]}, {"no": 12, "name": "채권 (BONDS)", "status": "충실 확보 (금리 인상기/인하기 스펙트럼)", "priority": "2차", "slides": ["#005", "#027", "#055"], "usEtfs": ["BND", "SGOV", "IEF", "TLT", "LQD", "SCHP"], "rateHikeDefenseEtfs": ["PFIX", "TFLO", "DVY", "SGOV", "SHV"]}, {"no": 13, "name": "금 (GOLD)", "status": "충실 확보 (실물 금 6종+금광주 2종)", "priority": "2차", "slides": ["#006", "#048", "#051", "#089"], "usEtfs": ["GLD", "IAU", "GLDM", "SGOL", "OUNZ", "PHYS"], "minerEtfs": ["SGDJ", "GDXY"]}, {"no": 14, "name": "원자재 (희토류 포함)", "status": "시드 확보 (구리·은·원자재·에너지·희토류)", "priority": "2차", "slides": ["#011", "#028", "#036", "#048", "#089", "#096", "#100"], "krRareEarth": ["유니온머티리얼", "LS에코에너지", "유니온", "현대비앤지스틸", "노바텍", "삼화전자", "티플랙스"], "etfs": ["SLV", "PDBC", "COPJ", "XLE", "OIH", "KODEX 미국S&P500에너지"], "auAndKrMetals": ["BHP(AU)", "FMG(AU)", "PLS(AU)", "WDS(AU)", "고려아연"]}, {"no": 15, "name": "상장지수펀드 (ETF)", "status": "충실 확보 (원소주기율표 36+테크 27 완성)", "priority": "1차", "slides": ["#003", "#008", "#018", "#020", "#029", "#036", "#003-B", "#087", "#093", "#097"], "usCore": ["VOO", "QQQ", "QQQM", "VTI", "VIG", "SCHD", "SMH", "JEPI", "BND", "SGOV", "GLD", "VXUS", "IWM", "ARTY", "THNQ", "WTAI", "CNEQ"], "periodicTable36Count": 36, "techEtfs27Count": 27}, {"no": 16, "name": "배당주 (주주환원)", "status": "최상급 확보 (커버드콜 6부작 완성+미국 월배당15+배당10+주주환원25)", "priority": "2차", "slides": ["#009", "#016", "#022", "#033", "#037", "#038", "#039", "#040", "#043", "#048", "#049", "#050", "#051", "#057", "#081", "#082", "#083", "#088", "#090", "#092", "#104"], "usDividend8": ["KO", "PEP", "PG", "JNJ", "CVX", "HD", "MCD", "ABBV"], "globalBuyback25": ["AAPL", "MSFT", "GOOGL", "META", "V", "MA", "KO", "PG", "JNJ", "MCD", "XOM", "CVX", "HD", "AZO", "COST", "SHEL", "TTE", "ALV", "MUV2", "이토추상사(8001)", "미쓰비시상사(8058)", "도쿄해상홀딩스(8766)", "메리츠금융지주(138040)", "KB금융(105560)", "현대자동차(005380)"], "dividendEtfs10": ["SCHD", "VIG", "VYM", "DGRO", "DVY", "SDY", "HDV", "NOBL", "JEPI", "JEPQ"], "highYieldCoveredCall": ["SPYI", "OMAH", "BIGY", "SOXY", "JEPQ", "CHPY", "GDXY", "GOOY", "TIGER 배당커버드콜액티브", "KODEX 200타겟위클리커버드콜", "RISE 미국AI밸류체인데일리고정커버드콜", "TIME Korea플러스배당액티브"], "krDividend": ["KB금융", "신한지주", "하나금융지주", "기업은행", "우리금융지주", "NH투자증권", "KT", "KT&G", "메리츠금융지주", "현대차"], "monthlyUsEtfs15": ["JEPI", "JEPQ", "QQQI", "SPYI", "QYLD", "XYLD", "RYLD", "DIVO", "GPIX", "GPIQ", "QDVO", "SPYT", "IWMI", "BTCI", "TSPY"]}, {"no": 17, "name": "성장주", "status": "충실 확보 (빅테크+신성장+낙폭 트래커)", "priority": "2차", "slides": ["#010", "#017", "#029", "#041", "#052", "#061", "#062", "#066", "#070", "#089", "#091", "#097", "#101", "#102", "#105"], "usLeaders": ["NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "AVGO", "TSLA"], "cryptoQuantumDrawdown": ["MSTR", "COIN", "HOOD", "BMNR", "IONQ", "RGTI"]}, {"no": 18, "name": "ETF 구조 (한국 vs 미국)", "status": "충실 확보", "priority": "2차", "slides": ["#003", "#008", "#016", "#017", "#018", "#019", "#020", "#026", "#030", "#048", "#049", "#050", "#051", "#064", "#065", "#003-B", "#081", "#082", "#083", "#088", "#090", "#092", "#093", "#095", "#104"], "highlights": ["S&P500(연평균 ~10.7%)", "나스닥100(연평균 ~15.4%)", "미국배당다우존스(SCHD)", "TIGER 미국3개지수액티브(4:4:2, 합성총보수 0.1137%)", "삼각형 3대 지수 비중 모델(#026)", "VOO vs TIGER 미국S&P500 분배금 비교(#049)", "한·미 커버드콜 월배당/주배당 구조 비교(#050~#051)", "TIGER 미국나스닥100(133690) — 삼전닉스 흔들릴 때 성장주 축 보완(#065)", "캐나다 올인원 ETF 순유입 트렌드(XEQT·FBAL·VEQT, #095)", "커버드콜 5부작(원리·환율·총수익·고점매수 경고, #081~#083·#088·#092)", "QQQ vs QYLD 2022 하락·2023 반등 비대칭 총수익률(#104)"]}, {"no": 19, "name": "매월 추천주·포트폴리오·매수/매도 시그널", "status": "최상급 확보 (Model C3+9대지표+RRG+4분면+MDD+Long/Short 성적표)", "priority": "1차", "slides": ["#024", "#001", "#002", "#032", "#034", "#035", "#041", "#045", "#046", "#047", "#052", "#045-B", "#054", "#055", "#056", "#057", "#058", "#060", "#067", "#070", "#072", "#074", "#075", "#076", "#077", "#079", "#080", "#088", "#089", "#096", "#098", "#100", "#105"], "screenerAxes": "Y축: 52주 고점 대비 하락률(-30% 이상) × X축: 업종 내 배수 낮음", "screenerConditions": ["낙폭 30% 이상", "업종 중앙값보다 낮은 배수", "이익 증가", "ROE 양수 및 업종 중앙값 이상"], "themeRiskRule": "변동성 개별 테마주 종목 비중 3% 이내 · 분할 매수"}], "coreFrameworks": {"topDown4Steps_047": [{"step": "01 시장", "question": "지금은 역금융 → 역실적, 다음 기회는 금융장세", "metrics": ["국면", "금리", "물가", "신용 스프레드"]}, {"step": "02 비중", "question": "현금과 주식, 얼마나 투자할까", "metrics": ["200일선", "시장 폭", "추세"]}, {"step": "03 섹터", "question": "어디가 시장보다 강한가", "metrics": ["상대강도", "2027년의 이유"]}, {"step": "04 종목", "question": "그 안에서 이익 전망이 오르는 회사", "metrics": ["실적 성장률", "컨센서스 상향"]}], "fourSeasonAllocation_046": [{"season": "봄 · 금융장세", "cashDefensePct": 30, "attackPct": 70}, {"season": "여름 · 실적장세", "cashDefensePct": 20, "attackPct": 80}, {"season": "가을 끝 · 역금융장세 NOW", "cashDefensePct": 50, "attackPct": 50}, {"season": "겨울 입구 · 역실적장세 NOW", "cashDefensePct": 60, "attackPct": 40}], "sampleModelPortfolio_045": {"cashPct": 48.2, "defensePct": 7.8, "attackPct": 44.0, "buckets": {"방어(7.8%)": [{"name": "SPDR 골드 트러스트", "pct": 6.0}, {"name": "바이오테크 ETF", "pct": 1.8}], "칩·인프라(17.0%)": [{"name": "AMD", "pct": 4.6}, {"name": "삼성전자", "pct": 4.3}, {"name": "비나텍", "pct": 3.8}, {"name": "심텍", "pct": 2.4}, {"name": "인텍플러스", "pct": 1.9}], "사이버보안·SW(15.0%)": [{"name": "팔로알토 네트웍스", "pct": 3.6}, {"name": "크라우드스트라이크", "pct": 3.1}, {"name": "사이버보안 ETF", "pct": 3.0}, {"name": "스노우플레이크", "pct": 3.1}, {"name": "클라우드플레어", "pct": 2.2}], "앤트로픽(10.0%)": [{"name": "앤트로픽 (Anthropic)", "pct": 10.0}], "지수 ETF(2.0%)": [{"name": "KODEX 코스닥150", "pct": 2.0}]}}, "aiQualityFilter_052": {"asOf": "2026-12-17", "qualified": [{"name": "엔비디아", "ticker": "NVDA", "metric": "데이터센터 매출 +110%"}, {"name": "브로드컴", "ticker": "AVGO", "metric": "AI 반도체 매출 +245%"}, {"name": "AMD", "ticker": "AMD", "metric": "데이터센터 매출 +97%"}, {"name": "버티브", "ticker": "VRT", "metric": "전체 매출 +61%"}, {"name": "팔란티어", "ticker": "PLTR", "metric": "GAAP 영업이익률 47%"}, {"name": "마이크로소프트", "ticker": "MSFT", "metric": "Azure 매출 약 +48%"}], "conditional": [{"name": "오라클", "ticker": "ORCL", "metric": "클라우드 인프라 매출 +146%, FCF -244억 달러"}, {"name": "코어위브", "ticker": "CRWV", "metric": "매출 +168%, 순이자비용 8.46억 달러"}, {"name": "네비우스", "ticker": "NBIS", "metric": "매출 +571%, 지속사업 순손실 3,750만 달러"}], "needsVerification": [{"name": "사운드하운드", "ticker": "SOUN", "metric": "순손실 4,640만 달러"}, {"name": "C3.ai", "ticker": "AI", "metric": "FCF -2,400만 달러"}, {"name": "빅베어 AI", "ticker": "BBAI", "metric": "영업손실 약 1억 달러"}]}, "ultraHighYield9_048_051": {"basis": "1,000만 원당 1년 세전 지급액 (캡처 스냅샷 2025.12.04 매수 기준)", "baseline": [{"ticker": "VOO", "krw1yMan": 11.9}, {"ticker": "TIGER 미국S&P500", "krw1yMan": 10.1}], "etfs": [{"ticker": "CHPY", "freq": "매주 · 반도체", "krw1yMan": 470.7, "multipleVsVoo": 39.7}, {"ticker": "GDXY", "freq": "매주 · 금광주", "krw1yMan": 410.0, "multipleVsVoo": 34.6}, {"ticker": "TIGER 배당커버드콜액티브", "freq": "매달 · 국내 배당주", "krw1yMan": 355.5, "multipleVsVoo": 30.0}, {"ticker": "GOOY", "freq": "매주 · 알파벳 옵션", "krw1yMan": 319.4, "multipleVsVoo": 26.9}, {"ticker": "KODEX 200타겟위클리커버드콜", "freq": "월 1회 · 코스피200 옵션", "krw1yMan": 249.0, "multipleVsVoo": 21.0}, {"ticker": "RISE 미국AI밸류체인데일리고정커버드콜", "freq": "월 1회 · 미국 AI 주식", "krw1yMan": 209.4, "multipleVsVoo": 17.7}, {"ticker": "TIME Korea플러스배당액티브", "freq": "매달 · 국내 배당주", "krw1yMan": 121.6, "multipleVsVoo": 10.3}, {"ticker": "COPJ", "freq": "기간 1회 · 구리광산주", "krw1yMan": 115.8, "multipleVsVoo": 9.8}, {"ticker": "SGDJ", "freq": "기간 1회 · 금광주", "krw1yMan": 84.8, "multipleVsVoo": 7.1}]}, "bottomSignals10_034": [{"rank": 1, "name": "공포지수 급등 (VKOSPI/VIX)", "priority": "TOP 5"}, {"rank": 2, "name": "우량주 장부가치 하회 (KOSPI PBR)", "priority": "TOP 5"}, {"rank": 3, "name": "악재에도 주가 버팀 (가격 반응)", "priority": "TOP 5"}, {"rank": 4, "name": "반대매매·신용융자 잔고 감소", "priority": "TOP 5"}, {"rank": 5, "name": "펀드매니저 현금 확대(BofA) / 개인 비관(AAII)", "priority": "TOP 5"}, {"rank": 6, "name": "거래대금 감소 (앱 안 열어봄)", "priority": "보조"}, {"rank": 7, "name": "비관적 헤드라인 증가 ('주식 끝났다')", "priority": "보조"}, {"rank": 8, "name": "커뮤니티/검색량 감소 (네이버 데이터랩)", "priority": "보조"}, {"rank": 9, "name": "투자자예탁금 감소 ('다 팔았어')", "priority": "보조"}, {"rank": 10, "name": "52주 낙폭 과대 + 업종 저배수 + 이익증가 (#024)", "priority": "보조/스크리너"}], "rrgSectorRotation_058": {"axes": "미국 (vs SPY) / 한국 전환, 주간(6주) / 월간(6개월)", "spreadRef": "공격 vs 방어 스프레드 1M +3.72%p · 3M -9.31%p"}, "forward4YNetIncomeGrowth_066": {"basis": "블룸버그 애널리스트 추정치 평균 (주가 상승률 아닌 순이익 증가율 전망)", "items": [{"rank": 1, "name": "스페이스X", "growthPct": 7923}, {"rank": 2, "name": "마벨", "growthPct": 508}, {"rank": 3, "name": "AMD", "growthPct": 501}, {"rank": 4, "name": "Arm", "growthPct": 335}, {"rank": 5, "name": "팔란티어", "growthPct": 334}, {"rank": 6, "name": "브로드컴", "growthPct": 306}, {"rank": 7, "name": "셀레스티카", "growthPct": 285}, {"rank": 8, "name": "오라클", "growthPct": 193}, {"rank": 9, "name": "엔비디아", "growthPct": 168}, {"rank": 10, "name": "버티브", "growthPct": 112}, {"rank": 11, "name": "아리스타", "growthPct": 112}, {"rank": 12, "name": "TSMC", "growthPct": 110}, {"rank": 13, "name": "마이크로소프트", "growthPct": 101}, {"rank": 14, "name": "ASML", "growthPct": 91}, {"rank": 15, "name": "델", "growthPct": 83}, {"rank": 16, "name": "메타", "growthPct": 75}, {"rank": 17, "name": "아마존", "growthPct": 36}, {"rank": 18, "name": "알파벳", "growthPct": 30}]}, "kospiHistoricalCrash_067": [{"period": "1989~1992", "high": 1015.75, "low": 456.59, "mddPct": -55.05, "driver": "버블 붕괴, 3저 호황 종료, 공급 과잉"}, {"period": "1994~1998 (IMF)", "high": 1145.66, "low": 277.37, "mddPct": -75.79, "driver": "대기업 부도, 외환유동성 위기, IMF"}, {"period": "2000~2001 (IT버블)", "high": 1066.18, "low": 463.54, "mddPct": -56.52, "driver": "닷컴버블 붕괴, 미국 경기침체, 9·11"}, {"period": "2007~2008", "high": 2085.45, "low": 892.16, "mddPct": -57.22, "driver": "서브프라임, 리먼 파산, 글로벌 금융위기"}], "freeResearchToolkit15_072": {"국내주식": ["KRX 정보데이터시스템(data.krx.co.kr)", "DART 전자공시(dart.fss.or.kr)", "컴퍼니가이드(comp.fnguide.com)"], "미국주식": ["Finviz(finviz.com)", "Macrotrends(macrotrends.net)", "Yahoo Finance(finance.yahoo.com)"], "ETF": ["ETF 연구소(etf-lab.kr)", "FunETF(funetf.co.kr)", "etf.com(etf.com)"], "리포트": ["한경 컨센서스(consensus.hankyung.com)", "네이버페이 증권 리서치(finance.naver.com/research)", "한국IR협의회(kirs.or.kr)"], "경제지표": ["한국은행 ECOS(ecos.bok.or.kr)", "FRED(fred.stlouisfed.org)", "인베스팅닷컴 경제캘린더(investing.com/economic-calendar)"]}, "usCrashBuyTop10_070": {"asOf": "12월 11일 종가 (최고점 대비 낙폭)", "items": [{"ticker": "COIN", "point": "미국 1위 코인 거래소", "drawdownPct": -78.1}, {"ticker": "SNDK", "point": "메모리 슈퍼사이클", "drawdownPct": -70.9}, {"ticker": "INTC", "point": "미국 반도체 턴어라운드", "drawdownPct": -61.6}, {"ticker": "AMAT", "point": "반도체 장비 세계 1위", "drawdownPct": -58.1}, {"ticker": "MRVL", "point": "AI 맞춤 반도체", "drawdownPct": -54.9}, {"ticker": "HOOD", "point": "미국 1위 주식거래 앱", "drawdownPct": -52.0}, {"ticker": "CAT", "point": "AI 데이터센터 전력 공급", "drawdownPct": -50.6}, {"ticker": "NVDA", "point": "AI 절대 강자", "drawdownPct": -47.6}, {"ticker": "MU", "point": "메모리 HBM·AI", "drawdownPct": -39.7}, {"ticker": "AMD", "point": "CPU, AI 가속기", "drawdownPct": -36.2}]}, "realEstateTaxReformRef_071": {"sourceLabel": "업로드 이미지(#071) 표기: 2026년 12월 2일 국회 통과 세법 개정안 (실제 신고·의사결정 시 법령 원문 및 세무사 확인 필요)", "scope": "10년 보유한 1세대 1주택 기준 장기보유특별공제율", "deductionByStay": {"2년": {"to2027": "48%", "y2028": "32%", "from2029": "16%"}, "3년": {"to2027": "52%", "y2028": "38%", "from2029": "24%"}, "5년": {"to2027": "60%", "y2028": "50%", "from2029": "40%"}, "7년": {"to2027": "68%", "y2028": "62%", "from2029": "56%"}, "10년": {"to2027": "80%", "y2028": "80%", "from2029": "80%"}}, "additionalNotes": ["양도소득 기본공제: 250만원 → 2,500만원 (2027년부터 10년 이상 거주 1세대 1주택, 양도가액 30억원 이하 등 요건 충족 시)", "실거주 1주택자 종부세 기본공제: 12억원 → 14억원 (공시가격 기준)", "장기거주 공제금액 한도 10억원 신설"]}, "monopolyAndForever25_061_062": {"monopoly25_061": ["NVDA", "MSFT", "AAPL", "005930", "000660", "TSM", "ASML", "AVGO", "QCOM", "SPGI", "MSCI", "V", "MA", "COST", "AMZN", "GOOGL", "META", "NFLX", "OR", "ISRG", "LLY", "NVO", "CAT", "SHW", "KO"], "forever25_062": ["ASML", "TSM", "VRT", "ETN", "SU", "V", "MCO", "SPGI", "CME", "MSCI", "CSU", "ADSK", "6861", "LIN", "WM", "RMS", "RACE", "COST", "OR", "EQIX", "207940", "058470", "214150", "267260", "140860"]}, "qualityReviewFlags": ["#069 (사세요/팔아요 수기 노트): AI 생성 광고 이미지로 한글 패턴명이 다수 깨져 있음 — v3.0에서는 정식 캔들차트 교과서 SVG 패턴으로 대체 예정", "#073 (캔들차트 기본 형태): 광고 배너로 일부 가려졌으며 '잠자리형'을 하락 전환으로 오기재 — v3.0에서는 검증된 해석(잠자리형 도지=바닥권 상승 전환 신호 등)으로 교정 예정", "#075 (일본 할아버지 매수·매도법): 6번 '전략 매도'는 문맥상 '전량 매도' 오기 가능성이 높으며, 단순 합산(10+20+30+40=100%) 충돌 방지를 위해 잔여 물량 기준 계산 안내 필요", "#076/#077 (코스피 9,385.59 → 4,672.55): 앞서 수집된 12월 시세 캡처(#011 5,006.03 / #053 5,328.41 / #055 5,153.7)와 지수대 괴리가 크므로 v3.0 구축 시 ^KS11 실측치 검증 필수", "#078 (AI 툴 변화 16가지): 일부 AI 모델 버전명(Opus 5.5 / Sonnet 5.5 / Fable 5.1 등) 비공식·오표기 혼재 가능성", "#079 (2027 S&P500 목표치 8사): 이미지 내 평균 표기 8,638 vs 실제 단순 평균 8,500.0 (138pt 불일치)", "#X1 (Earth System Trends 1750->2010, Next-Gen FoodTech Symposium): 비투자 컨퍼런스 슬라이드로 분류 제외", "#087 (THE 5 PILLARS OF AI INVESTING): ANTHROPIC 티커 'ANT' 표기는 공식 상장 여부 별도 검증 필요", "#097 (CNEQ ETF): 2026 순유입 $9.1B vs AUM $8.15B 표기는 주가 조정 또는 출처 시점 차이 확인 필요", "#100 (국내 1주 가격 TOP 30): 주당 가격은 액면가에 따라 시가총액과 무관하므로 대시보드 표시 시 시가총액 병기 필수. SK하이닉스 11/20 종가 1,113,000원 vs #089 12/15 1,155,000원 기준일 차이 정상 반영", "#101 (Kantar BrandZ 2026 TOP 30): 우측 열 일부(16·17·19·22·25·27·28·29위) 끝자리 숫자가 SNS 버튼에 가려져 있어 v3.0 반영 전 원문 재확인 필요", "#U1 (20 Viral ChatGPT Infographic Prompts): 종목 DB 외 UI 시각화 카탈로그로 별도 분류", "#X2 (2010 vs 2026 1인 AI 앱 도구): 비투자 이미지로 분류 제외", "#105 (반토막 우량자산 TOP10, 11/25 장중 최고가 기준): #070(12/11 최고점)·#089(12/15 역대 최고 종가)와 기준일·고가 산정 기준(장중 vs 종가)이 다르므로 v3.0에서는 yfinance 원시 데이터 기준 단일 산식으로 자동 계산"], "ecimaChain_074_080": {"chain": ["E (Energy · 전력)", "C (Chip · 반도체)", "I (Infra · 데이터센터/클라우드)", "M (Model · LLM)", "A (Application / Agent · 김부장·이팀장 AI 노동 대체)"], "macroFormula": "금리 = 실질금리 + 기대인플레", "keyCheckpoints": ["미국 10년물 금리 경계선 (판서 표기: 9월 4.8%, 5.5% 체크)", "Macro(금리·유가·전쟁·환율) vs AI 펀더멘털", "금리-주가 상관관계 변화"], "liquidityBlackhole_080": {"context": "11월 전략 'AI' — 대형 AI 기업 외부 자금조달·IPO 추진 시 기존 주식/펀드 매도 → 신주 이동 수급 압박 점검", "entitiesNoted": ["Anthropic (판서 수치 판독 주의: ~$100B급 추정)", "OpenAI", "MSFT", "AMZN", "GOOGL", "META", "SpaceX"], "estimatedTotalPool": "판서 원문 메모: $2,000억(약 300조) ~ 450~500조 원 규모 (개별 숫자는 손글씨 흐림으로 별도 검증 필요)"}}, "stagedTradeRule_075": {"sourceLabel": "온라인 사례 참고 기준 (@tx_korea — 투자 권유 아님)", "buySteps": [{"drawdownPct": -5, "action": "아무것도 안 함"}, {"drawdownPct": -15, "action": "추가로 10% 매수"}, {"drawdownPct": -25, "action": "추가로 25% 매수"}], "sellSteps": [{"gainRange": "+5~15%", "action": "그냥 보유"}, {"gainPct": 25, "action": "10% 매도"}, {"gainPct": 35, "action": "20% 매도"}, {"gainPct": 45, "action": "30% 매도"}, {"gainPct": 60, "action": "40% 매도"}, {"gainPct": 100, "action": "원본 표기 '전략 매도' (문맥상 '전량 매도' 오기로 추정)"}], "mathNote": "초기 물량 기준 합산 시 +60% 구간에서 10+20+30+40=100% 이미 소진. v3.0 계산기에는 '잔량 대비 비율 매도(100% 상승 시 잔여 30.2% 전량 청산)' 옵션으로 수학적 일관성 확보 예정."}, "kospiHalvingScenario_076_077": {"imageNote": "이미지 표기 기준 장중 최고점 9,385.59 / 2026-11-25 장중 저점 4,672.55 (-50.22%, 종가 4,697.51). 앞서 수집된 #011(5,006.03)·#053(5,328.41)·#055(5,153.7)와 지수대 괴리가 크므로 v3.0 빌드 시 실제 yfinance ^KS11 원시 데이터로 재검증 필수.", "scenarioTable": [{"scenario": "현재 장중 저점", "ddPct": -50.22, "indexLevel": 4672.55}, {"scenario": "절반 하락선", "ddPct": -50.0, "indexLevel": 4692.8}, {"scenario": "1989~1992급", "ddPct": -55.05, "indexLevel": 4218.92}, {"scenario": "IT버블급", "ddPct": -56.52, "indexLevel": 4080.55}, {"scenario": "2007~2008급", "ddPct": -57.22, "indexLevel": 4015.18}, {"scenario": "IMF급", "ddPct": -75.79, "indexLevel": 2272.3}], "postHalvingRebound": [{"date": "1992.07.18", "d5": "+3.23%", "d10": "+0.71%", "d20": "-0.63%", "max20": "+4.03%"}, {"date": "1997.10.20", "d5": "-3.04%", "d10": "-16.77%", "d20": "-8.51%", "max20": "+6.79%"}, {"date": "2000.10.13", "d5": "+4.07%", "d10": "-1.77%", "d20": "+7.74%", "max20": "+7.74%"}, {"date": "2008.10.24", "d5": "+18.57%", "d10": "+20.85%", "d20": "+6.92%", "max20": "+25.86%"}], "summaryStats": "20거래일 내 일시적 반등 4/4회 · 20거래일 후 상승 마감 2/4회 — 핵심 원칙: '단기 반등과 추세 전환은 다르다'"}, "aiToolsShift2022vs2026_078": {"qualityNote": "SNS 인포그래픽 특성상 일부 모델 버전명(Claude Opus 5.5, Sonnet 5.5, Fable 5.1 등)은 검증되지 않은 표기가 혼재. 실제 개발·투자 참고용으로 '카테고리 전환 트렌드' 중심으로 채택.", "count": 16, "highlights": ["Cursor(웹/코딩)", "Supabase(DB)", "Granola(회의록·메모)", "Higgsfield/Remotion(영상)", "Linear(프로젝트 관리)", "Claude 계열(문서·슬라이드·대시보드·자동화)"]}, "sp500Targets2027_079": {"sourceDate": "Nov 26, 2026 (업로드 이미지 표기)", "claimedAverageInImage": 8638, "verifiedArithmeticMean": 8500.0, "discrepancyNote": "8개 기관 목표치 단순 평균은 68,000 / 8 = 8,500.0 (이미지 내 8,638 표기와 +138pt 차이 — v3.0 자동화 시 원시 숫자 배열에서 평균 직접 산출)", "targets": [{"firm": "Yardeni Research", "target": 9000}, {"firm": "Goldman Sachs", "target": 8700}, {"firm": "Morgan Stanley", "target": 8700}, {"firm": "Barclays", "target": 8700}, {"firm": "Société Générale", "target": 8500}, {"firm": "UBS Global Wealth Management", "target": 8200}, {"firm": "Wells Fargo", "target": 8200}, {"firm": "Ned Davis Research", "target": 8000}]}, "globalAthDrawdown16_089": {"asOf": "2026.12.14~15 (역대 최고 종가 대비)", "items": [{"name": "AAPL", "high": 358.54, "cur": 332.67, "ddPct": -7.2}, {"name": "MSFT", "high": 555.8, "cur": 428.19, "ddPct": -23.0}, {"name": "GOOGL", "high": 402.62, "cur": 266.59, "ddPct": -33.8}, {"name": "NVDA", "high": 239.24, "cur": 123.62, "ddPct": -48.3}, {"name": "AMZN", "high": 284.02, "cur": 253.28, "ddPct": -10.8}, {"name": "SPCX", "high": 201.8, "cur": 146.95, "ddPct": -27.2}, {"name": "AVGO", "high": 481.57, "cur": 348.12, "ddPct": -27.7}, {"name": "META", "high": 790.0, "cur": 659.14, "ddPct": -16.6}, {"name": "TSLA", "high": 489.88, "cur": 362.57, "ddPct": -26.0}, {"name": "BRK.B", "high": 592.94, "cur": 561.38, "ddPct": -5.3}, {"name": "삼성전자", "high": 362500, "cur": 171700, "ddPct": -52.6}, {"name": "SK하이닉스", "high": 2919000, "cur": 1155000, "ddPct": -60.4}, {"name": "금(Gold)", "high": 5400.25, "cur": 3664.42, "ddPct": -32.1}, {"name": "은(Silver)", "high": 114.59, "cur": 41.92, "ddPct": -63.4}, {"name": "BTC", "high": 124752.53, "cur": 45696.64, "ddPct": -63.4}, {"name": "WTI 원유", "high": 145.29, "cur": 77.52, "ddPct": -46.6}]}, "usMonthlyDividend15_090": {"asOf": "2026.12 조회 (1억 원 투자 시 세전 월평균 단순 환산)", "items": [{"ticker": "JEPI", "yieldPct": 7.35, "monthlyMan": 61}, {"ticker": "JEPQ", "yieldPct": 11.73, "monthlyMan": 98}, {"ticker": "QQQI", "yieldPct": 15.25, "monthlyMan": 127}, {"ticker": "SPYI", "yieldPct": 12.35, "monthlyMan": 103}, {"ticker": "QYLD", "yieldPct": 12.73, "monthlyMan": 106}, {"ticker": "XYLD", "yieldPct": 10.78, "monthlyMan": 90}, {"ticker": "RYLD", "yieldPct": 12.38, "monthlyMan": 103}, {"ticker": "DIVO", "yieldPct": 6.49, "monthlyMan": 54}, {"ticker": "GPIX", "yieldPct": 7.93, "monthlyMan": 66}, {"ticker": "GPIQ", "yieldPct": 10.26, "monthlyMan": 86}, {"ticker": "QDVO", "yieldPct": 11.45, "monthlyMan": 95}, {"ticker": "SPYT", "yieldPct": 18.5, "monthlyMan": 154}, {"ticker": "IWMI", "yieldPct": 15.01, "monthlyMan": 125}, {"ticker": "BTCI", "yieldPct": 38.89, "monthlyMan": 324}, {"ticker": "TSPY", "yieldPct": 13.68, "monthlyMan": 114}]}, "ai5PillarsAndSemiconductor8_087_094": {"ai5Pillars_087": {"chips": ["NVDA", "AMD", "AVGO", "TSM", "ASML"], "dcInfra": ["VRT", "ETN", "ANET", "DELL", "GEV"], "platforms": ["ANTHROPIC(ANT표기 주의)", "MSFT", "AMZN", "GOOGL", "META"], "swData": ["PLTR", "NOW", "CRM", "SNOW", "DDOG"], "etfs": ["AIQ", "BOTZ", "ARTY", "THNQ", "WTAI"]}, "semiconductor8Blocks_094": {"designIP": ["Arm", "Imagination"], "eda": ["Cadence", "Synopsys", "Siemens"], "fabless": ["Broadcom", "AMD", "NVIDIA", "MediaTek", "Apple", "Qualcomm"], "idm": ["Samsung", "Intel", "ST", "NXP", "Infineon", "TI", "SK hynix"], "foundry": ["TSMC", "UMC", "GlobalFoundries"], "rawMaterials": ["Shin-Etsu", "SUMCO", "GlobalWafers", "Siltronic"], "equipment": ["ASML", "AMAT", "Aixtron", "Lam Research", "TEL", "Besi", "KLA"], "osatTest": ["Amkor", "Advantest", "Teradyne"]}}, "aiFuture12_091": ["양자컴퓨터", "신약 개발", "핵융합 에너지", "단백질·유전체", "신소재", "기상·기후 예측", "휴머노이드 로봇", "자율주행", "의료 진단", "수학·기초과학", "소프트웨어 개발", "반도체 설계"], "cneqActiveEtfTemplate_097": {"ticker": "CNEQ", "name": "Alger Concentrated Equity ETF", "asOf": "Nov 23, 2026 (holdings Nov 20)", "expRatio": "0.56%", "holdings": 24, "top10Pct": 55.8, "aum": "$8.15B", "netInflows2026": "$9.1B", "privateWeights": {"SpaceX": "2.6%", "Anthropic": "1.4%"}, "top10": [{"ticker": "NVDA", "pct": 10.0}, {"ticker": "MSFT", "pct": 8.9}, {"ticker": "GOOG", "pct": 5.8}, {"ticker": "TSM", "pct": 5.6}, {"ticker": "AAPL", "pct": 5.2}, {"ticker": "AMZN", "pct": 5.0}, {"ticker": "TLN", "pct": 4.4}, {"ticker": "AVGO", "pct": 3.9}, {"ticker": "META", "pct": 3.6}, {"ticker": "TSLA", "pct": 3.4}]}, "financeSkills7_098": ["01 재무제표 분석", "02 기업 가치 평가", "03 자산 배분 전략", "04 기업 인수합병(M&A)", "05 금융 리스크 관리", "06 자본 운영·조달", "07 재무 예측·시나리오"], "canadianAndMoomoo_095_096": {"canadianTop10_2025": ["XEQT", "VFV", "FBAL", "VEQT", "XEF", "ZMMK", "BGEQ", "ZAG", "QCN", "SITB"], "moomooUS_20261214": ["NVDA(-33.45%)", "SPCX(+8.85%)", "TSLA(-19.38%)", "AAPL(+22.79%)", "MSFT(-10.73%)", "MU(+159.34%)", "INTC(+40.54%)", "GOOGL(-14.60%)", "PLTR(-1.05%)", "GOOG(-15.95%)"], "moomooAU_20261214": ["BHP(+26.23%)", "DRO(-55.84%)", "CSL(+15.28%)", "WTC(-19.35%)", "WDS(+41.55%)", "CBA(+6.24%)", "ZIP(-37.63%)", "FMG(-37.63%)", "NXT(-0.12%)", "PLS(-42.13%)"]}, "usPqcQuantumSecurity6_099": {"mandate": "미국은 2030년까지 국방·안보망에 PQC 탑재 의무화 (업로드 이미지 표기)", "items": [{"rank": 1, "name": "팔로알토 네트웍스", "ticker": "PANW", "role": "기업 보안 1위", "business": "기업 고객 암호 체계를 PQC로 전환 솔루션 공급"}, {"rank": 2, "name": "클라우드플레어", "ticker": "NET", "role": "네트워크 PQC", "business": "전체 네트워크에 PQC 암호화 기본 적용"}, {"rank": 3, "name": "IBM", "ticker": "IBM", "role": "PQC 표준 주도", "business": "PQC 표준 알고리즘 개발 원천 기술 보유"}, {"rank": 4, "name": "지스케일러", "ticker": "ZS", "role": "제로트러스트 PQC", "business": "제로트러스트 플랫폼 내 PQC 트래픽 검사·전환"}, {"rank": 5, "name": "실스크", "ticker": "LAES", "role": "PQC 보안칩", "business": "PQC 알고리즘을 하드웨어 보안칩에 직접 내장"}, {"rank": 6, "name": "아르킷 퀀텀", "ticker": "ARQQ", "role": "PQC 소프트웨어", "business": "양자컴퓨터 공격 방어 SW 기반 암호화 플랫폼"}]}, "krUnitPriceTop30_100": {"asOf": "2026.11.20 정규장 종가 (코스피·코스닥 보통주 1주당 가격)", "note": "1주 가격(단가) 순위이므로 시가총액 순위와 다름 (액면분할 여부 영향)", "items": [{"tier": "SS", "name": "효성중공업", "krw": 1679000}, {"tier": "S", "name": "삼성바이오로직스", "krw": 1355000}, {"tier": "S", "name": "삼양식품", "krw": 1233000}, {"tier": "S", "name": "SK하이닉스", "krw": 1113000}, {"tier": "A", "name": "태광산업", "krw": 861000}, {"tier": "A", "name": "삼성전기", "krw": 774000}, {"tier": "A", "name": "고려아연(KZ)", "krw": 745000}, {"tier": "B", "name": "SK스퀘어", "krw": 677000}, {"tier": "B", "name": "한화에어로스페이스", "krw": 605000}, {"tier": "B", "name": "두산", "krw": 527000}, {"tier": "B", "name": "삼성화재", "krw": 511000}, {"tier": "C", "name": "SK", "krw": 462000}, {"tier": "C", "name": "한미약품(Hanmi 로고)", "krw": 449500}, {"tier": "C", "name": "한국쉘석유(Shell 로고)", "krw": 421500}, {"tier": "C", "name": "레인보우로보틱스", "krw": 408000}, {"tier": "C", "name": "삼성SDI", "krw": 402500}, {"tier": "D", "name": "HD현대일렉트릭", "krw": 386500}, {"tier": "D", "name": "삼성에피스홀딩스", "krw": 349000}, {"tier": "D", "name": "LIG넥스원(LIG Defense&Aerospace 로고)", "krw": 348000}, {"tier": "D", "name": "KCC", "krw": 344000}, {"tier": "D", "name": "농심", "krw": 341500}, {"tier": "D", "name": "현대모비스", "krw": 323000}, {"tier": "E", "name": "LG에너지솔루션", "krw": 299500}, {"tier": "E", "name": "오뚜기", "krw": 295000}, {"tier": "E", "name": "현대오토에버", "krw": 290000}, {"tier": "E", "name": "신세계", "krw": 288500}, {"tier": "E", "name": "이오테크닉스", "krw": 288000}, {"tier": "E", "name": "코스맥스", "krw": 284500}, {"tier": "E", "name": "파마리서치", "krw": 275000}, {"tier": "E", "name": "LG이노텍", "krw": 267500}]}, "globalBrandValueTop30_101": {"source": "Kantar BrandZ 2026 (백만 달러 단위, 우측 16~30위 일부 숫자는 SNS 아이콘 가림)", "top3": ["1위 Google ($1,484,895M)", "2위 Apple ($1,380,294M)", "3위 Microsoft ($1,111,788M)"], "keyHighlights": ["구글이 애플을 제치고 1위 탈환(이미지 요약)", "ChatGPT 15위($167,765M) · Claude 27위(약 $9x,577M, 아이콘 일부 가림) 신규 입성", "4위 Amazon($1,022,820M) · 5위 NVIDIA($814,906M) · 8위 Tencent($251,551M) · 9위 Oracle($235,838M) · 10위 McDonald's($235,095M)"], "occludedRowsFlagged": ["16위 IBM", "17위 Netflix", "19위 Alibaba", "22위 Hermès", "25위 TikTok", "27위 Claude", "28위 AMD", "29위 Verizon (하단 30위 Cisco $90,483M 기준 범위 확인)"]}, "aiVsQuantumConcept_102": {"tagline": "AI와 양자컴퓨터는 '대체 관계'가 아니라 '상호 보완 관계'", "rows": [{"field": "정의", "ai": "데이터로 패턴 학습·추론·생성하는 두뇌", "quantum": "양자역학 원리로 특정 난제 효율 연산기"}, {"field": "잘하는 일", "ai": "언어 이해·이미지/영상 생성·코딩·요약", "quantum": "분자/화학 시뮬레이션·암호 해독·초복잡 최적화"}, {"field": "핵심 칩/단위", "ai": "GPU / 비트(Bit)", "quantum": "QPU / 큐비트(Qubit)"}, {"field": "작동 원리", "ai": "방대한 데이터 기반 확률적 패턴 인식·예측", "quantum": "양자 중첩·얽힘·간섭 활용 연산"}, {"field": "상용화 단계", "ai": "산업 전반 확산중", "quantum": "연구·초기 실증 단계 (2029년 출시 목표 표기)"}, {"field": "대표 기업", "ai": "앤트로픽·오픈AI·구글·메타", "quantum": "IBM·구글·아이온큐"}]}, "krAiAgentEcosystem_103": {"중소형 AI (SW·솔루션·데이터)": ["솔트룩스", "코난테크놀로지", "한컴", "셀바스AI", "이스트소프트", "폴라리스오피스", "플리토", "와이즈넛"], "대형 AI (플랫폼)": ["NAVER", "카카오", "SK텔레콤"], "에이전트 결제": ["NHN KCP", "카카오페이", "KG이니시스", "헥토파이낸셜", "다날", "갤럭시아머니트리"], "기업 AI에이전트 구축": ["삼성에스디에스", "LG씨엔에스"], "에이전틱 커머스": ["카페24"]}, "coveredCall6Part_081_083_088_092_104": {"source": "@dailydae2l 6부작 (2/10 연분배율 · 5/10 1억 총수익 · 6/10 환율 영향 · 7/10 옵션 원리 · 8/10 하락·반등 총수익 · 9/10 고점 매수 위험)", "mechanicsExample_081": {"stock": 100, "strike": 105, "premium": 2, "at120Profit": 7, "buyHoldAt120": 20, "at90Profit": -8}, "fxImpact_082": {"fx": "1,473.50 → 1,343.60 (-8.82%)", "items": [{"ticker": "JEPI", "fixedMan": 10556, "actualMan": 9683}, {"ticker": "JEPQ", "fixedMan": 10297, "actualMan": 9473}, {"ticker": "QYLD", "fixedMan": 10476, "actualMan": 9631}, {"ticker": "XYLD", "fixedMan": 10536, "actualMan": 9677}]}, "krTotalReturn1Yr_083": [{"name": "KODEX 200타겟위클리", "divMan": 2592, "navMan": 10467, "totalMan": 13059}, {"name": "PLUS 고배당주위클리", "divMan": 1543, "navMan": 6109, "totalMan": 7652}, {"name": "RISE 미국테크100", "divMan": 1915, "navMan": 7893, "totalMan": 9808}, {"name": "KODEX 금융고배당TOP10", "divMan": 1501, "navMan": 8153, "totalMan": 9653}], "peakEntryRisk_088": {"etf": "KODEX 200타겟위클리커버드콜", "evalDate": "2026.11.25", "oneYrFrom20251125Man": 13059, "fiveMoFrom20260619PeakMan": 5060, "lossPct": -49.4}, "trailingYield_092_20261125": {"PLUS 고배당주위클리커버드콜": 25.26, "KODEX 200타겟위클리커버드콜": 24.77, "RISE 미국테크100데일리고정커버드콜": 24.27, "KODEX 금융고배당TOP10타겟위클리커버드콜": 18.41, "JEPQ": 13.18, "QYLD": 13.18, "XYLD": 11.03, "JEPI": 8.14}, "downAndRebound_104": {"basis": "달러 기준 · 분배금 재투자 총수익률 (QQQ vs QYLD)", "y2022": {"QQQ_pct": -32.58, "QYLD_pct": -19.07, "diff_pp": 13.51}, "y2023": {"QQQ_pct": 54.86, "QYLD_pct": 22.78, "diff_pp": -32.08}, "cumulative2Yr": {"QQQ_pct": 4.41, "QYLD_pct": -0.63, "diff_pp": -5.04}}}, "halvedBlueChipTop10_105": {"source": "@joosikbiseo.h (11월 26일 게시)", "asOf": "2026-11-25", "highBasis": "역대 장중 최고가 기준 (주식분할 반영)", "items": [{"rank": 1, "name": "오라클", "ticker": "ORCL", "drawdownPct": -70.0, "keyPoint": "AI 클라우드 인프라 확대"}, {"rank": 2, "name": "어도비", "ticker": "ADBE", "drawdownPct": -66.7, "keyPoint": "생성형 AI로 수익화"}, {"rank": 3, "name": "SK하이닉스", "ticker": "000660", "drawdownPct": -65.5, "keyPoint": "HBM·AI 메모리 수요 증가"}, {"rank": 4, "name": "인텔", "ticker": "INTC", "drawdownPct": -61.7, "keyPoint": "파운드리·공정 경쟁력 회복"}, {"rank": 5, "name": "서비스나우", "ticker": "NOW", "drawdownPct": -61.5, "keyPoint": "기업용 AI 자동화 수요 확대"}, {"rank": 6, "name": "넷플릭스", "ticker": "NFLX", "drawdownPct": -55.7, "keyPoint": "광고 매출·구독자 성장"}, {"rank": 7, "name": "삼성전자", "ticker": "005930", "drawdownPct": -54.4, "keyPoint": "메모리 사이클 및 AI 수혜"}, {"rank": 8, "name": "비트코인", "ticker": "BTC", "drawdownPct": -52.7, "keyPoint": "디지털 자산의 희소성"}, {"rank": 9, "name": "마이크론", "ticker": "MU", "drawdownPct": -52.1, "keyPoint": "HBM·DRAM 수요 확대"}, {"rank": 10, "name": "델 테크놀로지스", "ticker": "DELL", "drawdownPct": -50.1, "keyPoint": "AI 서버·인프라 수요 증가"}], "crossDateComparisonNote": "11/25(#105 장중 최고가) → 12/11(#070 최고점) → 12/14~15(#089 역대 최고 종가): 기준일·고가 기준(장중 vs 종가)이 달라 직접 1:1 수익률 산출이 아닌 추세 참고용. v3.0 빌드 시 yfinance 단일 기준(종가/장중 통일) 자동 산출로 통합 예정."}}, "shipbuildingSupplement": {"note": "사용자 업로드 105장에 조선 심층 자료가 1건(#057)뿐이어서 선제 보강한 2026년 12월 말 기준 요약 (실제 대시보드 반영 시 최신 공시·컨센서스로 재확인)", "leadersAndEngines": [{"name": "HD한국조선해양", "role": "조선 지주", "summary2026": "209척, 242억 달러 수주(연간 목표의 103.8%), 미 키윗 합작 조선소 계획 발표"}, {"name": "삼성중공업", "role": "조선·해양(FLNG)", "summary2026": "131억 달러 수주(목표 94.2%), 1~3분기 영업이익 9,365억 원(+65.5%, OPM 10.1%), FLNG 2기·미 해군 MSRA 체결"}, {"name": "한화오션", "role": "조선·특수선", "summary2026": "약 115.2억 달러 수주(12/27 기준), 12월 LNG선 10척 3.22조·FSRU 4,724억, 11월 말 잔고 359.8억 달러, 미 해군 상륙함 2.69억 달러 계약"}, {"name": "한화엔진(082740)", "role": "저속엔진", "summary2026": "글로벌 점유율 약 20%, 3Q 매출 4,136억(+39.1%)·영업익 409억(+53.7%)"}, {"name": "HD현대마린엔진(071970)", "role": "저속엔진·부품", "summary2026": "3Q 매출 2,114억(+93.7%)·영업익 603억(+197.2%, OPM 28.5%)"}, {"name": "STX엔진(077970)", "role": "방산·중속엔진", "summary2026": "3Q 영업익 563억(-12.3%), 12월 K1E1 전차엔진 수리 625억 계약, 2027년 영업익 1,008억 전망"}]}};
+
+// Theme
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = isDark ? '🌙 다크' : '☀️ 라이트';
+  localStorage.setItem('onbiarang_theme', isDark ? 'light' : 'dark');
+}
+if (localStorage.getItem('onbiarang_theme') === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  document.addEventListener('DOMContentLoaded', () => document.getElementById('themeBtn').textContent = '☀️ 라이트');
+}
+
+// Dual Live Clocks
+function updateClocks() {
+  const now = new Date();
+  const kst = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
+  const est = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
+  document.getElementById('clockKST').textContent = kst;
+  document.getElementById('clockEST').textContent = est;
+  const kh = parseInt(kst.split(':')[0], 10);
+  const eh = parseInt(est.split(':')[0], 10);
+  document.getElementById('statusKR').textContent = (kh >= 9 && kh < 16) ? '장중' : '장마감';
+  document.getElementById('statusUS').textContent = (eh >= 9 && eh < 16) ? '정규장' : (eh >= 4 && eh < 9 ? '프리마켓' : '시간외');
+}
+setInterval(updateClocks, 1000); updateClocks();
+
+// Tabs
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+function jumpDomain(no) {
+  document.querySelector('.nav-btn[data-tab="domains"]').click();
+  renderDomainDetail(no);
+}
+
+// GAS Modal
+function openGasModal() {
+  document.getElementById('gasUrlInput').value = localStorage.getItem('onbiarang_gas_url') || '';
+  document.getElementById('gasModal').classList.add('open');
+}
+function closeGasModal() { document.getElementById('gasModal').classList.remove('open'); }
+function saveGasUrl() {
+  const url = document.getElementById('gasUrlInput').value.trim();
+  localStorage.setItem('onbiarang_gas_url', url);
+  document.getElementById('gasStatusMsg').textContent = '✅ 저장 완료. 이제 검색창과 캘린더에서 실시간 연동됩니다.';
+}
+async function testGasPing() {
+  const url = document.getElementById('gasUrlInput').value.trim();
+  const msg = document.getElementById('gasStatusMsg');
+  if (!url) { msg.textContent = 'URL을 입력하세요.'; return; }
+  msg.textContent = '연결 확인 중...';
+  try {
+    const res = await fetch(url + '?action=ping');
+    const json = await res.json();
+    msg.textContent = json.ok ? '🟢 연결 성공 (' + json.service + ')' : '🔴 응답 오류';
+  } catch (e) {
+    msg.textContent = '🔴 연결 실패: 배포 권한(모든 사용자)을 확인하세요.';
+  }
+}
+
+// Universal Live Search
+async function runLiveSearch(preset) {
+  const input = document.getElementById('globalSearchInput');
+  const q = (preset || input.value || '').trim();
+  if (!q) return;
+  input.value = q;
+  const box = document.getElementById('searchResultBox');
+  box.style.display = 'block';
+  const gasUrl = localStorage.getItem('onbiarang_gas_url') || '';
+
+  const extLinks = `
+    <div class="chips mt8">
+      <a class="chip" style="text-decoration:none" target="_blank" href="https://finance.yahoo.com/quote/${encodeURIComponent(q)}">Yahoo Finance ↗</a>
+      <a class="chip" style="text-decoration:none" target="_blank" href="https://comp.fnguide.com/SVO2/ASP/SVD_Main.asp?pGB=1&gicode=A${encodeURIComponent(q)}">FnGuide ↗</a>
+      <a class="chip" style="text-decoration:none" target="_blank" href="https://www.google.com/search?q=${encodeURIComponent(q + ' 주가 컨센서스 매출')}">실시간 뉴스/컨센서스 ↗</a>
+    </div>`;
+
+  if (gasUrl) {
+    box.innerHTML = `<div class="small">⏳ <strong>${q}</strong> 실시간 시세 조회 중...</div>`;
+    try {
+      const res = await fetch(`${gasUrl}?action=search&q=${encodeURIComponent(q)}`);
+      const d = await res.json();
+      if (d.ok) {
+        const cls = d.changePct >= 0 ? 'b-green' : 'b-red';
+        box.innerHTML = `
+          <div class="row-between">
+            <div><strong style="font-size:16px">${d.name}</strong> <span class="badge b-blue">${d.symbol}</span> <span class="badge b-gray">${d.exchange}</span></div>
+            <button class="chip" onclick="document.getElementById('searchResultBox').style.display='none'">닫기</button>
+          </div>
+          <div class="grid g-4 mt12">
+            <div><div class="muted small">현재가</div><div class="kpi-num" style="font-size:22px">${d.price.toLocaleString()} <span class="small">${d.currency}</span></div></div>
+            <div><div class="muted small">전일 대비</div><div><span class="badge ${cls}" style="font-size:14px">${d.changePct >= 0 ? '+' : ''}${d.changePct}%</span></div></div>
+            <div><div class="muted small">52주 최고 / 최저</div><div class="small"><strong>${d.high52.toLocaleString()}</strong> / ${d.low52.toLocaleString()}</div></div>
+            <div><div class="muted small">52주 고점 대비 낙폭</div><div class="small"><strong style="color:var(--red)">${d.drawdown52Pct}%</strong></div></div>
+          </div>${extLinks}`;
+        return;
+      }
+    } catch (e) {}
+  }
+
+  // Fallback: Search local 19-domain DB
+  const hits = [];
+  APP_DATA.domains19.forEach(dom => {
+    const raw = JSON.stringify(dom).toLowerCase();
+    if (raw.includes(q.toLowerCase())) hits.push(dom.no + '. ' + dom.name);
+  });
+  box.innerHTML = `
+    <div class="row-between">
+      <div><strong>🔎 "${q}" 검색 결과</strong> ${gasUrl ? '<span class="badge b-amber">실시간 조회 실패 · 로컬 DB 검색</span>' : '<span class="badge b-amber">시트 URL 미연동 · 로컬 DB 검색</span>'}</div>
+      <button class="chip" onclick="document.getElementById('searchResultBox').style.display='none'">닫기</button>
+    </div>
+    <div class="small mt8">${hits.length ? '포함 도메인: <strong>' + hits.join(' · ') + '</strong>' : '로컬 DB에서 일치 항목을 찾지 못했습니다. 상단 [☁️ 시트 연동]에서 Code.gs URL을 등록하면 전 세계 모든 종목 실시간 시세가 즉시 조회됩니다.'}</div>
+    ${extLinks}`;
+}
+
+// Render Macro & Signals on Today
+function initToday() {
+  const mg = document.getElementById('macroGrid');
+  mg.innerHTML = APP_DATA.daily.macro.map(m => `
+    <div style="background:var(--card-alt);border:1px solid var(--border);border-radius:10px;padding:10px;">
+      <div class="small muted">${m.label}</div>
+      <div style="font-size:18px;font-weight:800;margin:2px 0;">${m.value}</div>
+      <div class="small muted">${m.sub}</div>
+    </div>`).join('');
+
+  const sl = document.getElementById('todaySignalList');
+  const sigs = APP_DATA.daily.regime.signalsTop5;
+  const buyCnt = sigs.filter(s => s.metBuy).length;
+  document.getElementById('signalBadge').textContent = `${buyCnt}/5 매수 우호`;
+  sl.innerHTML = sigs.map(s => {
+    const b = s.status === '반전' ? 'b-green' : (s.status === '경계' ? 'b-red' : 'b-gray');
+    return `<div class="row-between" style="padding:4px 0;border-bottom:1px dashed var(--border);">
+      <span>${s.id}. ${s.name}</span><span class="badge ${b}">${s.status}</span>
+    </div>`;
+  }).join('');
+
+  // Season Chart
+  new Chart(document.getElementById('seasonChart'), {
+    type: 'bar',
+    data: {
+      labels: ['봄·금융장세', '여름·실적장세', '가을끝·역금융', '겨울입구·역실적'],
+      datasets: [
+        { label: '현금+방어(%)', data: [30, 20, 50, 60], backgroundColor: '#0EA5E9' },
+        { label: '공격 비중(%)', data: [70, 80, 50, 40], backgroundColor: '#10B981' }
+      ]
+    },
+    options: { indexAxis: 'y', responsive: true, scales: { x: { stacked: true, max: 100 }, y: { stacked: true } } }
+  });
+
+  // 4Y Growth Chart (#066)
+  const gItems = APP_DATA.coreFrameworks.forward4YNetIncomeGrowth_066.items.slice(1, 11);
+  new Chart(document.getElementById('growth4YChart'), {
+    type: 'bar',
+    data: {
+      labels: gItems.map(i => i.name),
+      datasets: [{ label: '4년 예상 순이익 증가율(%)', data: gItems.map(i => i.growthPct), backgroundColor: '#1D4ED8' }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+}
+
+// Render 19 Domains
+function initDomains() {
+  const dc = document.getElementById('domainChips');
+  dc.innerHTML = APP_DATA.domains19.map(d => `<button class="chip" id="dchip-${d.no}" onclick="renderDomainDetail(${d.no})">${d.no}. ${d.name.split(' ')[0]}</button>`).join('');
+  renderDomainDetail(3); // Default to Energy/Power
+}
+function renderDomainDetail(no) {
+  document.querySelectorAll('#domainChips .chip').forEach(c => c.classList.remove('active'));
+  const ac = document.getElementById('dchip-' + no);
+  if (ac) ac.classList.add('active');
+  const d = APP_DATA.domains19.find(x => x.no === no);
+  if (!d) return;
+
+  const listify = (arr) => (arr && arr.length) ? arr.map(x => `<span class="chip" onclick="runLiveSearch('${String(x).replace(/\(.*\)/,'').trim()}')">${x}</span>`).join('') : '<span class="small muted">추후 보강</span>';
+  const extras = [];
+  ['usLeaders','krLeaders','krPowerTop20','krBloomSOFC_DC','krSolar','jpLeaders','cnLeaders','etfs','krAiChatbot','krAiAgentPayment','krOpticalComm','usAiInfraCloud','usDividend8','krDividend','monthlyUsEtfs15'].forEach(k => {
+    if (d[k]) extras.push(`<div class="mt12"><div class="small muted mb8"><strong>${k}</strong></div><div class="chips">${listify(d[k])}</div></div>`);
+  });
+  document.getElementById('domainDetail').innerHTML = `
+    <div class="card">
+      <div class="card-title"><span>${d.no}. ${d.name}</span><span class="badge b-green">${d.status}</span></div>
+      <div class="small muted">누적 슬라이드: ${d.slides.length ? d.slides.join(', ') : '보강 진행'} · 종목 칩을 클릭하면 즉시 실시간 검색창으로 조회됩니다.</div>
+      ${extras.join('')}
+    </div>`;
+}
+
+// Company Quick Chips & Shipbuilding
+function initCompany() {
+  const quick = ['삼성전자','SK하이닉스','NVDA','ASML','블룸에너지','HD현대일렉트릭','LS ELECTRIC','두산에너빌리티','한화에어로스페이스','한화오션','HD현대중공업','지니언스','비나텍','O','VRT','GEV'];
+  document.getElementById('quickCompanyChips').innerHTML = quick.map(n => `<button class="chip" onclick="runLiveSearch('${n}')">${n}</button>`).join('');
+  const sb = APP_DATA.shipbuildingSupplement.leadersAndEngines || [];
+  document.getElementById('shipbuildingTable').innerHTML = sb.map(x => `<tr><td><strong>${x.name}</strong></td><td><span class="badge b-blue">${x.role}</span></td><td class="small">${x.summary2026}</td></tr>`).join('');
+}
+
+// ETF Periodic Table 36 (#036)
+const ETF_36 = [
+  ['VOO','S&P 500','0.03%','core'],['VTI','Total US','0.03%','core'],['QQQ','Nasdaq-100','0.18%','core'],['VUG','Large Growth','0.03%','core'],['VTV','Large Value','0.03%','core'],['IJH','Mid Cap','0.05%','core'],
+  ['IJR','Small Cap','0.06%','core'],['RSP','Equal Weight','0.20%','core'],['VEA','Developed Intl','0.03%','core'],['IEMG','Emerging Mkts','0.09%','core'],['VT','Total World','0.06%','core'],['SCHD','Dividend','0.06%','inc'],
+  ['VIG','Div Growth','0.04%','inc'],['JEPI','Covered Call','0.35%','inc'],['SPMO','Momentum','0.13%','inc'],['QUAL','Quality','0.15%','inc'],['USMV','Min Vol','0.15%','inc'],['VGT','Technology','0.09%','sec'],
+  ['SMH','Semiconductors','0.35%','sec'],['XLV','Health Care','0.08%','sec'],['XLF','Financials','0.08%','sec'],['XLE','Energy','0.08%','sec'],['VNQ','Real Estate','0.13%','sec'],['GLD','Gold','0.40%','real'],
+  ['SLV','Silver','0.50%','real'],['PDBC','Commodities','0.59%','real'],['IBIT','Bitcoin','0.25%','real'],['ETHA','Ether','0.25%','real'],['CIBR','Cybersecurity','0.58%','thm'],['AIQ','AI & Tech','0.68%','thm'],
+  ['ICLN','Clean Energy','0.38%','thm'],['EWJ','Japan','0.49%','thm'],['INDA','India','0.61%','thm'],['MCHI','China','0.59%','thm'],['BUFR','Buffer','0.95%','adv'],['TQQQ','Leveraged','0.78%','adv']
+];
+function renderPT(group) {
+  const list = group === 'all' ? ETF_36 : ETF_36.filter(x => x[3] === group);
+  document.getElementById('ptGrid').innerHTML = list.map(([t, d, f, g]) => `
+    <div class="pt-tile pt-${g}" onclick="runLiveSearch('${t}')">
+      <div class="row-between"><span style="font-size:10px;opacity:0.85">${g.toUpperCase()}</span><span style="font-size:11px;font-weight:700">${f}</span></div>
+      <div style="font-size:20px;font-weight:800">${t}</div>
+      <div style="font-size:11px;opacity:0.9">${d}</div>
+    </div>`).join('');
+}
+document.querySelectorAll('#etfGroupFilter .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#etfGroupFilter .chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderPT(btn.dataset.g);
+  });
+});
+
+// Dividend & Covered Call
+function calcCC() {
+  const base = +document.getElementById('ccBase').value || 100;
+  const strike = +document.getElementById('ccStrike').value || 105;
+  const prem = +document.getElementById('ccPrem').value || 2;
+  const end = +document.getElementById('ccEnd').value || 120;
+  const stockPnl = end - base;
+  const ccPnl = (Math.min(end, strike) - base) + prem;
+  const diff = ccPnl - stockPnl;
+  document.getElementById('ccResult').innerHTML = `
+    <div class="grid g-3 small">
+      <div><span class="muted">일반 주식 보유</span><br><strong style="font-size:18px">${stockPnl >= 0 ? '+' : ''}${stockPnl}원</strong></div>
+      <div><span class="muted">커버드콜 전략</span><br><strong style="font-size:18px;color:var(--accent)">${ccPnl >= 0 ? '+' : ''}${ccPnl}원</strong></div>
+      <div><span class="muted">차이 (완충/기회비용)</span><br><strong style="font-size:18px;color:${diff >= 0 ? 'var(--green)' : 'var(--red)'}">${diff >= 0 ? '+' : ''}${diff}원</strong></div>
+    </div>`;
+}
+function renderMonthlyDiv() {
+  const p = +document.getElementById('divPrincipal').value || 10000;
+  const items = APP_DATA.coreFrameworks.usMonthlyDividend15_090.items;
+  document.getElementById('monthlyDivBody').innerHTML = items.map(x => {
+    const gross = p * (x.yieldPct / 100) / 12;
+    const net = gross * 0.846;
+    return `<tr><td><strong>${x.ticker}</strong></td><td>${x.yieldPct.toFixed(2)}%</td><td><strong>${gross.toFixed(1)}만 원</strong></td><td>${net.toFixed(1)}만 원</td><td><button class="chip" onclick="runLiveSearch('${x.ticker}')">조회</button></td></tr>`;
+  }).join('');
+}
+function initDivChart() {
+  new Chart(document.getElementById('qqqQyldChart'), {
+    type: 'bar',
+    data: {
+      labels: ['2022 (하락장)', '2023 (반등장)', '2년 누적'],
+      datasets: [
+        { label: 'QQQ (%)', data: [-32.58, 54.86, 4.41], backgroundColor: '#1D4ED8' },
+        { label: 'QYLD (%)', data: [-19.07, 22.78, -0.63], backgroundColor: '#0F766E' }
+      ]
+    },
+    options: { responsive: true }
+  });
+}
+
+// Signals & Screener
+function initSignals() {
+  const ath = APP_DATA.coreFrameworks.globalAthDrawdown16_089.items;
+  document.getElementById('athTableBody').innerHTML = ath.map(x => `
+    <tr onclick="runLiveSearch('${x.name}')" style="cursor:pointer">
+      <td><strong>${x.name}</strong></td><td class="small muted">${x.high.toLocaleString()}</td>
+      <td class="small">${x.cur.toLocaleString()}</td>
+      <td><span class="badge ${x.ddPct <= -40 ? 'b-red' : 'b-amber'}">${x.ddPct}%</span></td>
+    </tr>`).join('');
+
+  const aq = APP_DATA.coreFrameworks.aiQualityFilter_052;
+  const renderBucket = (title, cls, arr) => `
+    <div style="border:1px solid var(--border);border-radius:10px;padding:10px;">
+      <div class="mb8"><span class="badge ${cls}">${title}</span></div>
+      <div class="small">${arr.map(i => `• <strong>${i.name} (${i.ticker})</strong>: ${i.metric}`).join('<br>')}</div>
+    </div>`;
+  document.getElementById('aiQualityBox').innerHTML =
+    renderBucket('적격 · 수익성 입증', 'b-green', aq.qualified) +
+    renderBucket('조건부 적격 · 투자비 회수 검증', 'b-amber', aq.conditional) +
+    renderBucket('검증 필요 · 수익모델 점검', 'b-red', aq.needsVerification);
+
+  const cr = APP_DATA.coreFrameworks.kospiHistoricalCrash_067;
+  document.getElementById('crashTableBody').innerHTML = cr.map(c => `
+    <tr><td><strong>${c.period}</strong></td><td>${c.high.toLocaleString()}</td><td>${c.low.toLocaleString()}</td>
+    <td><span class="badge b-red">${c.mddPct}%</span></td><td class="small">${c.driver}</td></tr>`).join('');
+}
+
+// Calendar (Monthly Grid <-> List Toggle)
+let calYear = 2027, calMonth = 0; // Jan 2027
+function getMyEvents() { return JSON.parse(localStorage.getItem('onbiarang_my_events') || '[]'); }
+function saveMyEvents(arr) { localStorage.setItem('onbiarang_my_events', JSON.stringify(arr)); }
+function shiftMonth(delta) {
+  calMonth += delta;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+function setCalMode(mode) {
+  document.getElementById('calGridWrap').style.display = mode === 'grid' ? 'block' : 'none';
+  document.getElementById('calListWrap').style.display = mode === 'list' ? 'block' : 'none';
+  document.getElementById('btnCalGrid').classList.toggle('active', mode === 'grid');
+  document.getElementById('btnCalList').classList.toggle('active', mode === 'list');
+}
+function renderCalendar() {
+  document.getElementById('calMonthTitle').textContent = `${calYear}년 ${calMonth + 1}월`;
+  const all = [
+    ...APP_DATA.daily.calendarEvents.map(e => ({ ...e, id: 'sys_' + e.date + e.title, isSys: true })),
+    ...getMyEvents().map(e => ({ ...e, country: 'ME', isSys: false }))
+  ];
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const grid = document.getElementById('calDaysGrid');
+  let html = '';
+  for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${calYear}-${String(calMonth + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const evs = all.filter(e => e.date === ds);
+    html += `<div class="cal-cell" onclick="document.getElementById('evDate').value='${ds}'">
+      <div class="cal-day">${d}</div>
+      ${evs.map(e => `<div class="cal-ev ${e.country==='US'?'ev-us':(e.country==='KR'?'ev-kr':'ev-me')}" title="${e.title}">${e.title}</div>`).join('')}
+    </div>`;
+  }
+  grid.innerHTML = html;
+
+  document.getElementById('calListBody').innerHTML = all.sort((a,b) => a.date.localeCompare(b.date)).map(e => `
+    <tr>
+      <td><strong>${e.date}</strong></td>
+      <td><span class="badge ${e.country==='US'?'b-red':(e.country==='KR'?'b-blue':'b-green')}">${e.country==='ME'?'내 일정':e.country}</span></td>
+      <td><strong>${e.title}</strong></td>
+      <td class="small muted">${e.note || e.memo || ''}</td>
+      <td>${e.isSys ? '-' : `<button class="chip" onclick="delMyEvent('${e.id}')">삭제</button>`}</td>
+    </tr>`).join('');
+}
+function addMyEvent() {
+  const date = document.getElementById('evDate').value;
+  const title = document.getElementById('evTitle').value.trim();
+  const memo = document.getElementById('evMemo').value.trim();
+  if (!date || !title) { alert('날짜와 일정명을 입력하세요.'); return; }
+  const arr = getMyEvents();
+  arr.push({ id: 'me_' + Date.now(), date, title, memo });
+  saveMyEvents(arr);
+  document.getElementById('evTitle').value = '';
+  document.getElementById('evMemo').value = '';
+  renderCalendar();
+}
+function delMyEvent(id) {
+  saveMyEvents(getMyEvents().filter(e => e.id !== id));
+  renderCalendar();
+}
+
+// Tools 15 & Private Assets
+function initTools() {
+  const tk = APP_DATA.coreFrameworks.freeResearchToolkit15_072;
+  document.getElementById('toolsGrid').innerHTML = Object.entries(tk).map(([cat, list]) => `
+    <div style="background:var(--card-alt);border:1px solid var(--border);border-radius:10px;padding:10px;">
+      <div class="small mb8"><strong>${cat}</strong></div>
+      ${list.map(item => {
+        const m = item.match(/\((.*?)\)/);
+        const url = m ? 'https://' + m[1] : '#';
+        const label = item.replace(/\(.*?\)/, '').trim();
+        return `<div class="small" style="margin-bottom:5px"><a href="${url}" target="_blank" style="color:var(--accent);text-decoration:none;font-weight:600">${label} ↗</a></div>`;
+      }).join('')}
+    </div>`).join('');
+}
+function loadPrivateAssets(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      document.getElementById('privateAssetSummary').innerHTML = `
+        <div class="badge b-green mb8">✅ 로컬 로드 완료: ${file.name} (서버 전송 0%)</div>
+        <pre style="background:var(--card-alt);padding:12px;border-radius:8px;overflow:auto;max-height:260px;font-size:12px;">${JSON.stringify(data, null, 2).slice(0, 2500)}...</pre>`;
+    } catch (e) {
+      document.getElementById('privateAssetSummary').innerHTML = '<span class="badge b-red">JSON 형식을 확인하세요.</span>';
+    }
+  };
+  reader.readAsText(file);
+}
+
+
+// --- v3.2: 30Y Global Cycle, Asset Compare, Bitcoin, Liquidity ---
+let H30 = null, LIQ = null, cycleMode = 'norm';
+let chCycle30 = null, chAssetCmp = null, chBtc = null, chM2 = null, chWalcl = null;
+
+const DEFAULT_EVENTS_30Y = [
+  {date:'1997-11', label:'IMF 외환위기', note:'아시아 외환위기·환율 급등, 코스피 -75%'},
+  {date:'2000-03', label:'닷컴버블 붕괴', note:'기술주 급락·나스닥 -78%'},
+  {date:'2008-09', label:'글로벌 금융위기', note:'리먼 파산·신용 경색, 전 자산 동반 하락'},
+  {date:'2011-08', label:'美 신용등급 강등', note:'미국 강등 및 유럽 재정위기'},
+  {date:'2018-10', label:'미중 무역분쟁', note:'관세 갈등 및 연준 긴축'},
+  {date:'2020-03', label:'코로나19 쇼크', note:'제로금리·무제한 QE 피벗'},
+  {date:'2022-01', label:'인플레 금리인상기', note:'연준 급격한 긴축, 주식·채권 동반 약세'},
+  {date:'2023-05', label:'AI 인프라 사이클', note:'반도체·데이터센터·전력 투자 확대'}
+];
+const DEFAULT_HALVINGS = [
+  {date:'2012-11', label:'1차 반감기', note:'블록 보상 50 → 25 BTC'},
+  {date:'2016-07', label:'2차 반감기', note:'블록 보상 25 → 12.5 BTC'},
+  {date:'2020-05', label:'3차 반감기', note:'블록 보상 12.5 → 6.25 BTC'},
+  {date:'2024-04', label:'4차 반감기', note:'블록 보상 6.25 → 3.125 BTC'}
+];
+
+const CYCLE_COLORS = {
+  KOSPI:'#1D4ED8', KODEX200:'#2563EB', SP500:'#0F766E', NASDAQ:'#7C3AED', DOW:'#D97706',
+  NIKKEI225:'#DC2626', TAIEX:'#0891B2', SHANGHAI:'#BE123C'
+};
+
+function setCycleMode(mode) {
+  cycleMode = mode;
+  document.getElementById('btnNorm100').classList.toggle('active', mode==='norm');
+  document.getElementById('btnLogScale').classList.toggle('active', mode==='log');
+  renderCycle30Chart();
+}
+
+function renderCycle30Chart() {
+  const ctx = document.getElementById('cycle30Chart');
+  if (!ctx) return;
+  const series = (H30 && H30.indices) ? H30.indices : {};
+  const checked = Array.from(document.querySelectorAll('#cycleIndexToggles input:checked')).map(el => el.value);
+  const firstKey = checked.find(k => series[k] && series[k].length);
+  if (!firstKey) {
+    document.getElementById('cycleStatusNote').textContent = 'ℹ️ data/history_30y.json 파일이 아직 비어 있습니다. GitHub Actions(update_daily.py)를 1회 실행하면 8대 글로벌 지수 30년 차트가 자동 표시됩니다.';
+    return;
+  }
+  const labels = series[firstKey].map(p => p.date);
+  const datasets = checked.filter(k => series[k] && series[k].length).map(k => {
+    const map = {};
+    series[k].forEach(p => map[p.date] = p.close);
+    const base = map[labels.find(d => map[d] > 0)] || 1;
+    return {
+      label: k,
+      data: labels.map(d => map[d] ? (cycleMode==='norm' ? +(map[d]/base*100).toFixed(1) : map[d]) : null),
+      borderColor: CYCLE_COLORS[k] || '#2563EB',
+      borderWidth: 2, pointRadius: 0, spanGaps: true, tension: 0.15
+    };
+  });
+  if (chCycle30) chCycle30.destroy();
+  chCycle30 = new Chart(ctx, {
+    type: 'line', data: { labels, datasets },
+    options: { responsive: true, scales: { y: { type: cycleMode==='log' ? 'logarithmic' : 'linear' } } }
+  });
+  document.getElementById('cycleStatusNote').textContent = '업데이트: ' + (H30.updatedAt || '');
+}
+
+function renderAssetCompare() {
+  const ctx = document.getElementById('assetCompareChart');
+  if (!ctx || !H30 || !H30.assets || !H30.assets.STOCK_SPY || !H30.assets.STOCK_SPY.length) return;
+  const labels = H30.assets.STOCK_SPY.map(p => p.date);
+  const defs = [['STOCK_SPY','주식(SPY)','#1D4ED8'],['BOND_TLT','채권(TLT)','#0F766E'],['COMMODITY_PDBC','원자재(PDBC)','#D97706'],['GOLD_GLD','금(GLD)','#CA8A04']];
+  const datasets = defs.filter(([k]) => H30.assets[k] && H30.assets[k].length).map(([k, lbl, col]) => {
+    const map = {}; H30.assets[k].forEach(p => map[p.date] = p.close);
+    const base = map[labels.find(d => map[d] > 0)] || 1;
+    return { label: lbl, data: labels.map(d => map[d] ? +(map[d]/base*100).toFixed(1) : null), borderColor: col, borderWidth: 2, pointRadius: 0, spanGaps: true };
+  });
+  if (chAssetCmp) chAssetCmp.destroy();
+  chAssetCmp = new Chart(ctx, { type: 'line', data: { labels, datasets }, options: { responsive: true } });
+}
+
+function renderBtcAndHalvings() {
+  const evs = (H30 && H30.btcHalvings) ? H30.btcHalvings : DEFAULT_HALVINGS;
+  document.getElementById('btcHalvingGrid').innerHTML = evs.map(h => `
+    <div style="background:var(--card-alt);border:1px solid var(--border);border-radius:10px;padding:12px;">
+      <div class="badge b-amber mb8">${h.date}</div>
+      <div style="font-weight:800;font-size:15px">${h.label}</div>
+      <div class="small muted mt8">${h.note}</div>
+    </div>`).join('');
+  if (!H30 || !H30.btc || !H30.btc.length) {
+    document.getElementById('btcStatusNote').textContent = 'ℹ️ data/history_30y.json의 btc 데이터가 생성되면 로그 스케일 장기 차트가 자동으로 그려집니다.';
+    return;
+  }
+  const labels = H30.btc.map(p => p.date);
+  const data = H30.btc.map(p => p.close);
+  if (chBtc) chBtc.destroy();
+  chBtc = new Chart(document.getElementById('btcCycleChart'), {
+    type: 'line',
+    data: { labels, datasets: [{ label: 'BTC-USD', data, borderColor: '#F59E0B', borderWidth: 2, pointRadius: 0 }] },
+    options: { responsive: true, scales: { y: { type: 'logarithmic' } } }
+  });
+}
+
+function renderLiquidity() {
+  if (!LIQ) {
+    document.getElementById('liqStatusNote').textContent = 'ℹ️ data/liquidity.json 파일이 아직 비어 있습니다. GitHub Actions(update_daily.py) 실행 후 FRED 지표가 자동 채워집니다.';
+    return;
+  }
+  if (LIQ.netLiquidityLatestBillion != null) document.getElementById('liqNetVal').textContent = '$' + LIQ.netLiquidityLatestBillion.toLocaleString() + 'B';
+  if (LIQ.hyOas_BAMLH0A0HYM2 && LIQ.hyOas_BAMLH0A0HYM2.length) document.getElementById('liqHyVal').textContent = LIQ.hyOas_BAMLH0A0HYM2.slice(-1)[0].value + '%';
+  if (LIQ.m2_M2SL && LIQ.m2_M2SL.length) {
+    if (chM2) chM2.destroy();
+    chM2 = new Chart(document.getElementById('m2Chart'), {
+      type: 'line',
+      data: { labels: LIQ.m2_M2SL.map(x=>x.date), datasets: [{ label: 'M2 (십억 달러)', data: LIQ.m2_M2SL.map(x=>x.value), borderColor: '#0F766E', borderWidth: 2, pointRadius: 0 }] },
+      options: { responsive: true }
+    });
+  }
+  if (LIQ.fedAssets_WALCL && LIQ.fedAssets_WALCL.length) {
+    if (chWalcl) chWalcl.destroy();
+    chWalcl = new Chart(document.getElementById('walclChart'), {
+      type: 'line',
+      data: { labels: LIQ.fedAssets_WALCL.map(x=>x.date), datasets: [{ label: 'WALCL (백만 달러)', data: LIQ.fedAssets_WALCL.map(x=>x.value), borderColor: '#1D4ED8', borderWidth: 2, pointRadius: 0 }] },
+      options: { responsive: true }
+    });
+  }
+  document.getElementById('liqStatusNote').textContent = '유동성 업데이트: ' + (LIQ.updatedAt || '');
+}
+
+async function initV32ExternalData() {
+  // 30Y events table
+  document.getElementById('events30yBody').innerHTML = DEFAULT_EVENTS_30Y.map(e => `<tr><td><strong>${e.date}</strong></td><td><strong>${e.label}</strong></td><td class="small muted">${e.note}</td></tr>`).join('');
+  renderBtcAndHalvings();
+  try {
+    const r1 = await fetch('data/history_30y.json?t=' + Date.now());
+    if (r1.ok) { H30 = await r1.json(); if (H30.events && H30.events.length) document.getElementById('events30yBody').innerHTML = H30.events.map(e => `<tr><td><strong>${e.date}</strong></td><td><strong>${e.label}</strong></td><td class="small muted">${e.note}</td></tr>`).join(''); }
+  } catch (e) {}
+  try {
+    const r2 = await fetch('data/liquidity.json?t=' + Date.now());
+    if (r2.ok) LIQ = await r2.json();
+  } catch (e) {}
+  try {
+    const r3 = await fetch('data/daily_v3.json?t=' + Date.now());
+    if (r3.ok) {
+      const d3 = await r3.json();
+      if (d3.macro && d3.macro.length) {
+        APP_DATA.daily.macro = d3.macro;
+        const mg = document.getElementById('macroGrid');
+        if (mg) mg.innerHTML = d3.macro.map(m => `
+          <div style="background:var(--card-alt);border:1px solid var(--border);border-radius:10px;padding:10px;">
+            <div class="small muted">${m.label}</div>
+            <div style="font-size:18px;font-weight:800;margin:2px 0;">${m.value}</div>
+            <div class="small muted">${m.sub}</div>
+          </div>`).join('');
+      }
+      if (d3.extraRatios) {
+        if (d3.extraRatios.copperGoldRatio) document.getElementById('liqCuAuVal').textContent = d3.extraRatios.copperGoldRatio;
+        if (d3.extraRatios.krwUsd) document.getElementById('liqFxVal').textContent = d3.extraRatios.krwUsd.toLocaleString() + '원';
+      }
+    }
+  } catch (e) {}
+  renderCycle30Chart();
+  renderAssetCompare();
+  renderBtcAndHalvings();
+  renderLiquidity();
+}
+initV32ExternalData();
+
+// Boot
+initToday();
+initDomains();
+initCompany();
+renderPT('all');
+calcCC();
+renderMonthlyDiv();
+initDivChart();
+initSignals();
+renderCalendar();
+initTools();
+</script>
+</body>
+</html>
