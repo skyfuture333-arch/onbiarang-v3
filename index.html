@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>온비아랑 데이터창고 v3.8 — 투자·자산관리 나침반</title>
+<title>온비아랑 데이터창고 v3.10 — 투자·자산관리 나침반</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -498,6 +498,81 @@
   }
   .gm-links a:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
 
+
+  /* v3.9: Universal Visual Infographic Stock Result Card */
+  .vs-hero-grid {
+    display: grid; grid-template-columns: 1.05fr 1.15fr 0.85fr; gap: 12px; margin-top: 12px;
+  }
+  @media (max-width: 900px) { .vs-hero-grid { grid-template-columns: 1fr; } }
+  .vs-card {
+    background: var(--card-alt); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .vs-price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .vs-price-big { font-size: 28px; font-weight: 800; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+  .vs-chg-pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 10px;
+    font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+  .vs-chg-up { background: var(--green-soft); color: var(--green); }
+  .vs-chg-dn { background: var(--red-soft); color: var(--red); }
+  .vs-range-wrap { margin-top: 10px; padding-top: 18px; position: relative; }
+  .vs-range-pin-label {
+    position: absolute; top: 0; transform: translateX(-50%);
+    font-size: 12px; font-weight: 800; color: var(--navy); white-space: nowrap;
+  }
+  [data-theme="dark"] .vs-range-pin-label { color: #E2E8F0; }
+  .vs-range-track {
+    height: 10px; border-radius: 999px; background: var(--border); position: relative; overflow: visible;
+  }
+  .vs-range-fill {
+    height: 100%; border-radius: 999px; background: linear-gradient(90deg, #64748B, #1D4ED8);
+  }
+  .vs-range-dot {
+    position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%;
+    background: #FFFFFF; border: 4px solid #1D4ED8; transform: translate(-50%, -50%);
+    box-shadow: 0 2px 6px rgba(15,29,50,0.3);
+  }
+  .vs-range-minmax {
+    display: flex; justify-content: space-between; margin-top: 8px; font-size: 11.5px; font-weight: 700; color: var(--muted);
+  }
+  .vs-ma-strip {
+    margin-top: 12px; background: var(--card-alt); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .vs-ma-pill {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; padding: 6px 12px; font-size: 12.5px; font-weight: 700;
+  }
+  .vs-fund-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px;
+  }
+  @media (max-width: 1000px) { .vs-fund-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .vs-fund-grid { grid-template-columns: 1fr; } }
+  .vs-fund-card {
+    background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .vs-fund-icon {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--card); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0;
+  }
+  .vs-fund-body { flex: 1; min-width: 0; }
+  .vs-fund-val { font-size: 16px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .vs-mini-bar { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 6px; }
+  .vs-mini-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1D4ED8, #0F766E); }
+  .vs-research-box {
+    margin-top: 12px; background: var(--card-alt); border: 1px solid var(--border);
+    border-left: 4px solid var(--accent); border-radius: 12px; padding: 12px 14px;
+  }
+  .vs-report-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 12px;
+  }
+  .vs-report-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .vs-report-row a { color: var(--text); text-decoration: none; font-weight: 700; flex: 1; min-width: 180px; }
+  .vs-report-row a:hover { color: var(--accent); text-decoration: underline; }
+
 </style>
 </head>
 <body>
@@ -505,7 +580,7 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-badge">온비아랑 v3.8</div>
+      <div class="brand-badge">온비아랑 v3.10</div>
       <div>
         <div class="brand-title">투자·자산관리 데이터창고</div>
         <div class="brand-sub">한·미 전종목(Yahoo+Naver) · 글로벌 14대 증시 · 부동산 · 자산+가계부</div>
@@ -516,6 +591,7 @@
       <div class="clock-pill"><span class="dot dot-g"></span>뉴욕 EST <strong id="clockEST">--:--:--</strong> <span id="statusUS" class="muted">점검중</span></div>
     </div>
     <div class="top-actions">
+      <button class="btn-top" id="btnAppUpdate" onclick="forceAppUpdate()" title="최신 버전·데이터 캐시를 강제 새로고침합니다">🔄 업데이트</button>
       <button class="btn-top" onclick="openNavOrderModal()" title="상단 메뉴 순서를 자유롭게 변경">⚙️ 메뉴 순서</button>
       <button class="btn-top" onclick="openGasModal()">☁️ 시트 연동</button>
       <button class="btn-top" onclick="toggleTheme()" id="themeBtn">🌙 다크</button>
@@ -1499,11 +1575,11 @@
 <div id="gasModal" class="modal-bg" onclick="if(event.target===this)closeGasModal()">
   <div class="modal">
     <div class="card-title"><span>☁️ 구글 시트 연동 &amp; PIN 보안 설정</span><button class="chip" onclick="closeGasModal()">닫기</button></div>
-    <div class="small muted mb12">배포한 <code>Code_v3_7.gs</code> 웹 앱 URL과 <strong>개인 보안 PIN</strong>을 입력하면, GitHub에 개인정보를 올리지 않고도 <strong>노트북·모바일에서 자산·가계부·실시간 검색이 동시 동기화</strong>됩니다.</div>
+    <div class="small muted mb12">배포한 <code>Code_v3_8.gs</code> 웹 앱 URL과 <strong>개인 보안 PIN</strong>을 입력하면, GitHub에 개인정보를 올리지 않고도 <strong>노트북·모바일에서 자산·가계부·실시간 검색이 동시 동기화</strong>됩니다.</div>
     <label class="small">1) 웹 앱 URL (https://script.google.com/macros/s/.../exec)
       <input id="gasUrlInput" type="text" class="input-field" placeholder="https://script.google.com/macros/s/.../exec" />
     </label>
-    <label class="small" style="display:block;margin-top:10px;">2) 개인 보안 PIN (Code_v3_7.gs의 SECRET_PIN과 동일하게 입력)
+    <label class="small" style="display:block;margin-top:10px;">2) 개인 보안 PIN (Code_v3_8.gs의 SECRET_PIN과 동일하게 입력)
       <input id="gasPinInput" type="password" class="input-field" placeholder="예: 1234 또는 내가 정한 비밀번호" />
     </label>
     <div class="row-between mt12">
@@ -1613,7 +1689,7 @@ async function testGasPing() {
     if (json.ok) {
       msg.textContent = json.pinValid
         ? '🟢 연결 및 보안 PIN 인증 성공! (' + json.service + ')'
-        : '🟠 웹 앱 연결 성공, 그러나 보안 PIN이 일치하지 않습니다. Code_v3_7.gs의 SECRET_PIN을 확인하세요.';
+        : '🟠 웹 앱 연결 성공, 그러나 보안 PIN이 일치하지 않습니다. Code_v3_8.gs의 SECRET_PIN을 확인하세요.';
     } else {
       msg.textContent = '🔴 응답 오류';
     }
@@ -1881,6 +1957,198 @@ function searchReInDashboard() {
   }
 }
 
+
+// ============================================================
+// v3.9 VISUAL STOCK INFOGRAPHIC RENDERER (Applies to ANY searched stock!)
+// ============================================================
+function buildSparklineSVG(arr, isUp) {
+  if (!Array.isArray(arr) || arr.length < 3) return '';
+  const w = 150, h = 42, pad = 4;
+  const min = Math.min(...arr), max = Math.max(...arr);
+  const span = (max - min) || 1;
+  const pts = arr.map((v, i) => {
+    const x = pad + (i / (arr.length - 1)) * (w - pad * 2);
+    const y = h - pad - ((v - min) / span) * (h - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const stroke = isUp ? '#0F766E' : '#DC2626';
+  const fill = isUp ? 'rgba(15,118,110,0.14)' : 'rgba(220,38,38,0.14)';
+  const areaPts = `${pts[0].split(',')[0]},${h-pad} ${pts.join(' ')} ${pts[pts.length-1].split(',')[0]},${h-pad}`;
+  return `
+    <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;flex-shrink:0;">
+      <polygon points="${areaPts}" fill="${fill}" />
+      <polyline points="${pts.join(' ')}" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>`;
+}
+
+function buildMiniWaveSVG(isPos) {
+  const col = isPos ? '#0F766E' : '#DC2626';
+  const pts = isPos ? '2,18 12,15 22,16 32,9 42,11 54,4' : '2,5 12,9 22,8 32,14 42,13 54,19';
+  return `<svg width="56" height="22" viewBox="0 0 56 22" style="display:inline-block;vertical-align:middle;"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+function buildDrawdownDonutSVG(ddPct) {
+  const absDd = Math.min(100, Math.max(0, Math.abs(Number(ddPct || 0))));
+  const r = 42, cx = 54, cy = 54, circ = 2 * Math.PI * r;
+  const dash = (absDd / 100) * circ;
+  const col = absDd >= 40 ? '#DC2626' : (absDd >= 20 ? '#D97706' : '#0F766E');
+  const txtCol = absDd >= 40 ? 'var(--red)' : (absDd >= 20 ? 'var(--amber)' : 'var(--green)');
+  return `
+    <svg width="108" height="108" viewBox="0 0 108 108" style="display:block;margin:0 auto;">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="12" />
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="12"
+        stroke-dasharray="${dash.toFixed(1)} ${(circ - dash).toFixed(1)}"
+        stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})" />
+      <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="${txtCol}" font-size="16" font-weight="800">${Number(ddPct || 0).toFixed(1)}%</text>
+    </svg>`;
+}
+
+function build52WRangeHTML(low52, high52, price, currency) {
+  const lo = Number(low52 || 0), hi = Number(high52 || 0), cur = Number(price || 0);
+  const pct = (hi > lo) ? Math.min(98, Math.max(2, Math.round(((cur - lo) / (hi - lo)) * 100))) : 50;
+  const posLabel = pct <= 25 ? '바닥권' : (pct >= 80 ? '고점권' : '중간권');
+  const pinLeft = Math.min(86, Math.max(14, pct));
+  return `
+    <div class="row-between">
+      <span class="small muted" style="font-weight:700;">52주 최고 / 최저 레인지</span>
+      <span class="badge ${pct <= 25 ? 'b-blue' : (pct >= 80 ? 'b-amber' : 'b-gray')}">하단 대비 ${pct}% · ${posLabel}</span>
+    </div>
+    <div class="vs-range-wrap">
+      <div class="vs-range-pin-label" style="left:${pinLeft}%;">${cur.toLocaleString()} ${currency || ''}</div>
+      <div class="vs-range-track">
+        <div class="vs-range-fill" style="width:${pct}%;"></div>
+        <div class="vs-range-dot" style="left:${pct}%;"></div>
+      </div>
+      <div class="vs-range-minmax">
+        <span>최저 ${lo.toLocaleString()}</span>
+        <span>최고 ${hi.toLocaleString()}</span>
+      </div>
+    </div>`;
+}
+
+function buildMAStripHTML(d) {
+  if (d.gap20Pct === null && d.gap200Pct === null) return '';
+  const mkPill = (label, val, hintPos, hintNeg) => {
+    if (val === null || val === undefined) return '';
+    const isPos = Number(val) >= 0;
+    const col = isPos ? 'var(--green)' : 'var(--red)';
+    const arr = isPos ? '↗' : '↘';
+    return `
+      <div class="vs-ma-pill">
+        <span style="color:${col};font-size:14px;">${arr}</span>
+        <span>${label}: <strong style="color:${col}">${isPos ? '+' : ''}${val}%</strong></span>
+        ${buildMiniWaveSVG(isPos)}
+        <span class="badge ${isPos ? 'b-green' : 'b-red'}" style="font-size:10px;">${isPos ? hintPos : hintNeg}</span>
+      </div>`;
+  };
+  return `
+    <div class="vs-ma-strip">
+      <span class="small" style="font-weight:800;color:var(--muted);">이동평균 이격도</span>
+      ${mkPill('20일선', d.gap20Pct, '단기 강세', '단기 이탈')}
+      ${mkPill('200일선', d.gap200Pct, '장기 상승추세', '장기선 하회')}
+    </div>`;
+}
+
+function buildFundamentalsVisualHTML(d, prof) {
+  const f = d.fundamentals || {};
+  const isKr = d.currency === 'KRW';
+  const curPrice = Number(d.price || 0);
+
+  // 1) Market Cap & Sector
+  const mcStr = formatMarketCap(f.marketCap, d.currency);
+  const indStr = f.industry || f.sector || (isKr ? '국내 상장사' : '글로벌 상장사');
+
+  // 2) PER (Trailing / Forward + Industry PER or 적자 status)
+  const tPe = (f.trailingPE != null && !isNaN(f.trailingPE)) ? f.trailingPE.toFixed(1) + 'x' : (f.perStatus || '적자/N/A');
+  const fPe = (f.forwardPE != null && !isNaN(f.forwardPE)) ? f.forwardPE.toFixed(1) + 'x' : '-';
+  const indPeHtml = (f.industryPE != null)
+    ? `<div class="small muted mt8" style="font-size:11px;">동일업종 PER <strong>${f.industryPE.toFixed(1)}x</strong> ${f.perSource ? '· ' + f.perSource : ''}</div>`
+    : `<div class="small muted mt8" style="font-size:11px;">${f.perSource || (tPe.includes('적자') ? '최근 순이익 적자(PER 미산출)' : '실적·추정치 기준')}</div>`;
+
+  // 3) PBR & Dividend Yield + visual gauge bar
+  const pbrVal = (f.priceToBook != null && !isNaN(f.priceToBook)) ? f.priceToBook : null;
+  const pbrStr = pbrVal != null ? pbrVal.toFixed(2) + 'x' : '-';
+  const divStr = (f.dividendYieldPct != null && !isNaN(f.dividendYieldPct)) ? f.dividendYieldPct + '%' : '-';
+  const pbrBarPct = pbrVal != null ? Math.min(100, Math.max(8, Math.round((pbrVal / 6) * 100))) : 0;
+
+  // 4) Target Price + Upside % + Visual Bar + OPM + Research Source
+  const tp = (f.targetMeanPrice != null && !isNaN(f.targetMeanPrice) && f.targetMeanPrice > 0) ? Number(f.targetMeanPrice) : null;
+  const opmStr = (f.operatingMarginsPct != null && !isNaN(f.operatingMarginsPct)) ? f.operatingMarginsPct + '%' : '-';
+  let tpMainHtml = '<span class="muted">컨센서스 없음</span>';
+  let tpSubHtml = `<div class="small muted mt8" style="font-size:11px;">영업이익률: <strong>${opmStr}</strong> · 증권사 커버리지 미집계</div>`;
+  if (tp && curPrice > 0) {
+    const upside = +(((tp - curPrice) / curPrice) * 100).toFixed(1);
+    const upCls = upside >= 0 ? 'b-green' : 'b-red';
+    const ratioPct = Math.min(100, Math.max(10, Math.round((curPrice / Math.max(tp, curPrice)) * 100)));
+    const recTxt = f.recommMean ? ` · 의견 ${f.recommMean.toFixed(1)}/5` : (f.recommendationKey ? ` · ${String(f.recommendationKey).toUpperCase()}` : '');
+    tpMainHtml = `${tp.toLocaleString()} <span class="badge ${upCls}" style="font-size:10.5px;">${upside >= 0 ? '+' : ''}${upside}%</span>`;
+    tpSubHtml = `
+      <div class="vs-mini-bar" title="현재가 대비 목표주가 위치"><div class="vs-mini-bar-fill" style="width:${ratioPct}%;${upside < 0 ? 'background:#DC2626;' : ''}"></div></div>
+      <div class="small muted mt8" style="font-size:11px;">영업이익률 <strong>${opmStr}</strong>${recTxt}${f.targetSource ? ' · ' + f.targetSource : ''}</div>`;
+  }
+
+  return `
+    <div class="vs-fund-grid">
+      <div class="vs-fund-card">
+        <div class="vs-fund-icon">🏢</div>
+        <div class="vs-fund-body">
+          <div class="small muted" style="font-weight:700;">시가총액</div>
+          <div class="vs-fund-val">${mcStr}</div>
+          <div class="small muted mt8" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${indStr}</div>
+        </div>
+      </div>
+
+      <div class="vs-fund-card">
+        <div class="vs-fund-icon">📊</div>
+        <div class="vs-fund-body">
+          <div class="small muted" style="font-weight:700;">PER (후행 / 선행)</div>
+          <div class="vs-fund-val">${tPe} <span class="small muted">/ ${fPe}</span></div>
+          ${indPeHtml}
+        </div>
+      </div>
+
+      <div class="vs-fund-card">
+        <div class="vs-fund-icon">⚖️</div>
+        <div class="vs-fund-body">
+          <div class="small muted" style="font-weight:700;">PBR / 배당률</div>
+          <div class="vs-fund-val">${pbrStr} <span class="small muted">/ ${divStr}</span></div>
+          ${pbrVal != null ? `<div class="vs-mini-bar"><div class="vs-mini-bar-fill" style="width:${pbrBarPct}%;"></div></div>` : ''}
+          <div class="small muted mt8" style="font-size:11px;">${pbrVal != null ? (pbrVal < 1 ? '장부가치 하회 (저PBR)' : (pbrVal > 4 ? '고성장/고밸류 구간' : '보통 밸류에이션')) : '재무 지표 참고'}</div>
+        </div>
+      </div>
+
+      <div class="vs-fund-card">
+        <div class="vs-fund-icon">🎯</div>
+        <div class="vs-fund-body">
+          <div class="small muted" style="font-weight:700;">목표주가 / 영업이익률</div>
+          <div class="vs-fund-val">${tpMainHtml}</div>
+          ${tpSubHtml}
+        </div>
+      </div>
+    </div>
+    ${(!prof && f.summary) ? `<div class="small muted mt8" style="line-height:1.55;background:var(--card-alt);padding:9px 12px;border-radius:10px;"><strong>📌 기업 개요 (${f.sector || ''} · ${f.industry || ''}):</strong> ${f.summary}...</div>` : ''}`;
+}
+
+function buildResearchReportsHTML(d) {
+  const reps = Array.isArray(d.researchReports) ? d.researchReports : [];
+  if (!reps.length) return '';
+  return `
+    <div class="vs-research-box">
+      <div class="row-between mb8">
+        <strong class="small">📑 최근 증권사 리서치 리포트 (목표주가 · 투자의견 근거 자료)</strong>
+        <span class="badge b-blue">${reps.length}건 자동 연동</span>
+      </div>
+      ${reps.map(r => `
+        <div class="vs-report-row">
+          <span class="badge b-gray">${r.broker}</span>
+          <a href="${r.url}" target="_blank">${r.title} ↗</a>
+          ${r.targetPrice ? `<span class="badge b-green">목표 ${Number(r.targetPrice).toLocaleString()}원</span>` : ''}
+          ${r.opinion ? `<span class="badge b-blue">${r.opinion}</span>` : ''}
+          <span class="small muted">${r.date || ''}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
 // Universal Live Search (v3.7.2: Phonetic KR + Naver/Yahoo Dual Backend + Dynamic KRX Links + Candidate Chips)
 async function runLiveSearch(preset, forceStock) {
   const input = document.getElementById('globalSearchInput');
@@ -1942,28 +2210,18 @@ async function runLiveSearch(preset, forceStock) {
       const res = await fetch(`${gasUrl}?action=search&q=${encodeURIComponent(q)}`);
       const d = await res.json();
       if (d.ok) {
-        const cls = d.changePct >= 0 ? 'b-green' : 'b-red';
-        const maHtml = (d.gap20Pct !== null || d.gap200Pct !== null)
-          ? `<div class="small mt8 muted">이동평균 이격도: 20일선 <strong>${d.gap20Pct !== null ? (d.gap20Pct >= 0 ? '+' : '') + d.gap20Pct + '%' : '-'}</strong> · 200일선 <strong>${d.gap200Pct !== null ? (d.gap200Pct >= 0 ? '+' : '') + d.gap200Pct + '%' : '-'}</strong></div>`
-          : '';
-        let fundHtml = '';
-        if (d.fundamentals) {
-          const f = d.fundamentals;
-          fundHtml = `
-            <div class="grid g-4 mt12" style="background:var(--card-alt);padding:10px;border-radius:10px;">
-              <div class="small"><span class="muted">시가총액</span><br><strong>${formatMarketCap(f.marketCap, d.currency)}</strong></div>
-              <div class="small"><span class="muted">PER (후행 / 선행)</span><br><strong>${f.trailingPE ? f.trailingPE.toFixed(1) + 'x' : '-'} / ${f.forwardPE ? f.forwardPE.toFixed(1) + 'x' : '-'}</strong></div>
-              <div class="small"><span class="muted">PBR / 배당률</span><br><strong>${f.priceToBook ? f.priceToBook.toFixed(2) + 'x' : '-'} / ${f.dividendYieldPct ? f.dividendYieldPct + '%' : '-'}</strong></div>
-              <div class="small"><span class="muted">목표주가 / 영업이익률</span><br><strong>${f.targetMeanPrice ? f.targetMeanPrice.toLocaleString() : '-'} / ${f.operatingMarginsPct ? f.operatingMarginsPct + '%' : '-'}</strong></div>
-            </div>
-            ${(!prof && (f.summary || f.industry)) ? `<div class="small muted mt8" style="line-height:1.5"><strong>📌 업종·개요 (${f.sector || ''} · ${f.industry || ''}):</strong> ${f.summary ? f.summary + '...' : '아래 FnGuide / 네이버증권 / DART에서 상세 공시 확인 가능'}</div>` : ''}`;
-        }
-        const candHtml = (Array.isArray(d.candidates) && d.candidates.length > 1)
-          ? `<div class="chips mt8"><span class="small muted" style="align-self:center">관련 종목:</span>${d.candidates.map(c => `<button class="chip" style="font-size:11px;padding:3px 8px;" onclick="runLiveSearch('${String(c.symbol).replace(/'/g, '')}')">${c.shortname} (${c.symbol})</button>`).join('')}</div>`
-          : '';
-        // Re-check deep dive using resolved name/symbol if not matched initially
+        const isUp = Number(d.changePct || 0) >= 0;
+        const sparkHtml = buildSparklineSVG(d.sparkline, isUp);
+        const range52Html = build52WRangeHTML(d.low52, d.high52, d.price, d.currency);
+        const ddDonutHtml = buildDrawdownDonutSVG(d.drawdown52Pct);
+        const maHtml = buildMAStripHTML(d);
         const resolvedProf = prof || findCompanyProfile(d.name) || findCompanyProfile(d.symbol);
         const resolvedEtf = etfProf || findEtfProfile(d.name) || findEtfProfile(d.symbol);
+        const fundHtml = buildFundamentalsVisualHTML(d, resolvedProf);
+        const researchHtml = buildResearchReportsHTML(d);
+        const candHtml = (Array.isArray(d.candidates) && d.candidates.length > 1)
+          ? `<div class="chips mt8"><span class="small muted" style="align-self:center">관련 종목:</span>${d.candidates.map(c => `<button class="chip" style="font-size:11px;padding:3px 8px;" onclick="runLiveSearch('${String(c.symbol).replace(/'/g, '')}', true)">${c.shortname} (${c.symbol})</button>`).join('')}</div>`
+          : '';
         const finalDeepDive = resolvedProf
           ? renderCompanyProfileHTML(resolvedProf)
           : (resolvedEtf ? renderEtfHoldingsHTML(resolvedEtf) : deepDiveHtml);
@@ -1971,18 +2229,37 @@ async function runLiveSearch(preset, forceStock) {
 
         box.innerHTML = `
           <div class="row-between">
-            <div><strong style="font-size:17px">${d.name}</strong> <span class="badge b-blue">${d.symbol}</span> <span class="badge b-gray">${d.exchange}</span> <span class="badge b-green">🟢 ${(Array.isArray(d.dataSources) && d.dataSources.length) ? d.dataSources.join(" + ") : "Yahoo + Naver 실시간 연동"}</span></div>
+            <div>
+              <strong style="font-size:20px;letter-spacing:-0.4px;">${d.name}</strong>
+              <span class="badge b-blue">${d.symbol}</span>
+              <span class="badge b-gray">${d.exchange}</span>
+              <span class="badge b-green">🟢 ${(Array.isArray(d.dataSources) && d.dataSources.length) ? d.dataSources.join(" + ") : "Yahoo + Naver 실시간 연동"}</span>
+            </div>
             <button class="chip" onclick="document.getElementById('searchResultBox').style.display='none'">닫기</button>
           </div>
           ${candHtml}
-          <div class="grid g-4 mt12">
-            <div><div class="muted small">현재가</div><div class="kpi-num" style="font-size:22px">${d.price.toLocaleString()} <span class="small">${d.currency}</span></div></div>
-            <div><div class="muted small">전일 대비</div><div><span class="badge ${cls}" style="font-size:14px">${d.changePct >= 0 ? '+' : ''}${d.changePct}%</span></div></div>
-            <div><div class="muted small">52주 최고 / 최저</div><div class="small"><strong>${d.high52.toLocaleString()}</strong> / ${d.low52.toLocaleString()}</div></div>
-            <div><div class="muted small">52주 고점 대비 낙폭</div><div class="small"><strong style="color:var(--red)">${d.drawdown52Pct}%</strong></div></div>
+          <div class="vs-hero-grid">
+            <div class="vs-card">
+              <div class="row-between">
+                <span class="small muted" style="font-weight:700;">현재가 · 30일 추세</span>
+                <span class="vs-chg-pill ${isUp ? 'vs-chg-up' : 'vs-chg-dn'}">${isUp ? '↗ +' : '↘ '}${d.changePct}%</span>
+              </div>
+              <div class="vs-price-row mt8">
+                <div class="vs-price-big">${d.price.toLocaleString()} <span class="small muted" style="font-size:14px;">${d.currency}</span></div>
+                ${sparkHtml}
+              </div>
+            </div>
+            <div class="vs-card">
+              ${range52Html}
+            </div>
+            <div class="vs-card" style="align-items:center;text-align:center;">
+              <div class="small muted" style="font-weight:700;margin-bottom:4px;">52주 고점 대비 낙폭</div>
+              ${ddDonutHtml}
+            </div>
           </div>
           ${maHtml}
           ${fundHtml}
+          ${researchHtml}
           ${extLinksDynamic}
           ${finalDeepDive}`;
         return;
@@ -2006,7 +2283,7 @@ async function runLiveSearch(preset, forceStock) {
       </div>
       <button class="chip" onclick="document.getElementById('searchResultBox').style.display='none'">닫기</button>
     </div>
-    ${matchedDomains.length ? `<div class="small mt8">포함 산업: ${domLinks}</div>` : (gasUrl ? '<div class="small muted mt8">💡 한글 발음(예: 엘지전자)이나 신규 국내 종목까지 100% 검색하려면 Apps Script를 <strong>Code_v3_7.gs</strong>(네이버증권 자동완성 탑재)로 업데이트해 주세요. (또는 6자리 코드 예: <code>066570</code> 입력)</div>' : '<div class="small muted mt8">우측 상단 [☁️ 시트 연동]에서 Code_v3_7.gs 웹앱 URL을 연결하시면 전 세계 모든 종목의 실시간 주가·재무·개요가 즉시 뜹니다.</div>')}
+    ${matchedDomains.length ? `<div class="small mt8">포함 산업: ${domLinks}</div>` : (gasUrl ? '<div class="small muted mt8">💡 한글 발음(예: 엘지전자)이나 신규 국내 종목까지 100% 검색하려면 Apps Script를 <strong>Code_v3_8.gs</strong>(네이버증권 자동완성 탑재)로 업데이트해 주세요. (또는 6자리 코드 예: <code>066570</code> 입력)</div>' : '<div class="small muted mt8">우측 상단 [☁️ 시트 연동]에서 Code_v3_8.gs 웹앱 URL을 연결하시면 전 세계 모든 종목의 실시간 주가·재무·개요가 즉시 뜹니다.</div>')}
     ${extLinksInitial}
     ${deepDiveHtml}`;
 }
@@ -3275,7 +3552,7 @@ async function pullFinanceFromSheet(silent) {
     renderBookmarkHub();
     if (st) st.textContent = '🟢 노트북·모바일 구글 시트 동기화 완료 (' + new Date().toLocaleTimeString('ko-KR') + ')';
   } catch (e) {
-    if (st) st.textContent = '🔴 시트 연결 실패: [☁️ 시트 연동]에서 Code_v3_7.gs URL과 PIN을 확인하세요.';
+    if (st) st.textContent = '🔴 시트 연결 실패: [☁️ 시트 연동]에서 Code_v3_8.gs URL과 PIN을 확인하세요.';
   }
 }
 
@@ -3301,7 +3578,7 @@ async function pushFinanceToSheet(silent) {
       if (st) st.textContent = '🔴 저장 실패: ' + (d.error || 'PIN 오류');
     }
   } catch (e) {
-    if (st) st.textContent = '🔴 저장 오류: Code_v3_7.gs 배포 상태를 확인하세요.';
+    if (st) st.textContent = '🔴 저장 오류: Code_v3_8.gs 배포 상태를 확인하세요.';
   }
 }
 
@@ -4136,7 +4413,7 @@ async function refreshGlobalMarketsLive() {
   const gasUrl = localStorage.getItem('onbiarang_gas_url') || '';
   const btn = document.getElementById('btnRefreshGM');
   if (!gasUrl) {
-    alert('우측 상단 [☁️ 시트 연동]에서 Code_v3_7.gs 웹 앱 URL을 연결하시면 장중에도 글로벌 14대 증시를 1초 만에 실시간 새로고침할 수 있습니다.');
+    alert('우측 상단 [☁️ 시트 연동]에서 Code_v3_8.gs 웹 앱 URL을 연결하시면 장중에도 글로벌 14대 증시를 1초 만에 실시간 새로고침할 수 있습니다.');
     openGasModal();
     return;
   }
@@ -4152,7 +4429,54 @@ async function refreshGlobalMarketsLive() {
     }
   } catch (e) {}
   if (btn) btn.textContent = '🔄 지금 실시간 새로고침';
-  alert('Code_v3_7.gs를 [배포 관리 → 새 버전]으로 업데이트하신 뒤 다시 눌러주세요.');
+  alert('Code_v3_8.gs를 [배포 관리 → 새 버전]으로 업데이트하신 뒤 다시 눌러주세요.');
+}
+
+
+// ============================================================
+// v3.10 ENGINE: One-Click App & Data Update Button (No Ctrl+Shift+R!)
+// ============================================================
+const APP_BUILD_VER = 'v3.10';
+
+async function forceAppUpdate() {
+  const btn = document.getElementById('btnAppUpdate');
+  if (btn) { btn.textContent = '⏳ 업데이트 중...'; btn.disabled = true; }
+
+  try {
+    // 1) Clear Service Worker / Cache Storage if present
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update().catch(() => {})));
+    }
+  } catch (e) {}
+
+  // 2) Reload latest HTML with cache-busting query param
+  const url = new URL(window.location.href);
+  url.searchParams.set('v', Date.now().toString());
+  window.location.replace(url.toString());
+}
+
+async function checkRemoteVersionNotice() {
+  if (location.protocol === 'file:') return;
+  try {
+    const res = await fetch('index.html?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const txt = await res.text();
+    const m = txt.match(/<div class="brand-badge">([^<]+)<\/div>/);
+    const remoteBadge = m ? m[1].trim() : '';
+    if (remoteBadge && !remoteBadge.includes(APP_BUILD_VER)) {
+      const btn = document.getElementById('btnAppUpdate');
+      if (btn) {
+        btn.style.background = '#0F766E';
+        btn.style.borderColor = '#34D399';
+        btn.textContent = '✨ 새버전 업데이트';
+      }
+    }
+  } catch (e) {}
 }
 
 // Boot
@@ -4191,6 +4515,7 @@ initTools();
   selectEtfTile('VOO', false);
   initRealEstateStatic();
   initNavDragAndOrder();
+  checkRemoteVersionNotice();
 })();
 
 </script>
