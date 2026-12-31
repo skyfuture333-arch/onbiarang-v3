@@ -1,7 +1,7 @@
 import os
 import json
-import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 import yfinance as yf
 
@@ -55,7 +55,7 @@ BTC_HALVINGS = [
 
 def fetch_monthly_closes(ticker, start="1996-01-01"):
     try:
-        df = yf.download(ticker, start=start, interval="1mo", progress=False, auto_adjust=True)
+        df = yf.download(ticker, start=start, interval="1mo", progress=False, auto_adjust=True, timeout=10)
         if df is None or df.empty:
             return []
         closes = df["Close"].squeeze().dropna()
@@ -75,31 +75,28 @@ def fetch_latest_close(ticker):
     return None
 
 
-def fetch_fred_csv(series_id, retries=2):
-    """API 키 없이 무료 FRED 공개 CSV에서 최근 60개 관측치 수집 (재시도 포함)"""
+def fetch_fred_csv(series_id, timeout=6):
+    """FRED 공개 CSV 조회 (빠른 타임아웃 6초 — 지연 시 즉시 탈출)"""
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
         "Accept": "text/csv,text/plain,*/*",
     }
-    last_err = None
-    for attempt in range(retries):
-        try:
-            req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                lines = resp.read().decode("utf-8").strip().splitlines()
-            out = []
-            for line in lines[1:]:
-                parts = line.split(",")
-                if len(parts) == 2 and parts[1] not in ("", "."):
-                    out.append({"date": parts[0], "value": round(float(parts[1]), 2)})
-            if out:
-                return out[-60:], None
-        except Exception as e:
-            last_err = str(e)
-            time.sleep(2)
-    print(f"[WARN] FRED {series_id} failed: {last_err}")
-    return [], last_err
+    try:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            lines = resp.read().decode("utf-8").strip().splitlines()
+        out = []
+        for line in lines[1:]:
+            parts = line.split(",")
+            if len(parts) == 2 and parts[1] not in ("", "."):
+                out.append({"date": parts[0], "value": round(float(parts[1]), 2)})
+        if out:
+            return out[-60:], None
+        return [], "empty"
+    except Exception as e:
+        print(f"[WARN] FRED {series_id} failed ({timeout}s): {e}")
+        return [], str(e)
 
 
 def build_history_30y():
@@ -111,11 +108,16 @@ def build_history_30y():
         "assets": {},
         "btc": []
     }
-    for k, t in INDICES_GLOBAL.items():
-        data["indices"][k] = fetch_monthly_closes(t, "1996-01-01")
-    for k, t in ASSET_COMPARE.items():
-        data["assets"][k] = fetch_monthly_closes(t, "2006-01-01")
-    data["btc"] = fetch_monthly_closes("BTC-USD", "2010-01-01")
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        idx_futs = {k: ex.submit(fetch_monthly_closes, t, "1996-01-01") for k, t in INDICES_GLOBAL.items()}
+        ast_futs = {k: ex.submit(fetch_monthly_closes, t, "2006-01-01") for k, t in ASSET_COMPARE.items()}
+        btc_fut = ex.submit(fetch_monthly_closes, "BTC-USD", "2010-01-01")
+
+        for k, f in idx_futs.items():
+            data["indices"][k] = f.result()
+        for k, f in ast_futs.items():
+            data["assets"][k] = f.result()
+        data["btc"] = btc_fut.result()
 
     out_path = os.path.join(DATA_DIR, "history_30y.json")
     with open(out_path, "w", encoding="utf-8") as f:
@@ -125,23 +127,36 @@ def build_history_30y():
 
 def build_liquidity():
     errors = {}
-    walcl, e1 = fetch_fred_csv("WALCL")
-    m2, e2 = fetch_fred_csv("M2SL")
-    rrp, e3 = fetch_fred_csv("RRPONTSYD")
-    tga, e4 = fetch_fred_csv("WTREGEN")
-    hy, e5 = fetch_fred_csv("BAMLH0A0HYM2")
-    ff, e6 = fetch_fred_csv("FEDFUNDS")
+    walcl, m2, rrp, tga, hy, ff = [], [], [], [], [], []
 
-    for k, err in [("WALCL", e1), ("M2SL", e2), ("RRPONTSYD", e3), ("WTREGEN", e4), ("BAMLH0A0HYM2", e5), ("FEDFUNDS", e6)]:
-        if err:
-            errors[k] = err
+    # Fail-Fast: 첫 번째 FRED 요청(WALCL)이 6초 내 응답 없으면 나머지 5개 즉시 스킵
+    walcl, e1 = fetch_fred_csv("WALCL", timeout=6)
+    if e1:
+        errors["FRED"] = f"skipped after WALCL timeout/error: {e1}"
+    else:
+        with ThreadPoolExecutor(max_workers=5) as ex:
+            f_m2 = ex.submit(fetch_fred_csv, "M2SL", 6)
+            f_rrp = ex.submit(fetch_fred_csv, "RRPONTSYD", 6)
+            f_tga = ex.submit(fetch_fred_csv, "WTREGEN", 6)
+            f_hy = ex.submit(fetch_fred_csv, "BAMLH0A0HYM2", 6)
+            f_ff = ex.submit(fetch_fred_csv, "FEDFUNDS", 6)
+            m2, e2 = f_m2.result()
+            rrp, e3 = f_rrp.result()
+            tga, e4 = f_tga.result()
+            hy, e5 = f_hy.result()
+            ff, e6 = f_ff.result()
+            for k, err in [("M2SL", e2), ("RRPONTSYD", e3), ("WTREGEN", e4), ("BAMLH0A0HYM2", e5), ("FEDFUNDS", e6)]:
+                if err:
+                    errors[k] = err
 
-    # yfinance 기반 유동성/금리/신용 보조 시계열 (FRED 일시 장애 시에도 그래프 항상 작동)
-    tnx = fetch_monthly_closes("^TNX", "2020-01-01")
-    irx = fetch_monthly_closes("^IRX", "2020-01-01")
-    hyg = fetch_monthly_closes("HYG", "2020-01-01")
-    tlt = fetch_monthly_closes("TLT", "2020-01-01")
-    dxy = fetch_monthly_closes("DX-Y.NYB", "2020-01-01")
+    # yfinance 기반 유동성/금리/신용 시계열 (병렬 고속 수집)
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        f_tnx = ex.submit(fetch_monthly_closes, "^TNX", "2020-01-01")
+        f_irx = ex.submit(fetch_monthly_closes, "^IRX", "2020-01-01")
+        f_hyg = ex.submit(fetch_monthly_closes, "HYG", "2020-01-01")
+        f_tlt = ex.submit(fetch_monthly_closes, "TLT", "2020-01-01")
+        f_dxy = ex.submit(fetch_monthly_closes, "DX-Y.NYB", "2020-01-01")
+        tnx, irx, hyg, tlt, dxy = f_tnx.result(), f_irx.result(), f_hyg.result(), f_tlt.result(), f_dxy.result()
 
     irx_map = {x["date"]: x["close"] for x in irx}
     yield_curve = [
@@ -188,7 +203,7 @@ def update_daily_macro():
             daily = json.load(f)
     except FileNotFoundError:
         daily = {
-            "version": "3.2.1",
+            "version": "3.2.2",
             "macro": [
                 {"label": "미국 10년물 국채", "value": "-", "sub": "자동 갱신"},
                 {"label": "CBOE VIX", "value": "-", "sub": "자동 갱신"},
@@ -214,21 +229,26 @@ def update_daily_macro():
         "원/달러 환율": ("KRW=X", "", "원"),
     }
 
+    unique_tickers = list({v[0] for v in ticker_map.values()} | {"GC=F"})
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        res_map = {tk: ex.submit(fetch_latest_close, tk) for tk in unique_tickers}
+        latest = {tk: f.result() for tk, f in res_map.items()}
+
     for m in daily.get("macro", []):
         lbl = m.get("label", "")
         if lbl in ticker_map:
             tk, pre, suf = ticker_map[lbl]
-            val = fetch_latest_close(tk)
+            val = latest.get(tk)
             if val is not None:
                 m["value"] = f"{pre}{val:,.2f}{suf}"
                 m["sub"] = f"자동 갱신 ({NOW[:10]})"
 
     ratios = {}
-    hg = fetch_latest_close("HG=F")
-    gc = fetch_latest_close("GC=F")
+    hg = latest.get("HG=F")
+    gc = latest.get("GC=F")
     if hg and gc:
         ratios["copperGoldRatio"] = round(hg / gc, 5)
-    fx = fetch_latest_close("KRW=X")
+    fx = latest.get("KRW=X")
     if fx:
         ratios["krwUsd"] = round(fx, 1)
     daily["extraRatios"] = ratios
