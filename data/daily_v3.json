@@ -1,48 +1,232 @@
 {
-  "version": "3.2.0",
+  "version": "3.7.0",
+  "updatedAt": "2026-12-31T18:13:39+09:00",
   "macro": [
     {
       "label": "미국 10년물 국채",
       "value": "5.06%",
-      "sub": "자동 갱신 (2026-12-31)"
+      "rawValue": 5.056,
+      "changePct": -0.16,
+      "chg1w": 0.9,
+      "chg1m": 0.04,
+      "ticker": "^TNX",
+      "sub": "자동 갱신 (2026-12-30)"
     },
     {
       "label": "CBOE VIX",
-      "value": "17.58",
+      "value": "17.80",
+      "rawValue": 17.8,
+      "changePct": 5.83,
+      "chg1w": 13.52,
+      "chg1m": -3.16,
+      "ticker": "^VIX",
       "sub": "자동 갱신 (2026-12-31)"
     },
     {
       "label": "달러 인덱스 (DXY)",
-      "value": "107.15",
+      "value": "107.06",
+      "rawValue": 107.058,
+      "changePct": 0.05,
+      "chg1w": 0.65,
+      "chg1m": 2.12,
+      "ticker": "DX-Y.NYB",
       "sub": "자동 갱신 (2026-12-31)"
     },
     {
       "label": "금 (GLD)",
       "value": "$322.23",
-      "sub": "자동 갱신 (2026-12-31)"
+      "rawValue": 322.23,
+      "changePct": -0.62,
+      "chg1w": -2.26,
+      "chg1m": -2.54,
+      "ticker": "GLD",
+      "sub": "자동 갱신 (2026-12-30)"
     },
     {
       "label": "WTI 원유",
-      "value": "-",
-      "sub": "자동 갱신"
+      "value": "$79.85",
+      "rawValue": 79.85,
+      "changePct": 4.57,
+      "chg1w": -1.77,
+      "chg1m": -8.21,
+      "ticker": "CL=F",
+      "sub": "자동 갱신 (2026-12-31)"
     },
     {
       "label": "구리 선물",
-      "value": "-",
-      "sub": "자동 갱신"
+      "value": "$6.13",
+      "rawValue": 6.126,
+      "changePct": 12.77,
+      "chg1w": 13.21,
+      "chg1m": 9.61,
+      "ticker": "HG=F",
+      "sub": "자동 갱신 (2026-12-31)"
     },
     {
       "label": "KOSPI",
       "value": "5,177.80",
-      "sub": "자동 갱신 (2026-12-31)"
+      "rawValue": 5177.7998,
+      "changePct": -1.16,
+      "chg1w": 0.08,
+      "chg1m": -2.02,
+      "ticker": "^KS11",
+      "sub": "자동 갱신 (2026-12-30)"
     },
     {
       "label": "원/달러 환율",
-      "value": "1,329.42원",
+      "value": "1,330.88원",
+      "rawValue": 1330.88,
+      "changePct": 0.02,
+      "chg1w": -0.41,
+      "chg1m": 0.26,
+      "ticker": "KRW=X",
       "sub": "자동 갱신 (2026-12-31)"
     }
   ],
-  "calendarEvents": [],
-  "updatedAt": "2026-12-31T17:38:51+09:00",
-  "extraRatios": {}
+  "extraRatios": {
+    "copperGoldRatio": 0.00172,
+    "krwUsd": 1330.9
+  },
+  "krDirection": {
+    "light": "RED",
+    "score": -61,
+    "label": "🔴 약세 경계 (하락 출발·변동성 주의)",
+    "action": "오전 장 급락 추격 매수 금지, 현금 비중 유지 및 지지선 확인 우선",
+    "reasons": [
+      "MSCI 한국 ETF(EWY) -0.91% — 외국인 야간 한국물 심리 부담",
+      "필라델피아 반도체(SOX) -1.49% — 삼성전자·SK하이닉스 시초가 압박",
+      "미국 10년물 국채 5.06% (-0.16%) — 고금리 할인율 압박"
+    ],
+    "usOvernight": [
+      {
+        "label": "S&P 500",
+        "value": "7,331.44",
+        "changePct": -0.84,
+        "date": "2026-12-30"
+      },
+      {
+        "label": "나스닥 종합",
+        "value": "24,729.82",
+        "changePct": -0.83,
+        "date": "2026-12-30"
+      },
+      {
+        "label": "필라델피아 반도체",
+        "value": "9,491.35",
+        "changePct": -1.49,
+        "date": "2026-12-30"
+      },
+      {
+        "label": "MSCI 한국 (EWY)",
+        "value": "$123.73",
+        "changePct": -0.91,
+        "date": "2026-12-30"
+      },
+      {
+        "label": "미 10년물 국채",
+        "value": "5.06%",
+        "changePct": -0.16,
+        "date": "2026-12-30"
+      },
+      {
+        "label": "원/달러 환율",
+        "value": "1,330.88원",
+        "changePct": 0.02,
+        "date": "2026-12-31"
+      }
+    ]
+  },
+  "top3News": [
+    {
+      "category": "주식·증시",
+      "title": "반도체에 발목 잡힌 폐장일...코스피 내리고 코스닥 뛰었다 [마감시황]",
+      "source": "매일일보",
+      "date": "Wed, 30 Dec 2026",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1vMXc4SnpPSUd5dTNpRGt3c05PZEpvdWFreDdEVm81V2U1NnhBOHVFcTRkOGZFU19LLW9CQ1VkcnNZQTQ3S2hVa2xybXJtUWstaFJ0Mk5nMGRJdWxJV1lKNVNJZnI?oc=5",
+      "searchKeyword": "KODEX 200"
+    },
+    {
+      "category": "채권·금리",
+      "title": "뉴욕｜美 10년물 국채금리 5.1% 돌파…1390억달러 입찰에 수요 부진",
+      "source": "OBC 뉴스",
+      "date": "Tue, 29 Dec 2026",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBleUdiUXFoNjFlQi0zeG1ac0ZlbWFudkpNV1BseURSXzNNdXRSb3phaDRMeTVGbzV4MGhTekdjU01rOS1DakFiaHVzOTN6YURGYURnRG5ZVFZEZzY5SDRWNnFub1VGbGs2eGc?oc=5",
+      "searchKeyword": "TLT"
+    },
+    {
+      "category": "원자재·원유",
+      "title": "[원자재 시황] 유가 급락하고 금·구리 상승",
+      "source": "www.ebn.co.kr",
+      "date": "Tue, 03 Nov 2026",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE12ZTV6bUo1bUhQNC14TzVPSElhVFJMdzd4QldBaGFSYllCUnpsMVpsZDF1djFObFVMaXdCZlNjRVlyZ1gyMUgzbDN2bHl1dXlGUEZJRjlyQW9nOVBRMHBkS3lFU2VZWUdj?oc=5",
+      "searchKeyword": "WTI 원유"
+    }
+  ],
+  "factorFlows": {
+    "regimeTag": "🔵 순환매 · 혼조 균형",
+    "verdict": "뚜렷한 한 방향 쏠림보다 자산·섹터별 차별화 장세입니다. 주도 업종과 실적 우량주 위주로 압축하세요.",
+    "items": [
+      {
+        "label": "주식 (S&P 500)",
+        "value": "7,331.44",
+        "chg1d": -0.84,
+        "chg1w": 0.18,
+        "chg1m": -0.98,
+        "trend": "횡보 관망",
+        "role": "위험자산 대표 체력",
+        "date": "2026-12-30"
+      },
+      {
+        "label": "채권 (장기채 TLT)",
+        "value": "$79.17",
+        "chg1d": -0.35,
+        "chg1w": -0.89,
+        "chg1m": -0.89,
+        "trend": "횡보 관망",
+        "role": "금리 하락·경기 둔화 방어",
+        "date": "2026-12-30"
+      },
+      {
+        "label": "금리 (미 10년물)",
+        "value": "5.06%",
+        "chg1d": -0.16,
+        "chg1w": 0.9,
+        "chg1m": 0.04,
+        "trend": "횡보 관망",
+        "role": "상승 시 성장주 밸류 압박",
+        "date": "2026-12-30"
+      },
+      {
+        "label": "원자재 (PDBC)",
+        "value": "$10.44",
+        "chg1d": -0.95,
+        "chg1w": -4.13,
+        "chg1m": -41.45,
+        "trend": "하락 추세",
+        "role": "인플레이션·실물 경기 바스켓",
+        "date": "2026-12-30"
+      },
+      {
+        "label": "원유 (WTI)",
+        "value": "$79.85",
+        "chg1d": 4.57,
+        "chg1w": -1.77,
+        "chg1m": -8.21,
+        "trend": "하락 추세",
+        "role": "에너지 물가·지정학 바로미터",
+        "date": "2026-12-31"
+      },
+      {
+        "label": "금 (GLD)",
+        "value": "$322.23",
+        "chg1d": -0.62,
+        "chg1w": -2.26,
+        "chg1m": -2.54,
+        "trend": "하락 추세",
+        "role": "화폐가치 하락·위기 헤지",
+        "date": "2026-12-30"
+      }
+    ]
+  },
+  "calendarEvents": []
 }
