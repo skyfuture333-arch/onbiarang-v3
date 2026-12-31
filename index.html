@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>온비아랑 데이터창고 v3.7.1 — 투자·자산관리 나침반</title>
+<title>온비아랑 데이터창고 v3.8 — 투자·자산관리 나침반</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -466,6 +466,38 @@
   .order-btns button:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
   .order-btns button:disabled { opacity: 0.35; cursor: not-allowed; }
 
+
+  /* v3.8: Live Autocomplete Dropdown, Search Mode Pills, Global 14 Markets Board */
+  .search-bar-wrap { position: relative; }
+  .search-mode-bar { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+  .suggest-dropdown {
+    position: absolute; left: 16px; right: 16px; top: 100%; margin-top: 4px; z-index: 150;
+    background: var(--card); border: 1px solid var(--accent); border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(15, 29, 50, 0.18); display: none; overflow: hidden;
+  }
+  .suggest-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 9px 14px; border-bottom: 1px dashed var(--border); cursor: pointer; font-size: 13px;
+  }
+  .suggest-item:last-child { border-bottom: none; }
+  .suggest-item:hover { background: var(--accent-soft); }
+  .gm-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  @media (max-width: 1100px) { .gm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .gm-grid { grid-template-columns: 1fr; } }
+  .gm-card {
+    background: var(--card-alt); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px;
+  }
+  .gm-card.gm-up { border-left-color: var(--green); }
+  .gm-card.gm-dn { border-left-color: var(--red); }
+  .gm-price { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+  .gm-links { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+  .gm-links a {
+    font-size: 10.5px; font-weight: 700; text-decoration: none; padding: 2px 7px;
+    border-radius: 6px; background: var(--card); border: 1px solid var(--border); color: var(--text);
+  }
+  .gm-links a:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+
 </style>
 </head>
 <body>
@@ -473,10 +505,10 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-badge">온비아랑 v3.7.1</div>
+      <div class="brand-badge">온비아랑 v3.8</div>
       <div>
         <div class="brand-title">투자·자산관리 데이터창고</div>
-        <div class="brand-sub">주식·ETF·매크로·부동산 30년 사이클 · 자산+가계부 올인원</div>
+        <div class="brand-sub">한·미 전종목(Yahoo+Naver) · 글로벌 14대 증시 · 부동산 · 자산+가계부</div>
       </div>
     </div>
     <div class="clocks">
@@ -508,13 +540,24 @@
   </div>
 </header>
 
-<!-- Universal Live Search -->
+<!-- Universal Live Search (v3.8: KOSPI/KOSDAQ + US S&P500/Dow/Nasdaq + Yahoo/Naver + Real Estate) -->
 <div class="search-bar-wrap">
+  <div class="search-mode-bar">
+    <span class="small muted"><strong>검색 대상:</strong></span>
+    <button class="chip active" id="smode-auto" onclick="setSearchMode('auto')">🌐 전체 자동</button>
+    <button class="chip" id="smode-stock" onclick="setSearchMode('stock')">📈 주식·ETF 전종목 (코스피·코스닥·S&amp;P500·다우·나스닥)</button>
+    <button class="chip" id="smode-re" onclick="setSearchMode('re')">🏘️ 부동산 (서울·전국)</button>
+    <span class="small muted" style="margin-left:auto;">Yahoo Finance + 네이버증권 실시간 동시 연동</span>
+  </div>
   <div class="search-box">
     <span>🔎</span>
-    <input id="globalSearchInput" type="text" placeholder="전 종목 실시간 검색: 삼성전자, SK하이닉스, NVDA, ASML, 블룸에너지, 지니언스, 한화오션, O..." onkeydown="if(event.key==='Enter')runLiveSearch()" />
-    <button class="btn-primary" onclick="runLiveSearch()">실시간 조회</button>
+    <input id="globalSearchInput" type="text" autocomplete="off"
+      placeholder="코스피·코스닥·미국 전종목 &amp; 부동산 검색 (예: 삼성전자, 엘지전자, 에코프로, AAPL, BRK-B, 코스트코, 창동)..."
+      oninput="onSearchInputChanged(this.value)"
+      onkeydown="if(event.key==='Enter'){hideSuggest();runLiveSearch();}" />
+    <button class="btn-primary" onclick="hideSuggest();runLiveSearch()">실시간 조회</button>
   </div>
+  <div id="searchSuggestBox" class="suggest-dropdown"></div>
   <div id="searchResultBox" class="search-result"></div>
 </div>
 
@@ -567,6 +610,27 @@
           <button class="btn-primary" style="padding:6px 10px;font-size:12px;" onclick="runQuickNewsSearch('dash')">대시보드 조회</button>
         </div>
       </div>
+    </div>
+
+
+    <!-- v3.8 BOARD G: 글로벌 14대 주요 증시 실시간 현황 (한국 · 미국 · 아시아 · 유럽) -->
+    <div class="card mb12">
+      <div class="card-title">
+        <span>🌍 글로벌 주요 증시 현황 (한국 · 미국 · 아시아 · 유럽 14대 지수)</span>
+        <div class="chips" id="gmRegionFilter">
+          <button class="chip active" onclick="filterGlobalMarkets('all', this)">전체 (14)</button>
+          <button class="chip" onclick="filterGlobalMarkets('한국', this)">🇰🇷 한국 (2)</button>
+          <button class="chip" onclick="filterGlobalMarkets('미국', this)">🇺🇸 미국 (4)</button>
+          <button class="chip" onclick="filterGlobalMarkets('아시아', this)">🌏 아시아 (5)</button>
+          <button class="chip" onclick="filterGlobalMarkets('유럽', this)">🇪🇺 유럽 (3)</button>
+          <button class="btn-primary" style="padding:5px 10px;font-size:11.5px;" id="btnRefreshGM" onclick="refreshGlobalMarketsLive()">🔄 지금 실시간 새로고침</button>
+        </div>
+      </div>
+      <div id="gmSummaryBar" class="diag-bar" style="margin-top:6px;">
+        <span>🌐 <strong>글로벌 증시 요약:</strong></span>
+        <span id="gmSummaryText">글로벌 14대 지수 로딩 중... (우측 [🔄 지금 실시간 새로고침]으로 장중 즉시 조회 가능)</span>
+      </div>
+      <div class="gm-grid" id="globalMarketsGrid"></div>
     </div>
 
     <!-- v3.6 BOARD C: 6대 핵심 요인 흐름 판단 보드 (주식·채권·금리·원자재·원유·금) -->
@@ -856,7 +920,8 @@
       </div>
       <div class="search-box mt8" style="box-shadow:none;background:var(--card-alt);">
         <span>🔍</span>
-        <input id="reQuickSearchInput" type="text" placeholder="관심 지역·아파트명 바로 조회 (예: 반포 원베일리, 창동 주공, 의정부 호원동, 대전 도안, 과천, 분당)..." onkeydown="if(event.key==='Enter')openReExternal('hogang')" />
+        <input id="reQuickSearchInput" type="text" placeholder="관심 지역·아파트명 바로 조회 (예: 반포 원베일리, 창동 주공, 의정부 호원동, 대전 도안, 과천, 분당)..." onkeydown="if(event.key==='Enter')searchReInDashboard()" />
+        <button class="btn-primary" style="padding:6px 10px;font-size:12px;" onclick="searchReInDashboard()">📍 권역 분석</button>
         <button class="chip" onclick="openReExternal('hogang')">호갱노노 ↗</button>
         <button class="chip" onclick="openReExternal('asil')">아실(입주·실거래) ↗</button>
         <button class="chip" onclick="openReExternal('naver')">네이버부동산 ↗</button>
@@ -1205,14 +1270,18 @@
       </div>
       <div class="card-sub">한국(KOSPI·KODEX200) · 미국(S&P500·나스닥·다우) · 아시아(닛케이225·대만 가권·상하이종합) · <code>data/history_30y.json</code> 자동 연동</div>
       <div class="chips mb8" id="cycleIndexToggles">
-        <label class="chip"><input type="checkbox" checked value="KOSPI" onchange="renderCycle30Chart()"> KOSPI</label>
-        <label class="chip"><input type="checkbox" value="KODEX200" onchange="renderCycle30Chart()"> KODEX 200</label>
-        <label class="chip"><input type="checkbox" checked value="SP500" onchange="renderCycle30Chart()"> S&P 500</label>
-        <label class="chip"><input type="checkbox" checked value="NASDAQ" onchange="renderCycle30Chart()"> 나스닥</label>
-        <label class="chip"><input type="checkbox" value="DOW" onchange="renderCycle30Chart()"> 다우존스</label>
-        <label class="chip"><input type="checkbox" value="NIKKEI225" onchange="renderCycle30Chart()"> 닛케이225</label>
-        <label class="chip"><input type="checkbox" value="TAIEX" onchange="renderCycle30Chart()"> 대만 가권</label>
-        <label class="chip"><input type="checkbox" value="SHANGHAI" onchange="renderCycle30Chart()"> 상하이종합</label>
+        <label class="chip"><input type="checkbox" checked value="KOSPI" onchange="renderCycle30Chart()"> 🇰🇷 KOSPI</label>
+        <label class="chip"><input type="checkbox" value="KOSDAQ" onchange="renderCycle30Chart()"> 🇰🇷 코스닥</label>
+        <label class="chip"><input type="checkbox" value="KODEX200" onchange="renderCycle30Chart()"> 🇰🇷 KODEX 200</label>
+        <label class="chip"><input type="checkbox" checked value="SP500" onchange="renderCycle30Chart()"> 🇺🇸 S&amp;P 500</label>
+        <label class="chip"><input type="checkbox" checked value="NASDAQ" onchange="renderCycle30Chart()"> 🇺🇸 나스닥</label>
+        <label class="chip"><input type="checkbox" value="DOW" onchange="renderCycle30Chart()"> 🇺🇸 다우존스</label>
+        <label class="chip"><input type="checkbox" value="NIKKEI225" onchange="renderCycle30Chart()"> 🇯🇵 닛케이225</label>
+        <label class="chip"><input type="checkbox" value="TAIEX" onchange="renderCycle30Chart()"> 🇹🇼 대만 가권</label>
+        <label class="chip"><input type="checkbox" value="SHANGHAI" onchange="renderCycle30Chart()"> 🇨🇳 상하이종합</label>
+        <label class="chip"><input type="checkbox" value="HSI" onchange="renderCycle30Chart()"> 🇭🇰 항셍</label>
+        <label class="chip"><input type="checkbox" value="EUROSTOXX50" onchange="renderCycle30Chart()"> 🇪🇺 유로스톡스50</label>
+        <label class="chip"><input type="checkbox" value="DAX" onchange="renderCycle30Chart()"> 🇩🇪 독일 DAX</label>
       </div>
       <canvas id="cycle30Chart" height="120"></canvas>
       <div id="cycleDiagBox" class="diag-bar"><span>🤖 <strong>자동 진단:</strong></span><span id="cycleDiagText">데이터 로딩 중...</span></div>
@@ -1430,11 +1499,11 @@
 <div id="gasModal" class="modal-bg" onclick="if(event.target===this)closeGasModal()">
   <div class="modal">
     <div class="card-title"><span>☁️ 구글 시트 연동 &amp; PIN 보안 설정</span><button class="chip" onclick="closeGasModal()">닫기</button></div>
-    <div class="small muted mb12">배포한 <code>Code_v3_5.gs</code> 웹 앱 URL과 <strong>개인 보안 PIN</strong>을 입력하면, GitHub에 개인정보를 올리지 않고도 <strong>노트북·모바일에서 자산·가계부·실시간 검색이 동시 동기화</strong>됩니다.</div>
+    <div class="small muted mb12">배포한 <code>Code_v3_7.gs</code> 웹 앱 URL과 <strong>개인 보안 PIN</strong>을 입력하면, GitHub에 개인정보를 올리지 않고도 <strong>노트북·모바일에서 자산·가계부·실시간 검색이 동시 동기화</strong>됩니다.</div>
     <label class="small">1) 웹 앱 URL (https://script.google.com/macros/s/.../exec)
       <input id="gasUrlInput" type="text" class="input-field" placeholder="https://script.google.com/macros/s/.../exec" />
     </label>
-    <label class="small" style="display:block;margin-top:10px;">2) 개인 보안 PIN (Code_v3_5.gs의 SECRET_PIN과 동일하게 입력)
+    <label class="small" style="display:block;margin-top:10px;">2) 개인 보안 PIN (Code_v3_7.gs의 SECRET_PIN과 동일하게 입력)
       <input id="gasPinInput" type="password" class="input-field" placeholder="예: 1234 또는 내가 정한 비밀번호" />
     </label>
     <div class="row-between mt12">
@@ -1544,7 +1613,7 @@ async function testGasPing() {
     if (json.ok) {
       msg.textContent = json.pinValid
         ? '🟢 연결 및 보안 PIN 인증 성공! (' + json.service + ')'
-        : '🟠 웹 앱 연결 성공, 그러나 보안 PIN이 일치하지 않습니다. Code_v3_5.gs의 SECRET_PIN을 확인하세요.';
+        : '🟠 웹 앱 연결 성공, 그러나 보안 PIN이 일치하지 않습니다. Code_v3_7.gs의 SECRET_PIN을 확인하세요.';
     } else {
       msg.textContent = '🔴 응답 오류';
     }
@@ -1556,20 +1625,37 @@ async function testGasPing() {
 
 // --- v3.4: 19 Industry Concept Guides & 26 Core Company Deep-Dive DB ---
 const DOMAIN_GUIDES = {"1": {"analogy": "집(서버)을 아무리 비싸게 지어도 현관문 자물쇠와 CCTV가 없으면 털립니다. 보안주는 디지털 시대의 '에스원·경비업체'입니다.", "moneyFlow": "구독형(SaaS) 보안 플랫폼(PANW·CRWD·ZS)과 네트워크 방어(NET), 그리고 양자컴퓨터 해킹을 막는 양자내성암호(PQC) 전환 수요로 매년 반복 매출이 쌓입니다.", "keyMetrics": ["연간반복매출(ARR) 성장률", "순매출유지율(NRR 110%+)", "공공·국방 PQC(양자보안) 의무화 수주"], "hiddenGems": "국내 NAC·EDR 강자(지니언스), 양자보안칩(아이씨티케이·LAES), 클라우드·제로트러스트 전환 수혜주", "risk": "대형 보안 장애(업데이트 오류 등) 발생 시 신뢰도 타격 및 고밸류에이션(PSR) 금리 민감도"}, "2": {"analogy": "의사 1명이 엑스레이 1,000장을 밤새 보던 일을 AI 조수가 10초 만에 1차 판독해 주는 '디지털 전공의' 산업입니다.", "moneyFlow": "병원에 AI 진단 SW를 구독·건당 과금으로 공급(루닛·뷰노)하거나, 신약 후보물질 발굴 기간을 단축(AI 신약·오가노이드)해 기술수출(L/O)로 수익을 냅니다.", "keyMetrics": ["FDA·식약처 인허가 및 건강보험 수가 적용 여부", "해외 병원 도입 대수(매출 성장)", "현금소진율(영업적자 축소 속도)"], "hiddenGems": "AI 바이오 인프라(프로티나·토모큐브), 정밀 진단(쓰리빌리언·씨어스), 오가노이드 실증 기업", "risk": "기술력은 뛰어나도 보험 수가 지연·적자 지속에 따른 유상증자 리스크 필수 점검"}, "3": {"analogy": "AI 데이터센터는 전기를 엄청나게 먹는 '초대형 공장'입니다. 발전소에서 AI 공장까지 전기를 보내는 고속도로(전선)·변압기·자가발전(연료전지/원전)이 핵심입니다.", "moneyFlow": "미국 노후 전력망 교체 + AI 데이터센터 증설로 초고압 변압기·차단기(HD현대일렉트릭·효성중공업·LS ELECTRIC)와 데이터센터 직결 전원(블룸에너지·GEV·VRT)이 공급자 우위(판가 상승)를 누립니다.", "keyMetrics": ["수주잔고(년 단위 가시성) & 북미 매출 비중", "변압기·전력기기 영업이익률(OPM)", "미국 빅테크 데이터센터 CapEx 가이던스"], "hiddenGems": "블룸에너지 SOFC 부품(비나텍·아모센스), 특수변압기(산일전기), 데이터센터 냉각·전력(VRT·IREN)", "risk": "구리·전기강판 원재료 급등, 미국 관세 정책 변화, 데이터센터 투자 속도 조절(피크아웃 우려)"}, "4": {"analogy": "반도체는 '피자 한 판'입니다. 레시피 설계(팹리스: NVDA·AVGO) → 오븐·장비(ASML·한미반도체) → 실제 굽기(파운드리: TSMC) → 재료 저장(메모리: 삼성전자·SK하이닉스)으로 역할이 나뉩니다.", "moneyFlow": "AI 서버 1대에 들어가는 GPU(NVDA)와 그 옆에 쌓아 올리는 고대역폭 메모리 HBM(SK하이닉스·삼성전자·MU)이 가장 높은 부가가치를 가져갑니다.", "keyMetrics": ["HBM 매출 비중 및 수율·단가", "한국 월간 반도체 수출액 & 메모리 재고 일수", "TSMC·ASML 분기 수주액과 가이던스"], "hiddenGems": "전공정·후공정 소부장(한미반도체·리노공업·이오테크닉스·파크시스템스·심텍), 광통신(RFHIC)", "risk": "강한 경기 순환(사이클) 산업 — 재고 급증이나 빅테크 AI 투자 둔화 신호 시 주가가 실적보다 6개월 먼저 꺾임"}, "5": {"analogy": "전기·수도처럼 전 세계 기업과 개인에게 클라우드(컴퓨팅)와 AI 두뇌를 빌려주고 매달 사용료를 받는 '디지털 시대의 거대 유틸리티(땅주인)'입니다.", "moneyFlow": "AWS(AMZN)·Azure(MSFT)·GCP(GOOGL) 클라우드 인프라 임대료 + AI 에이전트/소프트웨어 구독료 + 광고·커머스 플랫폼 독점력으로 막대한 현금(FCF)을 창출합니다.", "keyMetrics": ["클라우드 분기 매출 성장률 (YoY)", "AI 설비투자(CapEx) 대비 매출·영업이익률 회수 속도", "잉여현금흐름(FCF) 유지 여부"], "hiddenGems": "AI 데이터·자동화 SW(PLTR·NOW·SNOW), 국내 AI 에이전트·SI·결제(삼성에스디에스·LG씨엔에스·카페24·NHN KCP)", "risk": "천문학적 AI CapEx 투자 대비 수익화(ROI) 지연 우려 및 빅테크 반독점 규제"}, "6": {"analogy": "전기차와 에너지저장장치(ESS)의 '심장(연료탱크)'입니다. 양극재·음극재·분리막·전해질 4대 소재를 모아 셀을 만들고 차와 전력망에 넣습니다.", "moneyFlow": "셀 제조사(LG에너지솔루션·삼성SDI)가 완성차·ESS에 납품하고, 상위 소재사(에코프로비엠·엘앤에프)와 차세대 전고체 소재(이수스페셜티케미컬·레이크머티리얼즈)가 부품을 공급합니다.", "keyMetrics": ["탄산리튬 가격 바닥 통과 여부(판가 연동)", "북미 전기차 판매량 & ESS 수주 비중", "공장 가동률 및 AMPC(미국 보조금) 규모"], "hiddenGems": "전고체 배터리 황화리튬 소재(이수스페셜티케미컬·레이크머티리얼즈), 실리콘·CNT 도전재(나노신소재)", "risk": "전기차 캐즘(수요 정체) 장기화, 중국 LFP 배터리와의 가격 경쟁, 미국 보조금 축소 리스크"}, "7": {"analogy": "AI가 '두뇌'라면 로봇은 실제 공장과 일상에서 움직이는 '손과 발(피지컬 AI)'입니다. 고령화·인건비 상승의 궁극적 해법입니다.", "moneyFlow": "완성 로봇(현대차·보스턴다이내믹스·테슬라·레인보우로보틱스)과 핵심 원가의 60% 이상을 차지하는 감속기·액추에이터·센서 부품사(하모닉드라이브·에스피지·로보티즈)로 나뉩니다.", "keyMetrics": ["실제 공장/물류 현장 배치 대수(양산 검증)", "대당 제조 원가 하락 속도", "대기업(삼성·현대차·엔비디아) 지분 투자 및 공급망 편입"], "hiddenGems": "핵심 구동부품·액추에이터(로보티즈·에스피지·삼현·에스비비테크), 일본 정밀제어(키엔스·화낙)", "risk": "실적 대비 높은 주가 멀티플(테마성 급등락) — 반드시 비중 3% 이내 분할 원칙 준수"}, "8": {"analogy": "신약 개발은 '10년짜리 금광 찾기', CDMO(위탁생산)는 금 캐는 사람들에게 '곡괭이와 공장을 빌려주는 사업'입니다.", "moneyFlow": "글로벌 빅파마(LLY·NVO)는 비만·항암 신약 독점으로 고마진을 누리고, 국내 대표주(삼성바이오로직스)는 대규모 수주 공장으로 안정적 현금을 법니다. 바이오텍은 기술수출(마일스톤)이 핵심입니다.", "keyMetrics": ["임상 2상/3상 결과 발표 일정 및 FDA 승인", "CDMO 연간 수주액 및 공장 가동률", "비만·ADC·항암 글로벌 빅파마 기술이전 규모"], "hiddenGems": "미용·재생의료 고마진(파마리서치·클래시스), 플랫폼 기술수출 바이오텍", "risk": "임상 실패 시 급락 리스크(개별 신약주 몰빵 금지) 및 고금리 구간 바이오 자금조달 위축"}, "9": {"analogy": "지정학 갈등 시대의 '필수 보험'이자, 방산 기술이 민간 위성·로켓으로 확장되는 '우주 고속도로' 산업입니다.", "moneyFlow": "국방 예산 증액에 따라 지상무기(자주포·장갑차)·유도무기·항공엔진(한화에어로스페이스·LIG넥스원·KAI)을 장기 계약으로 수출하고, 이후 수십 년간 유지보수(MRO)로 반복 수익을 냅니다.", "keyMetrics": ["수주잔고 규모(매출 대비 몇 년 치 일감인지)", "수출 비중(내수보다 마진이 2~3배 높음)", "폴란드·중동·유럽·미국 추가 계약 및 인도 일정"], "hiddenGems": "위성통신·안테나(인텔리안테크·한화시스템·쎄트렉아이), 미국 소형발사체·위성(RKLB·ASTS)", "risk": "종전 협상 뉴스 시 단기 차익실현 변동성, 수출 금융 한도 및 정부 간 협상 지연"}, "10": {"analogy": "바다 위를 떠다니는 '초대형 플랜트(LNG선·군함)'를 만드는 산업으로, 한 번 호황 사이클이 오면 3~4년 치 일감이 미리 쌓입니다.", "moneyFlow": "고부가 선박(LNG운반선·FLNG)과 미 해군 함정 MRO(유지·보수)로 수익성이 급개선되며, 배의 심장인 선박 엔진(한화엔진·HD현대마린엔진)이 높은 마진을 함께 누립니다.", "keyMetrics": ["클락슨 신조선가 지수(선박 판매 단가)", "수주잔고(3년 이상 유지 여부) & 원/달러 환율", "후판(철강) 가격 및 미 해군 MRO·특수선 계약"], "hiddenGems": "선박 저속엔진·부품(한화엔진·HD현대마린엔진·STX엔진), 보냉재·기자재", "risk": "글로벌 발주 피크아웃(수주량 둔화) 우려, 원화 초강세 시 환차손, 단기 급등 후 변동성"}, "11": {"analogy": "수천억 원짜리 빌딩·물류창고·데이터센터를 소액으로 쪼개 사서 '임대료(배당)'를 매달·분기마다 나눠 받는 공동 건물주 구조입니다.", "moneyFlow": "이익의 90% 이상을 배당으로 지급하는 대신 법인세 혜택을 받습니다. 임대료 상승률과 차입 금리(이자 비용)의 차이가 곧 배당 여력입니다.", "keyMetrics": ["FFO / AFFO (리츠의 진짜 현금창출력)", "임대율(95%+) 및 부채 만기·조달금리", "미국 10년물 국채금리 방향(금리 하락 시 강한 수혜)"], "hiddenGems": "AI 데이터센터 리츠(EQIX), 고령화 시니어 헬스케어(WELL), 월배당 리테일(O)", "risk": "고금리 장기화 시 이자 부담 증가와 주가(NAV) 할인 확대, 오피스 공실 리스크"}, "12": {"analogy": "국가나 우량 기업에 돈을 빌려주고 정해진 이자를 받는 '차용증'입니다. 금리가 내리면 기존 채권의 몸값(가격)이 오르고, 금리가 오르면 가격이 내립니다.", "moneyFlow": "단기채(SGOV·SHV)는 원금 변동 없이 현금 파킹 이자를 받고, 장기채(TLT)는 경기 침체·금리 인하기에 시세 차익과 주식 하락 방어(헤지) 역할을 합니다.", "keyMetrics": ["미국 10년물/2년물 국채금리 및 장단기 금리차", "근원 CPI(물가) & 연준 점도표(기준금리 경로)", "듀레이션(만기가 길수록 금리 변동에 가격 민감)"], "hiddenGems": "금리 인상기 방어(SGOV·TFLO·PFIX) vs 금리 인하기 공격(IEF·TLT)", "risk": "물가 재상승·미국 재정적자 확대 시 장기채 가격 급락(안전하다고 장기채 몰빵 주의)"}, "13": {"analogy": "전 세계 어느 나라나 인정하는 '5,000년 된 궁극의 화폐(실물 안전자산)'입니다. 이자는 안 주지만 종이돈 가치가 떨어질 때 빛납니다.", "moneyFlow": "실물 금 추종 ETF(GLD·IAU·GLDM)와 KRX 금현물(매매차익 비과세)로 화폐가치 하락·전쟁·중앙은행 금 매입 수요를 방어합니다.", "keyMetrics": ["미국 실질금리(명목금리 - 기대인플레)", "달러 인덱스(DXY) 방향", "각국 중앙은행(중국·신흥국) 순매입 추이"], "hiddenGems": "저보수 실물 금 ETF(GLDM·IAU), 국내 KRX 금현물 계좌(절세), 레버리지 성향 금광주(SGDJ)", "risk": "실질금리 급등·초강달러 국면에서 단기 조정, 배당·이자 현금흐름 없음"}, "14": {"analogy": "모든 산업과 AI 인프라의 '쌀과 철근(구리·원유·은·희토류)'입니다. 공급은 광산 개발에 10년 걸려 느린데, 수요가 몰리면 가격이 급등합니다.", "moneyFlow": "구리는 AI 데이터센터·전력망의 핵심 소재('닥터 코퍼'), 원유는 글로벌 인플레이션의 방아쇠, 희토류는 방산·로봇·전기차 영구자석의 필수 전략자원입니다.", "keyMetrics": ["구리/금 비율(실물 경기 확장 vs 침체)", "OPEC+ 감산 정책 & 미국 원유 재고", "중국 경기부양책 및 미·중 자원 수출 통제"], "hiddenGems": "구리 광산주 ETF(COPJ), 국내 희토류·비철금속(고려아연·LS에코에너지·유니온머티리얼)", "risk": "글로벌 경기 침체 시 수요 급감, 선물 기반 원자재 ETF의 롤오버 비용"}, "15": {"analogy": "개별 종목을 고르는 대신 1등 기업 50~500개를 한 바구니에 담아 자동으로 교체(리밸런싱)해 주는 '투자 뷔페 접시'입니다.", "moneyFlow": "시장 전체(VOO·VTI), 빅테크(QQQ), 섹터(SMH·CIBR), 채권·금(BND·GLD)을 초저보수(연 0.03%~0.35%)로 조합해 자산배분 뼈대를 세웁니다.", "keyMetrics": ["총보수(Expense Ratio) — 장기 복리에 직결", "상위 10종목 집중도(Top 10 비중) & 운용규모(AUM)", "추종 지수와 실제 수익률 괴리(추적오차)"], "hiddenGems": "코어(VOO·QQQM) + 배당성장(SCHD·VIG) + 섹터(SMH·CIBR) 3단 조합, 액티브 고확신(CNEQ)", "risk": "비슷한 빅테크가 중복 편입된 ETF를 여러 개 사면 분산 착시 발생"}, "16": {"analogy": "주식을 팔지 않고도 기업이 번 돈의 일부를 정기적으로 계좌에 꽂아주는 '현금흐름 파이프라인(배당+자사주 소각)'입니다.", "moneyFlow": "배당성장(VIG·SCHD·DGRO)은 주가와 배당이 함께 커지고, 커버드콜(JEPI·JEPQ)은 상승폭을 일부 포기하는 대신 옵션 프리미엄으로 높은 월분배금을 만듭니다.", "keyMetrics": ["총수익률(주가 변화 + 배당금 합계) — 분배율만 보면 함정", "배당성향 & 배당 연속 증가 연수", "환율 변동(원화 강세 시 미국 배당 원화 환산 감소)"], "hiddenGems": "국내 밸류업·주주환원(메리츠금융지주·KB금융·현대차), 배당성장(SCHD·VIG)", "risk": "고분배율 커버드콜을 고점에 몰빵하면 원금 손실(ROC) + 급반등 소외 위험(#088·#104)"}, "17": {"analogy": "지금 당장 배당을 나눠주기보다 번 돈을 신기술과 시장 장악에 재투자해 '회사 덩치 자체를 몇 배로 키우는' 종목군입니다.", "moneyFlow": "압도적 시장 점유율(독점 해자)과 높은 매출·이익 성장률로 주가 멀티플이 확장되며 복리 수익을 만듭니다.", "keyMetrics": ["매출 성장률(YoY) + 영업이익률(OPM) 동반 개선", "잉여현금흐름(FCF) 흑자 전환 여부(#052 옥석 가리기)", "52주 고점 대비 낙폭 vs 업종 밸류에이션"], "hiddenGems": "고점 대비 -30%~-50% 조정받은 우량 흑자 성장주(이익 추정치 상향 종목)", "risk": "미국 10년물 국채금리 급등(4.8%+) 시 할인율 상승으로 밸류에이션 조정 직격탄"}, "18": {"analogy": "같은 미국 S&P500·나스닥을 사더라도 '한국 상장 ETF(절세계좌용)'로 살지 '미국 직투 ETF(달러 보유용)'로 살지 세금·환율 구조를 설계하는 영역입니다.", "moneyFlow": "연금저축·IRP·ISA에서는 국내 상장 미국 ETF(TIGER·KODEX)로 과세이연·저율과세 혜택을 극대화하고, 일반계좌에서는 양도세 250만 원 공제와 달러 보유 목적의 미국 직투(VOO·QQQM)를 병행합니다.", "keyMetrics": ["실부담비용(총보수 + 기타비용 + 매매중개수수료)", "환노출(기본) vs 환헤지(H · 헤지 비용 확인)", "금융소득종합과세(연 2,000만 원) & 배당소득세(15.4%) 영향"], "hiddenGems": "국내 상장 3대 지수 조합(S&P500·나스닥100·배당다우) + 달러 대기(SGOV)", "risk": "커버드콜·해외 ETF를 일반계좌에 과다 편입 시 배당소득세·건보료 부담 증가"}, "19": {"analogy": "아무리 좋은 종목도 '비 올 때(약세장)' 몰빵하면 버티지 못합니다. 시장 날씨(매크로·유동성)를 먼저 보고 현금 비중과 매수·매도 타이밍을 기계적으로 결정하는 관제 시스템입니다.", "moneyFlow": "01 시장(국면) → 02 비중(현금 20~60%) → 03 섹터(상대강도) → 04 종목(낙폭 과대 + 저배수 + 이익 증가) 순서로 감정을 배제하고 분할 매수·익절합니다.", "keyMetrics": ["TOP 5 매수/매도 시그널 중 3/5 이상 충족 여부", "200일 이동평균선 위치 & 하이일드 스프레드(신용 경보)", "개별 테마주 비중 3% 이내 가드레일"], "hiddenGems": "52주 고점 대비 -30% 이상 하락 + 업종 중앙값 미만 배수 + 이익 증가·ROE 양수 스크리닝", "risk": "단기 반등(데드캣 바운스)을 추세 전환으로 착각한 성급한 추격 매수(#077)"}};
-const COMPANY_PROFILES = {"삼성전자": {"aliases": ["005930", "005930.KS", "SAMSUNG"], "ticker": "005930.KS", "market": "KRX 코스피", "domainNo": 4, "oneLiner": "글로벌 메모리(DRAM·NAND) 1위이자 스마트폰·가전·디스플레이·파운드리를 모두 보유한 종합 IT·반도체 거인", "revenueMix": [{"part": "DX (스마트폰·TV·가전)", "pct": 54, "color": "#1D4ED8"}, {"part": "DS (메모리·파운드리·LSI)", "pct": 33, "color": "#0F766E"}, {"part": "SDC (디스플레이)", "pct": 9, "color": "#D97706"}, {"part": "Harman (전장·오디오)", "pct": 4, "color": "#6366F1"}], "moat": "전 세계 최대 메모리 생산 캐파(CAPA), 압도적 현금 보유력, 스마트폰~반도체 수직계열화", "catalysts": "차세대 HBM(HBM3E/HBM4) 주요 AI 고객사 공급 본격화, 범용 DRAM/NAND 업황 회복, 파운드리 수율 개선 및 자사주 소각", "risks": "HBM 기술 경쟁력 격차 우려, 파운드리(선단공정) 적자 지속 여부, 원화 강세 및 글로벌 IT 소비 둔화", "checkMetrics": "DS부문 영업이익 비중 · HBM 매출 비중 & 엔비디아 퀄 통과 · 분기 메모리 ASP(평균판매단가)"}, "SK하이닉스": {"aliases": ["000660", "000660.KS", "SK HYNIX", "하이닉스"], "ticker": "000660.KS", "market": "KRX 코스피", "domainNo": 4, "oneLiner": "AI 서버 핵심 메모리 HBM(고대역폭 메모리) 글로벌 1위 순수 메모리 반도체 대장주", "revenueMix": [{"part": "DRAM (HBM 포함 핵심)", "pct": 69, "color": "#0F766E"}, {"part": "NAND (eSSD 등)", "pct": 29, "color": "#1D4ED8"}, {"part": "기타", "pct": 2, "color": "#64748B"}], "moat": "MR-MUF 패키징 기반 독보적 HBM 수율과 엔비디아(NVDA)·TSMC와의 원팀(One-Team) AI 생태계 동맹", "catalysts": "HBM3E 12단 및 차세대 HBM4 조기 양산, AI 데이터센터용 고용량 기업용 SSD(eSSD) 고성장", "risks": "엔비디아 등 AI 빅테크 CapEx 속도 조절 우려, 경쟁사(삼성·마이크론) HBM 증설에 따른 판가 경쟁", "checkMetrics": "전체 DRAM 내 HBM 매출 비중 · 분기 영업이익률(OPM) · AI 서버 고객사 연간 물량 완판 여부"}, "NVDA": {"aliases": ["엔비디아", "NVIDIA"], "ticker": "NVDA", "market": "NASDAQ", "domainNo": 4, "oneLiner": "AI 데이터센터 학습·추론용 GPU 시장 80%+를 장악한 AI 시대의 절대 표준 플랫폼", "revenueMix": [{"part": "데이터센터 (AI GPU·네트워킹)", "pct": 88, "color": "#0F766E"}, {"part": "게이밍 (GeForce)", "pct": 9, "color": "#1D4ED8"}, {"part": "전문시각화·자동차·로보틱스", "pct": 3, "color": "#D97706"}], "moat": "하드웨어(GPU) + 소프트웨어 생태계(CUDA) + 초고속 연결망(NVLink·InfiniBand) 3중 독점 구조", "catalysts": "차세대 아키텍처(Blackwell·Rubin) 랙 단위 풀스택 출하, 국가별 소버린 AI 및 피지컬 AI(로봇·자율주행) 확장", "risks": "빅테크 자체 주문형 반도체(ASIC: 브로드컴 등) 비중 확대, 매출총이익률(GPM) 70%대 유지 여부, 대중국 수출 규제", "checkMetrics": "데이터센터 분기 성장률(YoY) · 매출총이익률(GPM 72~75%) · 하이퍼스케일러 4사 CapEx 가이던스"}, "ASML": {"aliases": ["에이에스엠엘"], "ticker": "ASML", "market": "NASDAQ", "domainNo": 4, "oneLiner": "첨단 반도체 회로 새김에 필수인 EUV(극자외선) 노광장비 세계 100% 독점 기업", "revenueMix": [{"part": "EUV·DUV 신규 장비 판매", "pct": 77, "color": "#1D4ED8"}, {"part": "설치 장비 유지보수·업그레이드(IBM)", "pct": 23, "color": "#0F766E"}], "moat": "전 세계에서 2나노 이하 초미세 공정용 EUV·High-NA EUV 장비를 만들 수 있는 유일한 기업(슈퍼 을)", "catalysts": "TSMC·인텔·삼성전자의 2나노 및 High-NA EUV 도입 본격화, 장기 유지보수 매출 누적", "risks": "네덜란드·미국 대중국 장비 수출 통제 강화, 파운드리 고객사(인텔·삼성) 투자 집행 지연", "checkMetrics": "분기 신규 수주액(Net Bookings) · 중국 매출 비중 변화 · High-NA EUV 출하 대수"}, "블룸에너지": {"aliases": ["BE", "BLOOM ENERGY", "블룸"], "ticker": "BE", "market": "NYSE", "domainNo": 3, "oneLiner": "전력망 연결 대기 없이 AI 데이터센터 현장에 직접 전기를 공급하는 고체산화물 연료전지(SOFC) 선도 기업", "revenueMix": [{"part": "SOFC 연료전지 제품 판매", "pct": 72, "color": "#0F766E"}, {"part": "설치·장기 서비스·전력공급", "pct": 28, "color": "#1D4ED8"}], "moat": "미국 송전망 병목(연결에 3~5년 소요)을 우회해 수개월 내 데이터센터 전용 발전소를 구축하는 '타임 투 파워(Time-to-Power)' 경쟁력", "catalysts": "미국 대형 전력사(AEP 등) 및 하이퍼스케일러 데이터센터 GW급 장기 공급 계약 확대, 영업이익 흑자 안착", "risks": "높은 변동성·부채 및 전환사채 희석 여부, 천연가스 가격·청정에너지 세액공제(IRA) 정책 변화", "checkMetrics": "데이터센터향 신규 MW 수주 · 서비스 부문 흑자 전환 · 분기 매출총이익률(GPM)"}, "IREN": {"aliases": ["아이렌", "IRIS ENERGY"], "ticker": "IREN", "market": "NASDAQ", "domainNo": 3, "oneLiner": "저렴한 재생에너지 전력 부지를 확보해 비트코인 채굴에서 고마진 AI 데이터센터(클라우드·호스팅)로 전환 중인 인프라 기업", "revenueMix": [{"part": "디지털자산(비트코인) 채굴 전력 운영", "pct": 80, "color": "#D97706"}, {"part": "AI 클라우드 · HPC 데이터센터 (고성장)", "pct": 20, "color": "#0F766E"}], "moat": "AI 시대의 최대 병목인 '대규모 전력 확보 부지(수 GW급)'와 수랭식 데이터센터 자체 설계·운영 역량", "catalysts": "미국 텍사스(Sweetwater 등) 초대형 부지의 하이퍼스케일러 AI 호스팅 계약 체결, GPU 클러스터 증설", "risks": "비트코인 가격 급락 시 기존 채굴 현금흐름 위축, 대규모 데이터센터 건설을 위한 자금 조달(유상증자·전환사채) 변동성", "checkMetrics": "AI 클라우드 ARR(연간반복매출) 비중 확대 · 확보 전력(MW) 가동 일정 · 비트코인 시세 연동성"}, "HD현대일렉트릭": {"aliases": ["267260", "267260.KS", "현대일렉트릭"], "ticker": "267260.KS", "market": "KRX 코스피", "domainNo": 3, "oneLiner": "북미 초고압 변압기 슈퍼사이클을 이끄는 국내 전력기기 수익성 1위 대장주", "revenueMix": [{"part": "전력기기 (초고압 변압기·차단기)", "pct": 55, "color": "#1D4ED8"}, {"part": "배전기기 · 회전기 · 선박전장", "pct": 45, "color": "#0F766E"}], "moat": "미국 앨라배마 현지 공장과 울산 공장 증설 기반 북미 유틸리티 고객 신뢰도 및 업계 최상위 영업이익률(20%+)", "catalysts": "북미 AI 데이터센터·노후 전력망 교체 장기 수주(3~4년 치 일감), 중동·유럽 친환경 변압기 확대", "risks": "미국 관세 이슈, 환율 급락 시 수출 채산성 영향, 수주 증가율 둔화(피크아웃) 우려", "checkMetrics": "분기 수주잔고(달러 기준) · 북미 매출 비중 · 영업이익률(20%대 유지 여부)"}, "LS ELECTRIC": {"aliases": ["010120", "010120.KS", "LS일렉트릭", "엘에스일렉트릭"], "ticker": "010120.KS", "market": "KRX 코스피", "domainNo": 3, "oneLiner": "국내 배전반(저압·중압 전력 분배) 압도적 1위이자 북미 AI 데이터센터 배전 솔루션 핵심 수혜주", "revenueMix": [{"part": "전력 인프라·배전기기 (핵심)", "pct": 72, "color": "#1D4ED8"}, {"part": "자동화·스마트팩토리·기타", "pct": 28, "color": "#0F766E"}], "moat": "변압기에서 들어온 전기를 데이터센터 서버 랙까지 안전하게 나눠주는 배전반 풀라인업과 UL 인증(북미 필수 규격)", "catalysts": "미국 빅테크 데이터센터향 배전반·초고압 변압기 패키지 수주 본격화, KOC전기 인수 시너지", "risks": "국내 건설·설비투자 둔화에 따른 내수 배전 부진, 북미 대형 계약 납기·매출 인식 시점 변동", "checkMetrics": "북미 데이터센터 배전 수주액 · 전력 인프라 부문 영업이익률 · 초고압 변압기 증설 가동률"}, "두산에너빌리티": {"aliases": ["034020", "034020.KS", "두산에너"], "ticker": "034020.KS", "market": "KRX 코스피", "domainNo": 3, "oneLiner": "대형 원전 주기기·소형모듈원전(SMR)·대형 가스터빈을 모두 제조하는 글로벌 발전 핵심 장비주", "revenueMix": [{"part": "에너빌리티 (원전·가스터빈·풍력)", "pct": 48, "color": "#0F766E"}, {"part": "자회사 (두산밥캣·퓨얼셀 등 연결)", "pct": 52, "color": "#1D4ED8"}], "moat": "세계 최고 수준의 초대형 단조·주기기 제작 기술로 미국 주요 SMR 설계사(뉴스케일·엑스에너지·테라파워) 핵심 제조 파트너", "catalysts": "체코 등 해외 대형 원전 수주 본계약, 미국 데이터센터향 가스터빈·SMR 기자재 수주 확대", "risks": "원전 프로젝트 발주·착공 지연 리스크, 자회사 실적 변동성 및 높은 주가 변동성", "checkMetrics": "에너빌리티 별도 수주잔고 · SMR/가스터빈 신규 수주 규모 · 해외 원전 본계약 일정"}, "한화에어로스페이스": {"aliases": ["012450", "012450.KS", "한화에어로"], "ticker": "012450.KS", "market": "KRX 코스피", "domainNo": 9, "oneLiner": "K9 자주포·천무 다연장로켓 글로벌 수출과 항공엔진·우주발사체(누리호)를 총괄하는 대한민국 방산·우주 대장주", "revenueMix": [{"part": "지상방산 (K9·천무·장갑차 핵심)", "pct": 62, "color": "#0F766E"}, {"part": "항공우주 (항공엔진·우주발사체)", "pct": 18, "color": "#1D4ED8"}, {"part": "한화시스템 등 연결 자회사", "pct": 20, "color": "#D97706"}], "moat": "빠른 납기·검증된 화력·가격 경쟁력으로 유럽·중동·호주에 걸친 대규모 수주잔고 및 높은 수출 마진", "catalysts": "폴란드 K9·천무 2차 실행계약 인도, 루마니아·중동·미국 자주포 현대화 사업 수주, 한화오션·시스템 시너지", "risks": "종전 협상 뉴스 시 섹터 변동성, 유상증자·지배구조 이슈 및 대금 결제(수출금융) 스케줄", "checkMetrics": "지상방산 수출 비중 & 영업이익률 · 수주잔고(조 단위) · 폴란드 분기 인도 대수"}, "한화오션": {"aliases": ["042660", "042660.KS"], "ticker": "042660.KS", "market": "KRX 코스피", "domainNo": 10, "oneLiner": "LNG운반선 글로벌 강자이자 미국 필리조선소 인수·미 해군 MRO를 선도하는 특수선·상선 조선 대장주", "revenueMix": [{"part": "상선 (LNG운반선·컨테이너 등)", "pct": 78, "color": "#1D4ED8"}, {"part": "특수선 (잠수함·함정·미 해군 MRO)", "pct": 12, "color": "#0F766E"}, {"part": "해양플랜트", "pct": 10, "color": "#D97706"}], "moat": "고부가 LNG선 건조 역량 + 미국 필리조선소 및 미 해군 함정 정비(MRO)·건조 진입 선점 효과", "catalysts": "2026년 115억 달러+ 수주 및 360억 달러 잔고의 고선가 매출 인식, 미 해군 함정 MRO/건조 확대", "risks": "2027년 글로벌 선박 발주량 둔화 우려, 원화 강세, 특수선 프로젝트 초기 비용", "checkMetrics": "수주잔고(달러) · LNG선 매출 비중 · 분기 영업이익률 개선 속도"}, "HD현대중공업": {"aliases": ["329180", "329180.KS"], "ticker": "329180.KS", "market": "KRX 코스피", "domainNo": 10, "oneLiner": "세계 1위 선박 건조량과 독자 선박 엔진(힘센엔진) 기술력을 겸비한 글로벌 조선 최강자", "revenueMix": [{"part": "조선 (LNG·친환경 컨테이너선)", "pct": 68, "color": "#1D4ED8"}, {"part": "엔진기계 (선박 대형·중형 엔진)", "pct": 22, "color": "#0F766E"}, {"part": "해양플랜트·특수선", "pct": 10, "color": "#D97706"}], "moat": "세계 최대 규모 야드 + 고마진 자체 엔진 사업부 보유로 선박·엔진 이중 수혜", "catalysts": "고선가 수주 물량 인도 확대, 친환경 이중연료(메탄올·암모니아) 선박·엔진 수요, 미국 조선 협력", "risks": "후판가 변동, 인력·공정 차질, 글로벌 해운 운임 하락에 따른 신규 발주 위축", "checkMetrics": "엔진기계 부문 OPM · 클락슨 신조선가 지수 · 연간 수주 목표 달성률"}, "삼성중공업": {"aliases": ["010140", "010140.KS"], "ticker": "010140.KS", "market": "KRX 코스피", "domainNo": 10, "oneLiner": "바다 위 이동식 LNG 생산기지(FLNG) 세계 독보적 1위 조선·해양 강자", "revenueMix": [{"part": "상선 (LNG선·셔틀탱커)", "pct": 72, "color": "#1D4ED8"}, {"part": "해양플랜트 (FLNG 핵심)", "pct": 28, "color": "#0F766E"}], "moat": "전 세계 발주된 FLNG의 과반을 건조한 독점적 트랙레코드 + 미 해군 MSRA 체결로 MRO 시장 진입", "catalysts": "연 1~2기 FLNG 고수익 수주 지속(영업이익률 10%대 안착), 북미·아프리카 LNG 프로젝트 확대", "risks": "해양플랜트 공정 지연 리스크, 글로벌 유가/가스 가격 급락 시 FLNG 발주 연기", "checkMetrics": "FLNG 신규 수주 건수 · 분기 영업이익률(10%+ 유지) · 순차입금 감소 추이"}, "효성중공업": {"aliases": ["298040", "298040.KS"], "ticker": "298040.KS", "market": "KRX 코스피", "domainNo": 3, "oneLiner": "초고압 변압기·차단기(중공업)의 폭발적 북미 수주로 국내 황제주 반열에 오른 전력기기 핵심주", "revenueMix": [{"part": "중공업 (초고압 변압기·차단기·ESS)", "pct": 62, "color": "#0F766E"}, {"part": "건설 (효성해링턴 등)", "pct": 38, "color": "#64748B"}], "moat": "미국 멤피스 초고압 변압기 공장 증설 + 유럽·인도·중동 다변화된 글로벌 전력망 네트워크", "catalysts": "미국 멤피스 공장 증설 효과, 유럽 친환경 GIS 차단기·스태콤(STATCOM) 고마진 수주", "risks": "건설 부문 업황 및 충당금 변수, 높은 1주 단가에 따른 유동성 변동", "checkMetrics": "중공업 부문 별도 영업이익률 · 미국/유럽 수주잔고 · 건설 부문 수익성 방어"}, "비나텍": {"aliases": ["126340", "126340.KQ"], "ticker": "126340.KQ", "market": "KRX 코스닥", "domainNo": 3, "oneLiner": "글로벌 중형 슈퍼커패시터 1위이자 블룸에너지(BE)·AI 데이터센터 전력 안정화 부품 핵심 공급사", "revenueMix": [{"part": "슈퍼커패시터 (AI 서버·전력 피크 완충)", "pct": 78, "color": "#0F766E"}, {"part": "수소연료전지 소재 (MEA·지지체)", "pct": 22, "color": "#1D4ED8"}], "moat": "AI 데이터센터의 순간 전력 급등(피크 부하)을 잡아주는 슈퍼커패시터 원천 기술 및 블룸에너지 밸류체인 편입", "catalysts": "AI 데이터센터용 슈퍼커패시터 양산 확대, 블룸에너지 증설에 따른 연료전지 소재 납품 증가", "risks": "코스닥 중소형주 특유의 높은 변동성 및 고객사 발주 시점 편차(비중 3% 이내 분할 권장)", "checkMetrics": "블룸에너지향 매출 비중 · 슈퍼커패시터 공장 증설 가동률 · 분기 흑자 확대 여부"}, "지니언스": {"aliases": ["263860", "263860.KQ"], "ticker": "263860.KQ", "market": "KRX 코스닥", "domainNo": 1, "oneLiner": "국내 네트워크 접근제어(NAC) 압도적 1위이자 단말 위협탐지(EDR)·제로트러스트 보안 선도 기업", "revenueMix": [{"part": "NAC (네트워크 접근제어 · 1위)", "pct": 68, "color": "#1D4ED8"}, {"part": "EDR (단말 위협탐지 · 고성장)", "pct": 22, "color": "#0F766E"}, {"part": "제로트러스트(ZTNA)·기타", "pct": 10, "color": "#D97706"}], "moat": "국내 공공·금융·기업 NAC 70%+ 점유율 기반의 안정적 유지보수 매출과 높은 영업이익률(20% 내외)", "catalysts": "AI 해킹 증가에 따른 공공·기업 EDR 및 제로트러스트 의무화, 중동·글로벌 클라우드 NAC 수출", "risks": "내수 공공 예산 집행 계절성(4분기 편중), 중소형주 거래대금 변동", "checkMetrics": "EDR 고객사 수 증가 · 클라우드/구독형 매출 비중 · 해외 수주 실적"}, "VRT": {"aliases": ["버티브", "VERTIV"], "ticker": "VRT", "market": "NYSE", "domainNo": 3, "oneLiner": "엔비디아 AI 데이터센터의 열기를 식히는 액체냉각(Liquid Cooling) 및 무정전전원(UPS) 글로벌 1위", "revenueMix": [{"part": "전력관리·열관리(냉각) 인프라 제품", "pct": 78, "color": "#0F766E"}, {"part": "글로벌 유지보수 서비스", "pct": 22, "color": "#1D4ED8"}], "moat": "엔비디아 차세대 고발열 GPU 랙의 공식 레퍼런스 냉각·전력 파트너", "catalysts": "고전력 AI 데이터센터의 공랭→액체냉각(CDU) 전환 가속, 수주잔고 급증 및 마진 확대", "risks": "높은 밸류에이션 멀티플, 하이퍼스케일러 데이터센터 증설 지연 우려", "checkMetrics": "유기적 수주 증가율(Organic Orders) · 수주잔고(Backlog) · 액체냉각 매출 비중"}, "PANW": {"aliases": ["팔로알토", "팔로알토 네트웍스", "PALO ALTO"], "ticker": "PANW", "market": "NASDAQ", "domainNo": 1, "oneLiner": "네트워크·클라우드·AI·양자내성암호(PQC)를 하나로 묶는 글로벌 1위 사이버보안 플랫폼", "revenueMix": [{"part": "구독 및 지원 서비스 (차세대 보안 핵심)", "pct": 81, "color": "#1D4ED8"}, {"part": "보안 어플라이언스 제품", "pct": 19, "color": "#0F766E"}], "moat": "파편화된 기업 보안 툴을 하나로 통합하는 '플랫폼화(Platformization)' 전략과 압도적 잉여현금흐름(FCF 마진 35%+)", "catalysts": "AI 에이전트 보안 수요 폭발, 2030 미국 국방·기업 PQC 전환 솔루션 수주", "risks": "플랫폼화 전환기 단기 청구액(Billings) 성장 둔화, 크라우드스트라이크·지스케일러와 경쟁", "checkMetrics": "차세대 보안 ARR(NGS ARR) · 잔여이행의무(RPO) · FCF 마진"}, "PLTR": {"aliases": ["팔란티어", "PALANTIR"], "ticker": "PLTR", "market": "NASDAQ", "domainNo": 5, "oneLiner": "국방·정보기관과 글로벌 대기업의 데이터를 AI로 실시간 의사결정에 연결하는 AI 운영체제(AIP) 선도주", "revenueMix": [{"part": "정부·국방 부문 (미국·동맹국)", "pct": 54, "color": "#1D4ED8"}, {"part": "민간 상업 부문 (미국 AIP 폭발 성장)", "pct": 46, "color": "#0F766E"}], "moat": "온톨로지(Ontology) 기반 기업 데이터 통합 기술과 높은 전환 비용, GAAP 영업이익률 40%대 수익성 입증", "catalysts": "미국 민간 기업 AIP 부트캠프 → 본계약 전환 가속, 국방 AI·자율무기 소프트웨어 예산 확대", "risks": "매우 높은 밸류에이션(PSR/PER)에 따른 금리·실적 서프라이즈 민감도", "checkMetrics": "미국 상업 부문 매출 성장률(YoY) · Rule of 40 점수 · 신규 대형 계약(TCV)"}, "MSFT": {"aliases": ["마이크로소프트", "마소", "MICROSOFT"], "ticker": "MSFT", "market": "NASDAQ", "domainNo": 5, "oneLiner": "Azure 클라우드와 M365 코파일럿(Copilot)으로 기업용 AI 수익화를 가장 먼저 증명 중인 하이퍼스케일러 1위", "revenueMix": [{"part": "인텔리전트 클라우드 (Azure 핵심)", "pct": 43, "color": "#0F766E"}, {"part": "생산성·비즈니스 (Office 365·LinkedIn)", "pct": 33, "color": "#1D4ED8"}, {"part": "개인 컴퓨팅 (Windows·Xbox·검색)", "pct": 24, "color": "#6366F1"}], "moat": "전 세계 기업 업무 환경(Windows·Office·Teams) 독점 + 오픈AI·클라우드 결합으로 막강한 가격 결정력", "catalysts": "Azure 매출 내 AI 기여도 지속 상승, 기업용 AI 에이전트(Copilot Studio) 유료 좌석 확대", "risks": "연간 수백억 달러 AI 데이터센터 CapEx에 따른 감가상각 부담, 클라우드 성장률 둔화 시 조정", "checkMetrics": "Azure 분기 성장률 & AI 기여분(%p) · 분기 CapEx 규모 · 영업이익률(44%+)"}, "AVGO": {"aliases": ["브로드컴", "BROADCOM"], "ticker": "AVGO", "market": "NASDAQ", "domainNo": 4, "oneLiner": "구글·메타 등 빅테크 전용 맞춤형 AI 칩(ASIC)과 데이터센터 네트워킹·인프라 SW(VMware)를 아우르는 핵심주", "revenueMix": [{"part": "반도체 솔루션 (AI ASIC·네트워킹 칩)", "pct": 58, "color": "#0F766E"}, {"part": "인프라 소프트웨어 (VMware 구독)", "pct": 42, "color": "#1D4ED8"}], "moat": "엔비디아 독점을 피하려는 빅테크의 자체 AI 칩(XPU) 설계 독보적 1위 + VMware 고마진 캐시카우", "catalysts": "구글 TPU·메타·오픈AI 등 빅테크 AI ASIC 출하 급증, AI 클러스터 이더넷 스위치 수요 폭증", "risks": "소수 하이퍼스케일러 고객 집중도, VMware 인수 후 가격 정책 반발 여부", "checkMetrics": "AI 반도체(ASIC+네트워킹) 분기 매출 · 인프라 SW 영업이익률 · 배당 인상률"}, "AMD": {"aliases": ["에이엠디"], "ticker": "AMD", "market": "NASDAQ", "domainNo": 4, "oneLiner": "서버 CPU(EPYC) 점유율 확대와 엔비디아의 유일한 AI GPU 대안(MI 시리즈)을 동시에 키우는 반도체 강자", "revenueMix": [{"part": "데이터센터 (EPYC CPU + Instinct GPU)", "pct": 52, "color": "#0F766E"}, {"part": "클라이언트 (PC CPU)", "pct": 26, "color": "#1D4ED8"}, {"part": "임베디드·게이밍", "pct": 22, "color": "#D97706"}], "moat": "인텔을 제친 고효율 서버 CPU 기술력 + 개방형 AI 소프트웨어(ROCm) 기반 빅테크 추론 GPU 채택 확대", "catalysts": "차세대 MI350/MI400 랙 스케일 AI 가속기 대형 고객사 수주, EPYC 서버 점유율 추가 상승", "risks": "엔비디아 CUDA 생태계 벽과 빅테크 자체 ASIC과의 이중 경쟁", "checkMetrics": "데이터센터 GPU 연간 매출 가이던스 · 서버 CPU 점유율 · 비일반회계(Non-GAAP) GPM"}, "TSM": {"aliases": ["TSMC", "티에스엠씨", "대만반도체"], "ticker": "TSM", "market": "NYSE", "domainNo": 4, "oneLiner": "엔비디아·애플·AMD·브로드컴의 최첨단 칩을 사실상 독점 위탁생산하는 글로벌 파운드리 1위(점유율 60%+)", "revenueMix": [{"part": "HPC (AI·데이터센터 칩 핵심)", "pct": 52, "color": "#0F766E"}, {"part": "스마트폰 (애플 등)", "pct": 33, "color": "#1D4ED8"}, {"part": "IoT·전장·기타", "pct": 15, "color": "#64748B"}], "moat": "고객과 경쟁하지 않는 순수 파운드리 신뢰 + 3나노/2나노 수율 및 CoWoS 첨단 패키징 독점적 캐파", "catalysts": "2나노 양산 가격 인상, CoWoS 패키징 증설로 AI 칩 공급 병목 해소, 글로벌 AI 수요 증가의 무조건적 수혜", "risks": "대만 해협 지정학적 리스크, 미국(애리조나)·일본 해외 팹 증설에 따른 원가 상승", "checkMetrics": "월간 매출 발표(매월 10일경) · 선단공정(7나노 이하) 매출 비중 · 매출총이익률(53%+)"}, "ORCL": {"aliases": ["오라클", "ORACLE"], "ticker": "ORCL", "market": "NYSE", "domainNo": 5, "oneLiner": "전통 기업용 데이터베이스 1위에서 초고속 AI 클라우드(OCI) 인프라 강자로 재도약 중인 기업", "revenueMix": [{"part": "클라우드 서비스·라이선스 지원 (OCI 핵심)", "pct": 77, "color": "#1D4ED8"}, {"part": "클라우드·온프레미스 라이선스 및 HW/서비스", "pct": 23, "color": "#64748B"}], "moat": "기업 핵심 DB 락인(Lock-in) + 오픈AI·xAI·엔비디아 대규모 AI 학습 클러스터를 수주한 OCI 아키텍처", "catalysts": "OCI 클라우드 인프라 매출 급증 및 RPO(수주잔고) 폭증, 멀티클라우드(AWS·Azure·GCP 내 오라클 DB) 확장", "risks": "초대형 데이터센터 투자에 따른 잉여현금흐름(FCF) 적자 및 부채 부담(#052 조건부 적격 체크 필수)", "checkMetrics": "OCI 분기 성장률 · RPO(잔여이행의무) 증가액 · CapEx 대비 FCF 회복 시점"}, "O": {"aliases": ["리얼티인컴", "REALTY INCOME"], "ticker": "O", "market": "NYSE", "domainNo": 11, "oneLiner": "미국·유럽 우량 리테일·편의점·물류 부동산 15,000곳+에서 월세를 받아 매달 배당을 주는 '월배당 리츠의 대명사'", "revenueMix": [{"part": "리테일 (식료품·편의점·달러샵 등 필수소비)", "pct": 79, "color": "#1D4ED8"}, {"part": "산업·물류 및 게이밍·데이터센터", "pct": 21, "color": "#0F766E"}], "moat": "세입자가 세금·보험·수리비를 모두 부담하는 장기 트리플넷(NNN) 계약과 30년+ 연속 배당 인상 이력", "catalysts": "미국 기준금리·10년물 국채금리 하락 시 리츠 밸류에이션 반등 및 자금조달 스프레드 확대", "risks": "고금리 장기화 시 국채 대비 배당 매력 저하, 일부 리테일 임차인 파산 리스크", "checkMetrics": "주당 AFFO 성장률 · 임대율(98%+ 유지) · 미국 10년물 국채금리 추이"}, "레인보우로보틱스": {"aliases": ["277810", "277810.KQ", "레인보우"], "ticker": "277810.KQ", "market": "KRX 코스닥", "domainNo": 7, "oneLiner": "KAIST 휴보(HUBO) 기술 기반이자 삼성전자가 최대주주로 편입한 대한민국 대표 협동·휴머노이드 로봇주", "revenueMix": [{"part": "협동로봇 (RB 시리즈 핵심)", "pct": 72, "color": "#0F766E"}, {"part": "이족·사족보행 및 이동형 양팔로봇·부품", "pct": 28, "color": "#1D4ED8"}], "moat": "핵심 부품(구동기·제어기·SW) 자체 내재화 원가 경쟁력 + 삼성전자 제조 공장 적용 및 미래로봇추진단 시너지", "catalysts": "삼성전자 반도체·가전 제조라인 로봇 투입 확대, 양팔 이동형 휴머노이드 상용화", "risks": "매출 규모 대비 매우 높은 시가총액(고밸류), 로봇 테마 수급에 따른 급등락(분할 매수 필수)", "checkMetrics": "삼성향 실제 공급 매출 규모 · 협동로봇 북미/유럽 수출 · 영업이익 흑자 안착"}};
+const COMPANY_PROFILES = {"삼성전자": {"aliases": ["005930", "005930.KS", "SAMSUNG"], "ticker": "005930.KS", "market": "KRX 코스피", "domainNo": 4, "oneLiner": "글로벌 메모리(DRAM·NAND) 1위이자 스마트폰·가전·디스플레이·파운드리를 모두 보유한 종합 IT·반도체 거인", "revenueMix": [{"part": "DX (스마트폰·TV·가전)", "pct": 54, "color": "#1D4ED8"}, {"part": "DS (메모리·파운드리·LSI)", "pct": 33, "color": "#0F766E"}, {"part": "SDC (디스플레이)", "pct": 9, "color": "#D97706"}, {"part": "Harman (전장·오디오)", "pct": 4, "color": "#6366F1"}], "moat": "전 세계 최대 메모리 생산 캐파(CAPA), 압도적 현금 보유력, 스마트폰~반도체 수직계열화", "catalysts": "차세대 HBM(HBM3E/HBM4) 주요 AI 고객사 공급 본격화, 범용 DRAM/NAND 업황 회복, 파운드리 수율 개선 및 자사주 소각", "risks": "HBM 기술 경쟁력 격차 우려, 파운드리(선단공정) 적자 지속 여부, 원화 강세 및 글로벌 IT 소비 둔화", "checkMetrics": "DS부문 영업이익 비중 · HBM 매출 비중 & 엔비디아 퀄 통과 · 분기 메모리 ASP(평균판매단가)"}, "SK하이닉스": {"aliases": ["000660", "000660.KS", "SK HYNIX", "하이닉스"], "ticker": "000660.KS", "market": "KRX 코스피", "domainNo": 4, "oneLiner": "AI 서버 핵심 메모리 HBM(고대역폭 메모리) 글로벌 1위 순수 메모리 반도체 대장주", "revenueMix": [{"part": "DRAM (HBM 포함 핵심)", "pct": 69, "color": "#0F766E"}, {"part": "NAND (eSSD 등)", "pct": 29, "color": "#1D4ED8"}, {"part": "기타", "pct": 2, "color": "#64748B"}], "moat": "MR-MUF 패키징 기반 독보적 HBM 수율과 엔비디아(NVDA)·TSMC와의 원팀(One-Team) AI 생태계 동맹", "catalysts": "HBM3E 12단 및 차세대 HBM4 조기 양산, AI 데이터센터용 고용량 기업용 SSD(eSSD) 고성장", "risks": "엔비디아 등 AI 빅테크 CapEx 속도 조절 우려, 경쟁사(삼성·마이크론) HBM 증설에 따른 판가 경쟁", "checkMetrics": "전체 DRAM 내 HBM 매출 비중 · 분기 영업이익률(OPM) · AI 서버 고객사 연간 물량 완판 여부"}, "NVDA": {"aliases": ["엔비디아", "NVIDIA"], "ticker": "NVDA", "market": "NASDAQ", "domainNo": 4, "oneLiner": "AI 데이터센터 학습·추론용 GPU 시장 80%+를 장악한 AI 시대의 절대 표준 플랫폼", "revenueMix": [{"part": "데이터센터 (AI GPU·네트워킹)", "pct": 88, "color": "#0F766E"}, {"part": "게이밍 (GeForce)", "pct": 9, "color": "#1D4ED8"}, {"part": "전문시각화·자동차·로보틱스", "pct": 3, "color": "#D97706"}], "moat": "하드웨어(GPU) + 소프트웨어 생태계(CUDA) + 초고속 연결망(NVLink·InfiniBand) 3중 독점 구조", "catalysts": "차세대 아키텍처(Blackwell·Rubin) 랙 단위 풀스택 출하, 국가별 소버린 AI 및 피지컬 AI(로봇·자율주행) 확장", "risks": "빅테크 자체 주문형 반도체(ASIC: 브로드컴 등) 비중 확대, 매출총이익률(GPM) 70%대 유지 여부, 대중국 수출 규제", "checkMetrics": "데이터센터 분기 성장률(YoY) · 매출총이익률(GPM 72~75%) · 하이퍼스케일러 4사 CapEx 가이던스"}, "ASML": {"aliases": ["에이에스엠엘"], "ticker": "ASML", "market": "NASDAQ", "domainNo": 4, "oneLiner": "첨단 반도체 회로 새김에 필수인 EUV(극자외선) 노광장비 세계 100% 독점 기업", "revenueMix": [{"part": "EUV·DUV 신규 장비 판매", "pct": 77, "color": "#1D4ED8"}, {"part": "설치 장비 유지보수·업그레이드(IBM)", "pct": 23, "color": "#0F766E"}], "moat": "전 세계에서 2나노 이하 초미세 공정용 EUV·High-NA EUV 장비를 만들 수 있는 유일한 기업(슈퍼 을)", "catalysts": "TSMC·인텔·삼성전자의 2나노 및 High-NA EUV 도입 본격화, 장기 유지보수 매출 누적", "risks": "네덜란드·미국 대중국 장비 수출 통제 강화, 파운드리 고객사(인텔·삼성) 투자 집행 지연", "checkMetrics": "분기 신규 수주액(Net Bookings) · 중국 매출 비중 변화 · High-NA EUV 출하 대수"}, "블룸에너지": {"aliases": ["BE", "BLOOM ENERGY", "블룸"], "ticker": "BE", "market": "NYSE", "domainNo": 3, "oneLiner": "전력망 연결 대기 없이 AI 데이터센터 현장에 직접 전기를 공급하는 고체산화물 연료전지(SOFC) 선도 기업", "revenueMix": [{"part": "SOFC 연료전지 제품 판매", "pct": 72, "color": "#0F766E"}, {"part": "설치·장기 서비스·전력공급", "pct": 28, "color": "#1D4ED8"}], "moat": "미국 송전망 병목(연결에 3~5년 소요)을 우회해 수개월 내 데이터센터 전용 발전소를 구축하는 '타임 투 파워(Time-to-Power)' 경쟁력", "catalysts": "미국 대형 전력사(AEP 등) 및 하이퍼스케일러 데이터센터 GW급 장기 공급 계약 확대, 영업이익 흑자 안착", "risks": "높은 변동성·부채 및 전환사채 희석 여부, 천연가스 가격·청정에너지 세액공제(IRA) 정책 변화", "checkMetrics": "데이터센터향 신규 MW 수주 · 서비스 부문 흑자 전환 · 분기 매출총이익률(GPM)"}, "IREN": {"aliases": ["아이렌", "IRIS ENERGY"], "ticker": "IREN", "market": "NASDAQ", "domainNo": 3, "oneLiner": "저렴한 재생에너지 전력 부지를 확보해 비트코인 채굴에서 고마진 AI 데이터센터(클라우드·호스팅)로 전환 중인 인프라 기업", "revenueMix": [{"part": "디지털자산(비트코인) 채굴 전력 운영", "pct": 80, "color": "#D97706"}, {"part": "AI 클라우드 · HPC 데이터센터 (고성장)", "pct": 20, "color": "#0F766E"}], "moat": "AI 시대의 최대 병목인 '대규모 전력 확보 부지(수 GW급)'와 수랭식 데이터센터 자체 설계·운영 역량", "catalysts": "미국 텍사스(Sweetwater 등) 초대형 부지의 하이퍼스케일러 AI 호스팅 계약 체결, GPU 클러스터 증설", "risks": "비트코인 가격 급락 시 기존 채굴 현금흐름 위축, 대규모 데이터센터 건설을 위한 자금 조달(유상증자·전환사채) 변동성", "checkMetrics": "AI 클라우드 ARR(연간반복매출) 비중 확대 · 확보 전력(MW) 가동 일정 · 비트코인 시세 연동성"}, "HD현대일렉트릭": {"aliases": ["267260", "267260.KS", "현대일렉트릭"], "ticker": "267260.KS", "market": "KRX 코스피", "domainNo": 3, "oneLiner": "북미 초고압 변압기 슈퍼사이클을 이끄는 국내 전력기기 수익성 1위 대장주", "revenueMix": [{"part": "전력기기 (초고압 변압기·차단기)", "pct": 55, "color": "#1D4ED8"}, {"part": "배전기기 · 회전기 · 선박전장", "pct": 45, "color": "#0F766E"}], "moat": "미국 앨라배마 현지 공장과 울산 공장 증설 기반 북미 유틸리티 고객 신뢰도 및 업계 최상위 영업이익률(20%+)", "catalysts": "북미 AI 데이터센터·노후 전력망 교체 장기 수주(3~4년 치 일감), 중동·유럽 친환경 변압기 확대", "risks": "미국 관세 이슈, 환율 급락 시 수출 채산성 영향, 수주 증가율 둔화(피크아웃) 우려", "checkMetrics": "분기 수주잔고(달러 기준) · 북미 매출 비중 · 영업이익률(20%대 유지 여부)"}, "LS ELECTRIC": {"aliases": ["010120", "010120.KS", "LS일렉트릭", "엘에스일렉트릭"], "ticker": "010120.KS", "market": "KRX 코스피", "domainNo": 3, "oneLiner": "국내 배전반(저압·중압 전력 분배) 압도적 1위이자 북미 AI 데이터센터 배전 솔루션 핵심 수혜주", "revenueMix": [{"part": "전력 인프라·배전기기 (핵심)", "pct": 72, "color": "#1D4ED8"}, {"part": "자동화·스마트팩토리·기타", "pct": 28, "color": "#0F766E"}], "moat": "변압기에서 들어온 전기를 데이터센터 서버 랙까지 안전하게 나눠주는 배전반 풀라인업과 UL 인증(북미 필수 규격)", "catalysts": "미국 빅테크 데이터센터향 배전반·초고압 변압기 패키지 수주 본격화, KOC전기 인수 시너지", "risks": "국내 건설·설비투자 둔화에 따른 내수 배전 부진, 북미 대형 계약 납기·매출 인식 시점 변동", "checkMetrics": "북미 데이터센터 배전 수주액 · 전력 인프라 부문 영업이익률 · 초고압 변압기 증설 가동률"}, "두산에너빌리티": {"aliases": ["034020", "034020.KS", "두산에너"], "ticker": "034020.KS", "market": "KRX 코스피", "domainNo": 3, "oneLiner": "대형 원전 주기기·소형모듈원전(SMR)·대형 가스터빈을 모두 제조하는 글로벌 발전 핵심 장비주", "revenueMix": [{"part": "에너빌리티 (원전·가스터빈·풍력)", "pct": 48, "color": "#0F766E"}, {"part": "자회사 (두산밥캣·퓨얼셀 등 연결)", "pct": 52, "color": "#1D4ED8"}], "moat": "세계 최고 수준의 초대형 단조·주기기 제작 기술로 미국 주요 SMR 설계사(뉴스케일·엑스에너지·테라파워) 핵심 제조 파트너", "catalysts": "체코 등 해외 대형 원전 수주 본계약, 미국 데이터센터향 가스터빈·SMR 기자재 수주 확대", "risks": "원전 프로젝트 발주·착공 지연 리스크, 자회사 실적 변동성 및 높은 주가 변동성", "checkMetrics": "에너빌리티 별도 수주잔고 · SMR/가스터빈 신규 수주 규모 · 해외 원전 본계약 일정"}, "한화에어로스페이스": {"aliases": ["012450", "012450.KS", "한화에어로"], "ticker": "012450.KS", "market": "KRX 코스피", "domainNo": 9, "oneLiner": "K9 자주포·천무 다연장로켓 글로벌 수출과 항공엔진·우주발사체(누리호)를 총괄하는 대한민국 방산·우주 대장주", "revenueMix": [{"part": "지상방산 (K9·천무·장갑차 핵심)", "pct": 62, "color": "#0F766E"}, {"part": "항공우주 (항공엔진·우주발사체)", "pct": 18, "color": "#1D4ED8"}, {"part": "한화시스템 등 연결 자회사", "pct": 20, "color": "#D97706"}], "moat": "빠른 납기·검증된 화력·가격 경쟁력으로 유럽·중동·호주에 걸친 대규모 수주잔고 및 높은 수출 마진", "catalysts": "폴란드 K9·천무 2차 실행계약 인도, 루마니아·중동·미국 자주포 현대화 사업 수주, 한화오션·시스템 시너지", "risks": "종전 협상 뉴스 시 섹터 변동성, 유상증자·지배구조 이슈 및 대금 결제(수출금융) 스케줄", "checkMetrics": "지상방산 수출 비중 & 영업이익률 · 수주잔고(조 단위) · 폴란드 분기 인도 대수"}, "한화오션": {"aliases": ["042660", "042660.KS"], "ticker": "042660.KS", "market": "KRX 코스피", "domainNo": 10, "oneLiner": "LNG운반선 글로벌 강자이자 미국 필리조선소 인수·미 해군 MRO를 선도하는 특수선·상선 조선 대장주", "revenueMix": [{"part": "상선 (LNG운반선·컨테이너 등)", "pct": 78, "color": "#1D4ED8"}, {"part": "특수선 (잠수함·함정·미 해군 MRO)", "pct": 12, "color": "#0F766E"}, {"part": "해양플랜트", "pct": 10, "color": "#D97706"}], "moat": "고부가 LNG선 건조 역량 + 미국 필리조선소 및 미 해군 함정 정비(MRO)·건조 진입 선점 효과", "catalysts": "2026년 115억 달러+ 수주 및 360억 달러 잔고의 고선가 매출 인식, 미 해군 함정 MRO/건조 확대", "risks": "2027년 글로벌 선박 발주량 둔화 우려, 원화 강세, 특수선 프로젝트 초기 비용", "checkMetrics": "수주잔고(달러) · LNG선 매출 비중 · 분기 영업이익률 개선 속도"}, "HD현대중공업": {"aliases": ["329180", "329180.KS"], "ticker": "329180.KS", "market": "KRX 코스피", "domainNo": 10, "oneLiner": "세계 1위 선박 건조량과 독자 선박 엔진(힘센엔진) 기술력을 겸비한 글로벌 조선 최강자", "revenueMix": [{"part": "조선 (LNG·친환경 컨테이너선)", "pct": 68, "color": "#1D4ED8"}, {"part": "엔진기계 (선박 대형·중형 엔진)", "pct": 22, "color": "#0F766E"}, {"part": "해양플랜트·특수선", "pct": 10, "color": "#D97706"}], "moat": "세계 최대 규모 야드 + 고마진 자체 엔진 사업부 보유로 선박·엔진 이중 수혜", "catalysts": "고선가 수주 물량 인도 확대, 친환경 이중연료(메탄올·암모니아) 선박·엔진 수요, 미국 조선 협력", "risks": "후판가 변동, 인력·공정 차질, 글로벌 해운 운임 하락에 따른 신규 발주 위축", "checkMetrics": "엔진기계 부문 OPM · 클락슨 신조선가 지수 · 연간 수주 목표 달성률"}, "삼성중공업": {"aliases": ["010140", "010140.KS"], "ticker": "010140.KS", "market": "KRX 코스피", "domainNo": 10, "oneLiner": "바다 위 이동식 LNG 생산기지(FLNG) 세계 독보적 1위 조선·해양 강자", "revenueMix": [{"part": "상선 (LNG선·셔틀탱커)", "pct": 72, "color": "#1D4ED8"}, {"part": "해양플랜트 (FLNG 핵심)", "pct": 28, "color": "#0F766E"}], "moat": "전 세계 발주된 FLNG의 과반을 건조한 독점적 트랙레코드 + 미 해군 MSRA 체결로 MRO 시장 진입", "catalysts": "연 1~2기 FLNG 고수익 수주 지속(영업이익률 10%대 안착), 북미·아프리카 LNG 프로젝트 확대", "risks": "해양플랜트 공정 지연 리스크, 글로벌 유가/가스 가격 급락 시 FLNG 발주 연기", "checkMetrics": "FLNG 신규 수주 건수 · 분기 영업이익률(10%+ 유지) · 순차입금 감소 추이"}, "효성중공업": {"aliases": ["298040", "298040.KS"], "ticker": "298040.KS", "market": "KRX 코스피", "domainNo": 3, "oneLiner": "초고압 변압기·차단기(중공업)의 폭발적 북미 수주로 국내 황제주 반열에 오른 전력기기 핵심주", "revenueMix": [{"part": "중공업 (초고압 변압기·차단기·ESS)", "pct": 62, "color": "#0F766E"}, {"part": "건설 (효성해링턴 등)", "pct": 38, "color": "#64748B"}], "moat": "미국 멤피스 초고압 변압기 공장 증설 + 유럽·인도·중동 다변화된 글로벌 전력망 네트워크", "catalysts": "미국 멤피스 공장 증설 효과, 유럽 친환경 GIS 차단기·스태콤(STATCOM) 고마진 수주", "risks": "건설 부문 업황 및 충당금 변수, 높은 1주 단가에 따른 유동성 변동", "checkMetrics": "중공업 부문 별도 영업이익률 · 미국/유럽 수주잔고 · 건설 부문 수익성 방어"}, "비나텍": {"aliases": ["126340", "126340.KQ"], "ticker": "126340.KQ", "market": "KRX 코스닥", "domainNo": 3, "oneLiner": "글로벌 중형 슈퍼커패시터 1위이자 블룸에너지(BE)·AI 데이터센터 전력 안정화 부품 핵심 공급사", "revenueMix": [{"part": "슈퍼커패시터 (AI 서버·전력 피크 완충)", "pct": 78, "color": "#0F766E"}, {"part": "수소연료전지 소재 (MEA·지지체)", "pct": 22, "color": "#1D4ED8"}], "moat": "AI 데이터센터의 순간 전력 급등(피크 부하)을 잡아주는 슈퍼커패시터 원천 기술 및 블룸에너지 밸류체인 편입", "catalysts": "AI 데이터센터용 슈퍼커패시터 양산 확대, 블룸에너지 증설에 따른 연료전지 소재 납품 증가", "risks": "코스닥 중소형주 특유의 높은 변동성 및 고객사 발주 시점 편차(비중 3% 이내 분할 권장)", "checkMetrics": "블룸에너지향 매출 비중 · 슈퍼커패시터 공장 증설 가동률 · 분기 흑자 확대 여부"}, "지니언스": {"aliases": ["263860", "263860.KQ"], "ticker": "263860.KQ", "market": "KRX 코스닥", "domainNo": 1, "oneLiner": "국내 네트워크 접근제어(NAC) 압도적 1위이자 단말 위협탐지(EDR)·제로트러스트 보안 선도 기업", "revenueMix": [{"part": "NAC (네트워크 접근제어 · 1위)", "pct": 68, "color": "#1D4ED8"}, {"part": "EDR (단말 위협탐지 · 고성장)", "pct": 22, "color": "#0F766E"}, {"part": "제로트러스트(ZTNA)·기타", "pct": 10, "color": "#D97706"}], "moat": "국내 공공·금융·기업 NAC 70%+ 점유율 기반의 안정적 유지보수 매출과 높은 영업이익률(20% 내외)", "catalysts": "AI 해킹 증가에 따른 공공·기업 EDR 및 제로트러스트 의무화, 중동·글로벌 클라우드 NAC 수출", "risks": "내수 공공 예산 집행 계절성(4분기 편중), 중소형주 거래대금 변동", "checkMetrics": "EDR 고객사 수 증가 · 클라우드/구독형 매출 비중 · 해외 수주 실적"}, "VRT": {"aliases": ["버티브", "VERTIV"], "ticker": "VRT", "market": "NYSE", "domainNo": 3, "oneLiner": "엔비디아 AI 데이터센터의 열기를 식히는 액체냉각(Liquid Cooling) 및 무정전전원(UPS) 글로벌 1위", "revenueMix": [{"part": "전력관리·열관리(냉각) 인프라 제품", "pct": 78, "color": "#0F766E"}, {"part": "글로벌 유지보수 서비스", "pct": 22, "color": "#1D4ED8"}], "moat": "엔비디아 차세대 고발열 GPU 랙의 공식 레퍼런스 냉각·전력 파트너", "catalysts": "고전력 AI 데이터센터의 공랭→액체냉각(CDU) 전환 가속, 수주잔고 급증 및 마진 확대", "risks": "높은 밸류에이션 멀티플, 하이퍼스케일러 데이터센터 증설 지연 우려", "checkMetrics": "유기적 수주 증가율(Organic Orders) · 수주잔고(Backlog) · 액체냉각 매출 비중"}, "PANW": {"aliases": ["팔로알토", "팔로알토 네트웍스", "PALO ALTO"], "ticker": "PANW", "market": "NASDAQ", "domainNo": 1, "oneLiner": "네트워크·클라우드·AI·양자내성암호(PQC)를 하나로 묶는 글로벌 1위 사이버보안 플랫폼", "revenueMix": [{"part": "구독 및 지원 서비스 (차세대 보안 핵심)", "pct": 81, "color": "#1D4ED8"}, {"part": "보안 어플라이언스 제품", "pct": 19, "color": "#0F766E"}], "moat": "파편화된 기업 보안 툴을 하나로 통합하는 '플랫폼화(Platformization)' 전략과 압도적 잉여현금흐름(FCF 마진 35%+)", "catalysts": "AI 에이전트 보안 수요 폭발, 2030 미국 국방·기업 PQC 전환 솔루션 수주", "risks": "플랫폼화 전환기 단기 청구액(Billings) 성장 둔화, 크라우드스트라이크·지스케일러와 경쟁", "checkMetrics": "차세대 보안 ARR(NGS ARR) · 잔여이행의무(RPO) · FCF 마진"}, "PLTR": {"aliases": ["팔란티어", "PALANTIR"], "ticker": "PLTR", "market": "NASDAQ", "domainNo": 5, "oneLiner": "국방·정보기관과 글로벌 대기업의 데이터를 AI로 실시간 의사결정에 연결하는 AI 운영체제(AIP) 선도주", "revenueMix": [{"part": "정부·국방 부문 (미국·동맹국)", "pct": 54, "color": "#1D4ED8"}, {"part": "민간 상업 부문 (미국 AIP 폭발 성장)", "pct": 46, "color": "#0F766E"}], "moat": "온톨로지(Ontology) 기반 기업 데이터 통합 기술과 높은 전환 비용, GAAP 영업이익률 40%대 수익성 입증", "catalysts": "미국 민간 기업 AIP 부트캠프 → 본계약 전환 가속, 국방 AI·자율무기 소프트웨어 예산 확대", "risks": "매우 높은 밸류에이션(PSR/PER)에 따른 금리·실적 서프라이즈 민감도", "checkMetrics": "미국 상업 부문 매출 성장률(YoY) · Rule of 40 점수 · 신규 대형 계약(TCV)"}, "MSFT": {"aliases": ["마이크로소프트", "마소", "MICROSOFT"], "ticker": "MSFT", "market": "NASDAQ", "domainNo": 5, "oneLiner": "Azure 클라우드와 M365 코파일럿(Copilot)으로 기업용 AI 수익화를 가장 먼저 증명 중인 하이퍼스케일러 1위", "revenueMix": [{"part": "인텔리전트 클라우드 (Azure 핵심)", "pct": 43, "color": "#0F766E"}, {"part": "생산성·비즈니스 (Office 365·LinkedIn)", "pct": 33, "color": "#1D4ED8"}, {"part": "개인 컴퓨팅 (Windows·Xbox·검색)", "pct": 24, "color": "#6366F1"}], "moat": "전 세계 기업 업무 환경(Windows·Office·Teams) 독점 + 오픈AI·클라우드 결합으로 막강한 가격 결정력", "catalysts": "Azure 매출 내 AI 기여도 지속 상승, 기업용 AI 에이전트(Copilot Studio) 유료 좌석 확대", "risks": "연간 수백억 달러 AI 데이터센터 CapEx에 따른 감가상각 부담, 클라우드 성장률 둔화 시 조정", "checkMetrics": "Azure 분기 성장률 & AI 기여분(%p) · 분기 CapEx 규모 · 영업이익률(44%+)"}, "AVGO": {"aliases": ["브로드컴", "BROADCOM"], "ticker": "AVGO", "market": "NASDAQ", "domainNo": 4, "oneLiner": "구글·메타 등 빅테크 전용 맞춤형 AI 칩(ASIC)과 데이터센터 네트워킹·인프라 SW(VMware)를 아우르는 핵심주", "revenueMix": [{"part": "반도체 솔루션 (AI ASIC·네트워킹 칩)", "pct": 58, "color": "#0F766E"}, {"part": "인프라 소프트웨어 (VMware 구독)", "pct": 42, "color": "#1D4ED8"}], "moat": "엔비디아 독점을 피하려는 빅테크의 자체 AI 칩(XPU) 설계 독보적 1위 + VMware 고마진 캐시카우", "catalysts": "구글 TPU·메타·오픈AI 등 빅테크 AI ASIC 출하 급증, AI 클러스터 이더넷 스위치 수요 폭증", "risks": "소수 하이퍼스케일러 고객 집중도, VMware 인수 후 가격 정책 반발 여부", "checkMetrics": "AI 반도체(ASIC+네트워킹) 분기 매출 · 인프라 SW 영업이익률 · 배당 인상률"}, "AMD": {"aliases": ["에이엠디"], "ticker": "AMD", "market": "NASDAQ", "domainNo": 4, "oneLiner": "서버 CPU(EPYC) 점유율 확대와 엔비디아의 유일한 AI GPU 대안(MI 시리즈)을 동시에 키우는 반도체 강자", "revenueMix": [{"part": "데이터센터 (EPYC CPU + Instinct GPU)", "pct": 52, "color": "#0F766E"}, {"part": "클라이언트 (PC CPU)", "pct": 26, "color": "#1D4ED8"}, {"part": "임베디드·게이밍", "pct": 22, "color": "#D97706"}], "moat": "인텔을 제친 고효율 서버 CPU 기술력 + 개방형 AI 소프트웨어(ROCm) 기반 빅테크 추론 GPU 채택 확대", "catalysts": "차세대 MI350/MI400 랙 스케일 AI 가속기 대형 고객사 수주, EPYC 서버 점유율 추가 상승", "risks": "엔비디아 CUDA 생태계 벽과 빅테크 자체 ASIC과의 이중 경쟁", "checkMetrics": "데이터센터 GPU 연간 매출 가이던스 · 서버 CPU 점유율 · 비일반회계(Non-GAAP) GPM"}, "TSM": {"aliases": ["TSMC", "티에스엠씨", "대만반도체"], "ticker": "TSM", "market": "NYSE", "domainNo": 4, "oneLiner": "엔비디아·애플·AMD·브로드컴의 최첨단 칩을 사실상 독점 위탁생산하는 글로벌 파운드리 1위(점유율 60%+)", "revenueMix": [{"part": "HPC (AI·데이터센터 칩 핵심)", "pct": 52, "color": "#0F766E"}, {"part": "스마트폰 (애플 등)", "pct": 33, "color": "#1D4ED8"}, {"part": "IoT·전장·기타", "pct": 15, "color": "#64748B"}], "moat": "고객과 경쟁하지 않는 순수 파운드리 신뢰 + 3나노/2나노 수율 및 CoWoS 첨단 패키징 독점적 캐파", "catalysts": "2나노 양산 가격 인상, CoWoS 패키징 증설로 AI 칩 공급 병목 해소, 글로벌 AI 수요 증가의 무조건적 수혜", "risks": "대만 해협 지정학적 리스크, 미국(애리조나)·일본 해외 팹 증설에 따른 원가 상승", "checkMetrics": "월간 매출 발표(매월 10일경) · 선단공정(7나노 이하) 매출 비중 · 매출총이익률(53%+)"}, "ORCL": {"aliases": ["오라클", "ORACLE"], "ticker": "ORCL", "market": "NYSE", "domainNo": 5, "oneLiner": "전통 기업용 데이터베이스 1위에서 초고속 AI 클라우드(OCI) 인프라 강자로 재도약 중인 기업", "revenueMix": [{"part": "클라우드 서비스·라이선스 지원 (OCI 핵심)", "pct": 77, "color": "#1D4ED8"}, {"part": "클라우드·온프레미스 라이선스 및 HW/서비스", "pct": 23, "color": "#64748B"}], "moat": "기업 핵심 DB 락인(Lock-in) + 오픈AI·xAI·엔비디아 대규모 AI 학습 클러스터를 수주한 OCI 아키텍처", "catalysts": "OCI 클라우드 인프라 매출 급증 및 RPO(수주잔고) 폭증, 멀티클라우드(AWS·Azure·GCP 내 오라클 DB) 확장", "risks": "초대형 데이터센터 투자에 따른 잉여현금흐름(FCF) 적자 및 부채 부담(#052 조건부 적격 체크 필수)", "checkMetrics": "OCI 분기 성장률 · RPO(잔여이행의무) 증가액 · CapEx 대비 FCF 회복 시점"}, "O": {"aliases": ["리얼티인컴", "REALTY INCOME"], "ticker": "O", "market": "NYSE", "domainNo": 11, "oneLiner": "미국·유럽 우량 리테일·편의점·물류 부동산 15,000곳+에서 월세를 받아 매달 배당을 주는 '월배당 리츠의 대명사'", "revenueMix": [{"part": "리테일 (식료품·편의점·달러샵 등 필수소비)", "pct": 79, "color": "#1D4ED8"}, {"part": "산업·물류 및 게이밍·데이터센터", "pct": 21, "color": "#0F766E"}], "moat": "세입자가 세금·보험·수리비를 모두 부담하는 장기 트리플넷(NNN) 계약과 30년+ 연속 배당 인상 이력", "catalysts": "미국 기준금리·10년물 국채금리 하락 시 리츠 밸류에이션 반등 및 자금조달 스프레드 확대", "risks": "고금리 장기화 시 국채 대비 배당 매력 저하, 일부 리테일 임차인 파산 리스크", "checkMetrics": "주당 AFFO 성장률 · 임대율(98%+ 유지) · 미국 10년물 국채금리 추이"}, "LG전자": {"aliases": ["066570", "066570.KS", "엘지전자", "LG ELECTRONICS"], "ticker": "066570.KS", "market": "KRX 코스피", "domainNo": 7, "oneLiner": "글로벌 프리미엄 생활가전(H&A) 1위에서 AI 데이터센터 냉각(HVAC)·전장(VS)·로봇(베어로보틱스) B2B로 체질 전환 중인 종합 테크 기업", "revenueMix": [{"part": "HS (생활가전·구독 핵심)", "pct": 38, "color": "#1D4ED8"}, {"part": "MS (TV·webOS 플랫폼)", "pct": 22, "color": "#6366F1"}, {"part": "VS (자동차 전장 부품)", "pct": 14, "color": "#0F766E"}, {"part": "ES (AI DC 칠러·HVAC 냉난방) & LG이노텍 연결", "pct": 26, "color": "#D97706"}], "moat": "전 세계 1위 가전 브랜드·구독(렌탈) 반복 매출 + 대형 냉동기(칠러) 원천 기술 + 자회사 베어로보틱스/로봇 생태계", "catalysts": "AI 데이터센터용 초대형 냉각기(칠러)·액체냉각 수주 확대, 가전 구독 및 webOS 광고 고마진 성장, 인도법인 상장/성장 및 로봇(피지컬 AI) 확장", "risks": "미국 관세·물류비 변동성, 글로벌 소비 둔화에 따른 TV/가전 수요 약세, 자회사 LG이노텍 실적 변동", "checkMetrics": "가전 구독 매출 비중 · AI 데이터센터 칠러(HVAC) 수주액 · 전장(VS) 수주잔고 및 영업이익률"}, "레인보우로보틱스": {"aliases": ["277810", "277810.KQ", "레인보우"], "ticker": "277810.KQ", "market": "KRX 코스닥", "domainNo": 7, "oneLiner": "KAIST 휴보(HUBO) 기술 기반이자 삼성전자가 최대주주로 편입한 대한민국 대표 협동·휴머노이드 로봇주", "revenueMix": [{"part": "협동로봇 (RB 시리즈 핵심)", "pct": 72, "color": "#0F766E"}, {"part": "이족·사족보행 및 이동형 양팔로봇·부품", "pct": 28, "color": "#1D4ED8"}], "moat": "핵심 부품(구동기·제어기·SW) 자체 내재화 원가 경쟁력 + 삼성전자 제조 공장 적용 및 미래로봇추진단 시너지", "catalysts": "삼성전자 반도체·가전 제조라인 로봇 투입 확대, 양팔 이동형 휴머노이드 상용화", "risks": "매출 규모 대비 매우 높은 시가총액(고밸류), 로봇 테마 수급에 따른 급등락(분할 매수 필수)", "checkMetrics": "삼성향 실제 공급 매출 규모 · 협동로봇 북미/유럽 수출 · 영업이익 흑자 안착"}};
 const KEY_LABELS_KR = {"usLeaders": "🇺🇸 미국 대장주", "krLeaders": "🇰🇷 한국 대장주 · 핵심주", "krPowerTop20": "⚡ 국내 전력기기 TOP 20", "krBloomSOFC_DC": "🔋 블룸에너지(SOFC) · 데이터센터 수혜주", "krSolar": "☀️ 국내 태양광", "usEnergyHike": "🛢️ 미국 전통에너지 · 금리인상기 방어", "krEnergyEtf": "📦 국내 에너지 ETF", "krOpticalComm": "💡 광통신 · AI 데이터센터 연결", "krSI_Cloud": "☁️ 국내 클라우드 · SI", "usAiInfraCloud": "🖥️ 미국 AI 인프라 · 클라우드 SW", "krAiChatbot": "🤖 국내 AI SW · 에이전트 · 챗봇", "kr5gComm": "📡 국내 5G · 통신장비", "krAiAgentPayment": "💳 AI 에이전트 결제 밸류체인", "krPartial": "🇰🇷 국내 관련주 · 대표주", "jpLeaders": "🇯🇵 일본 로봇 핵심주", "cnLeaders": "🇨🇳 중국 휴머노이드 · 로봇주", "auLeaders": "🇦🇺 호주 대표주", "krDefenseAdded": "🛡️ 국내 방산 추가 핵심주", "auDrone": "🛸 호주 안티드론", "usEtfs": "📦 미국 대표 ETF", "rateHikeDefenseEtfs": "🛡️ 금리 인상기 방어 ETF", "minerEtfs": "⛏️ 금광 · 광산주 ETF", "krRareEarth": "🧲 국내 희토류 · 전략광물", "auAndKrMetals": "🪨 글로벌 · 국내 비철금속/원자재", "usCore": "📦 미국 핵심 코어 ETF", "usDividend8": "🇺🇸 미국 배당 귀족·대표 8선", "globalBuyback25": "💎 글로벌 주주환원(배당+자사주) 25선", "dividendEtfs10": "💰 미국 대표 배당 ETF 10선", "highYieldCoveredCall": "⚡ 고분배 커버드콜 ETF", "krDividend": "🇰🇷 국내 고배당 · 밸류업 대표주", "monthlyUsEtfs15": "📅 미국 월배당 ETF 15선", "cryptoQuantumDrawdown": "🪙 크립토 · 양자컴퓨터 고변동성", "etfs": "📦 관련 대표 ETF"};
+
+function normalizeKrSearch(q) {
+  let s = String(q || '').replace(/\(.*\)/, '').trim();
+  const rules = [
+    ['엘지', 'LG'], ['에스케이', 'SK'], ['엘에스', 'LS'], ['에이치디', 'HD'],
+    ['케이티', 'KT'], ['케이비', 'KB'], ['씨제이', 'CJ'], ['엔에이치', 'NH'],
+    ['지에스', 'GS'], ['디비', 'DB'], ['에이치엘', 'HL'], ['포스코', 'POSCO'],
+    ['삼전', '삼성전자'], ['하닉', 'SK하이닉스'], ['현차', '현대차'], ['기아차', '기아']
+  ];
+  rules.forEach(([a, b]) => { if (s.includes(a)) s = s.split(a).join(b); });
+  return s;
+}
 
 function findCompanyProfile(q) {
   if (!q) return null;
-  const clean = String(q).replace(/\(.*\)/, '').trim().toUpperCase();
-  for (const [key, prof] of Object.entries(COMPANY_PROFILES)) {
-    if (key.toUpperCase() === clean) return { key, ...prof };
-    if (prof.ticker && prof.ticker.toUpperCase() === clean) return { key, ...prof };
-    if (prof.aliases && prof.aliases.some(a => a.toUpperCase() === clean)) return { key, ...prof };
+  const rawClean = String(q).replace(/\(.*\)/, '').trim().toUpperCase();
+  const normClean = normalizeKrSearch(q).toUpperCase();
+  const targets = normClean !== rawClean ? [normClean, rawClean] : [rawClean];
+  for (const clean of targets) {
+    for (const [key, prof] of Object.entries(COMPANY_PROFILES)) {
+      if (key.toUpperCase() === clean) return { key, ...prof };
+      if (prof.ticker && prof.ticker.toUpperCase() === clean) return { key, ...prof };
+      if (prof.aliases && prof.aliases.some(a => a.toUpperCase() === clean)) return { key, ...prof };
+    }
   }
-  // partial match
-  for (const [key, prof] of Object.entries(COMPANY_PROFILES)) {
-    if (key.toUpperCase().includes(clean) || (clean.length >= 2 && clean.includes(key.toUpperCase()))) return { key, ...prof };
+  for (const clean of targets) {
+    for (const [key, prof] of Object.entries(COMPANY_PROFILES)) {
+      if (key.toUpperCase().includes(clean) || (clean.length >= 2 && clean.includes(key.toUpperCase()))) return { key, ...prof };
+    }
   }
   return null;
 }
@@ -1645,58 +1731,213 @@ function formatMarketCap(mc, currency) {
   return '$' + (mc / 1e6).toFixed(0) + 'M';
 }
 
-// Universal Live Search (v3.4: Real-Time GAS Quote + Built-in Company Deep-Dive + Auto Industry Guide)
-async function runLiveSearch(preset) {
+function buildExtLinksHTML(queryLabel, symbol, naverUrlOverride, yahooUrlOverride) {
+  const symStr = String(symbol || queryLabel || '').trim();
+  const krMatch = symStr.match(/^(\d{6})(?:\.(?:KS|KQ))?$/i);
+  const krCode = krMatch ? krMatch[1] : '';
+  const ySym = symStr || queryLabel;
+  const yahooUrl = yahooUrlOverride || ('https://finance.yahoo.com/quote/' + encodeURIComponent(ySym));
+  const naverUrl = naverUrlOverride || (krCode
+    ? ('https://finance.naver.com/item/main.naver?code=' + krCode)
+    : ('https://m.stock.naver.com/search?keyword=' + encodeURIComponent(ySym)));
+  const tvUrl = krCode
+    ? ('https://kr.tradingview.com/symbols/KRX-' + krCode + '/')
+    : ('https://kr.tradingview.com/symbols/' + encodeURIComponent(ySym.replace('^','')) + '/');
+  return `
+    <div class="chips mt12">
+      <a class="chip" style="text-decoration:none;border-color:#03C75A;font-weight:700;" target="_blank" href="${naverUrl}">🟢 네이버증권 ↗</a>
+      <a class="chip" style="text-decoration:none;border-color:#6001D2;font-weight:700;" target="_blank" href="${yahooUrl}">🟣 Yahoo Finance ↗</a>
+      ${krCode
+        ? `<a class="chip" style="text-decoration:none" target="_blank" href="https://comp.fnguide.com/SVO2/ASP/SVD_Main.asp?pGB=1&gicode=A${krCode}">FnGuide 기업개요 ↗</a>
+           <a class="chip" style="text-decoration:none" target="_blank" href="https://dart.fss.or.kr/dsab007/main.do?option=corp">DART 공시 ↗</a>`
+        : `<a class="chip" style="text-decoration:none" target="_blank" href="https://finviz.com/quote.ashx?t=${encodeURIComponent(ySym)}">Finviz 차트/재무 ↗</a>
+           <a class="chip" style="text-decoration:none" target="_blank" href="https://www.macrotrends.net/stocks/charts/${encodeURIComponent(ySym)}">Macrotrends 10년재무 ↗</a>`}
+      <a class="chip" style="text-decoration:none" target="_blank" href="${tvUrl}">📈 TradingView ↗</a>
+      <a class="chip" style="text-decoration:none" target="_blank" href="https://www.google.com/search?q=${encodeURIComponent(queryLabel + ' 주가 실적 컨센서스 매출')}">실시간 뉴스 ↗</a>
+    </div>`;
+}
+
+
+function findRealEstateMatch(q) {
+  if (!q || typeof RE_REGIONS === 'undefined') return null;
+  const clean = String(q).trim().toLowerCase();
+  if (!clean) return null;
+  const tokens = clean.split(/\s+/).filter(t => t.length >= 2);
+
+  // Score each of the 17 regions
+  let best = null, bestScore = 0;
+  RE_REGIONS.forEach(r => {
+    const haystack = [
+      r.group, r.name, r.coreDistricts, (r.flagshipApts || []).join(' '),
+      (r.transport || []).join(' '), (r.devPlans || []).join(' '), r.valueCore, r.searchKey
+    ].join(' ').toLowerCase();
+
+    let sc = 0;
+    if (haystack.includes(clean)) sc += 10;
+    tokens.forEach(t => { if (haystack.includes(t)) sc += 4; });
+    if (sc > bestScore) { bestScore = sc; best = r; }
+  });
+  if (best && bestScore >= 4) return { region: best, score: bestScore };
+  return null;
+}
+
+function isLikelyRealEstateQuery(q) {
+  const s = String(q || '').trim();
+  if (!s) return false;
+  // Direct region/apt keywords
+  const reHints = [
+    '아파트','재건축','재개발','신도시','뉴타운','GTX','분양','청약','전세','매매',
+    '래미안','자이','푸르지오','힐스테이트','아이파크','더샵','아크로','롯데캐슬','포레온','원베일리','주공','시범',
+    '강남','서초','송파','반포','압구정','대치','잠실','개포','마포','용산','성동','한남','이촌','성수','아현',
+    '목동','여의도','흑석','신길','마곡','종로','경희궁','가재울','북아현','녹번','광진','청량리','장위','이문',
+    '창동','상계','중계','노원','도봉','강북','강동','둔촌','고덕','명일','신도림',
+    '과천','판교','분당','수지','광교','영통','동탄','평촌','하남','위례','미사','구리','다산','별내','의정부','호원',
+    '일산','킨텍스','덕은','창릉','운정','김포','송도','청라','검단',
+    '해운대','수영','동래','수성구','범어','만촌','대전','유성','도안','둔산','세종','새롬','봉선','울산','옥동','불당','복대','청주','천안'
+  ];
+  return reHints.some(k => s.includes(k));
+}
+
+function buildRealEstateResultHTML(q, matchObj) {
+  const enc = encodeURIComponent(q);
+  const r = matchObj ? matchObj.region : null;
+  let regionCardHtml = '';
+  if (r) {
+    const aptsHtml = (r.flagshipApts || []).map(a =>
+      `<span class="re-apt-pill" onclick="quickSearchReApt('${a.replace(/\(.*\)/,'').trim()}')">🏢 ${a}</span>`
+    ).join(' ');
+    regionCardHtml = `
+      <div class="re-region-card" style="margin-top:10px;">
+        <div class="row-between">
+          <div>
+            <strong style="font-size:16px">📍 매칭 권역: ${r.name}</strong>
+            <span class="badge b-blue">${r.tier}</span>
+            <span class="badge ${r.statusCls}">${r.status}</span>
+          </div>
+          <button class="chip" onclick="jumpToRealEstateRegion('${r.id}')">🏘️ 부동산 탭에서 자세히 보기 →</button>
+        </div>
+        <div class="small mt8" style="background:var(--accent-soft);padding:8px 11px;border-radius:10px;font-weight:700;">
+          💎 <strong>핵심 입지 가치:</strong> ${r.valueCore}
+        </div>
+        <div class="mt12">
+          <div class="small muted mb8"><strong>👑 대장구역 (${r.coreDistricts}) · 대표 대장아파트</strong></div>
+          <div class="chips">${aptsHtml}</div>
+        </div>
+        <div class="concept-grid mt12">
+          <div class="concept-item"><strong>🚄 핵심 교통망 호재</strong>${(r.transport || []).map(t => '• ' + t).join('<br>')}</div>
+          <div class="concept-item" style="border-left:3px solid var(--green);"><strong>🏗️ 주요 개발계획 · 정비사업</strong>${(r.devPlans || []).map(d => '• ' + d).join('<br>')}</div>
+        </div>
+        <div class="concept-item mt8" style="border-left:3px solid var(--red);"><strong>⚠️ 체크할 리스크</strong>${r.risk}</div>
+      </div>`;
+  } else {
+    regionCardHtml = `
+      <div class="small muted mt8">
+        17대 권역 요약에 직접 등록되지 않은 세부 지역/단지명입니다. 아래 <strong>호갱노노 · 아실 · 네이버부동산 · 부읽남TV</strong> 버튼으로 즉시 실거래가와 입주물량을 확인하실 수 있습니다.
+      </div>`;
+  }
+
+  return `
+    <div class="row-between">
+      <div>
+        <strong style="font-size:17px">🏘️ "${q}" 부동산 즉시 분석</strong>
+        <span class="badge b-green">실거래 · 입주물량 · 개발계획 연동</span>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="runLiveSearch('${String(q).replace(/'/g, '')}', true)">주식 종목으로 재검색</button>
+        <button class="chip" onclick="document.getElementById('searchResultBox').style.display='none'">닫기</button>
+      </div>
+    </div>
+    <div class="chips mt12">
+      <a class="chip" style="text-decoration:none;border-color:var(--accent);font-weight:700;" target="_blank" href="https://hogangnono.com/search?q=${enc}">🏠 호갱노노 '${q}' 실거래 ↗</a>
+      <a class="chip" style="text-decoration:none" target="_blank" href="https://new.land.naver.com/search?sk=${enc}">🗺️ 네이버부동산 '${q}' 매물 ↗</a>
+      <a class="chip" style="text-decoration:none" target="_blank" href="https://asil.kr/asil/index.jsp">📊 아실 (입주물량·미분양) ↗</a>
+      <a class="chip" style="text-decoration:none" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent('부읽남TV ' + q)}">📺 부읽남TV '${q}' ↗</a>
+      <a class="chip" style="text-decoration:none" target="_blank" href="https://www.google.com/search?q=${encodeURIComponent(q + ' 부동산 아파트 실거래가 개발계획')}">📰 최신 뉴스 ↗</a>
+    </div>
+    ${regionCardHtml}`;
+}
+
+function jumpToRealEstateRegion(regionId) {
+  document.querySelector('.nav-btn[data-tab="realestate"]').click();
+  setTimeout(() => {
+    filterReGroup('all');
+    selectReRegion(regionId);
+    const det = document.getElementById('reRegionDetail');
+    if (det) det.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 60);
+}
+
+function searchReInDashboard() {
+  const q = (document.getElementById('reQuickSearchInput').value || '').trim();
+  if (!q) { alert('지역명이나 아파트명을 입력하세요. (예: 창동, 반포 원베일리, 대전 도안)'); return; }
+  const match = findRealEstateMatch(q);
+  const box = document.getElementById('searchResultBox');
+  box.style.display = 'block';
+  box.innerHTML = buildRealEstateResultHTML(q, match);
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (match && match.region) {
+    filterReGroup('all');
+    selectReRegion(match.region.id);
+  }
+}
+
+// Universal Live Search (v3.7.2: Phonetic KR + Naver/Yahoo Dual Backend + Dynamic KRX Links + Candidate Chips)
+async function runLiveSearch(preset, forceStock) {
   const input = document.getElementById('globalSearchInput');
   const q = (preset || input.value || '').trim();
   if (!q) return;
   input.value = q;
+  const normQ = normalizeKrSearch(q);
   const box = document.getElementById('searchResultBox');
   box.style.display = 'block';
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
+  // v3.7.3: Smart Real Estate Auto-Detection (when on Real Estate tab OR query is a region/apt name & not a known stock/ETF)
+  const activeTabBtn = document.querySelector('#mainNav .nav-btn.active');
+  const isReTab = activeTabBtn && activeTabBtn.dataset.tab === 'realestate';
+  const knownStock = findCompanyProfile(q) || findEtfProfile(q) || findEtfProfile(normQ);
+  const reMatch = findRealEstateMatch(q);
+
+  if (!forceStock && (searchMode === 're' || (searchMode === 'auto' && !knownStock && (isReTab || isLikelyRealEstateQuery(q) || (reMatch && reMatch.score >= 10))))) {
+    const reInp = document.getElementById('reQuickSearchInput');
+    if (reInp) reInp.value = q;
+    box.innerHTML = buildRealEstateResultHTML(q, reMatch);
+    if (isReTab && reMatch && reMatch.region) {
+      filterReGroup('all');
+      selectReRegion(reMatch.region.id);
+    }
+    return;
+  }
+
   const gasUrl = localStorage.getItem('onbiarang_gas_url') || '';
   const prof = findCompanyProfile(q);
 
-  // Determine matched domains from 19-domain DB
+  // Determine matched domains from 19-domain DB (supports phonetic normalized query too)
   const matchedDomains = [];
   APP_DATA.domains19.forEach(dom => {
     const raw = JSON.stringify(dom).toLowerCase();
-    if (raw.includes(q.toLowerCase()) || (prof && dom.no === prof.domainNo)) {
+    if (raw.includes(q.toLowerCase()) || raw.includes(normQ.toLowerCase()) || (prof && dom.no === prof.domainNo)) {
       if (!matchedDomains.some(x => x.no === dom.no)) matchedDomains.push(dom);
     }
   });
 
-  // Smart external links (auto-extract 6-digit KRX code if available)
-  const krCodeMatch = (prof && prof.ticker && prof.ticker.match(/^(\d{6})/)) || q.match(/^(\d{6})$/);
-  const krCode = krCodeMatch ? krCodeMatch[1] : '';
-  const ySym = (prof && prof.ticker) ? prof.ticker : q;
+  const initialSym = (prof && prof.ticker) ? prof.ticker : normQ;
+  const extLinksInitial = buildExtLinksHTML(normQ, initialSym);
 
-  const extLinks = `
-    <div class="chips mt12">
-      <a class="chip" style="text-decoration:none" target="_blank" href="https://finance.yahoo.com/quote/${encodeURIComponent(ySym)}">Yahoo Finance ↗</a>
-      ${krCode
-        ? `<a class="chip" style="text-decoration:none" target="_blank" href="https://comp.fnguide.com/SVO2/ASP/SVD_Main.asp?pGB=1&gicode=A${krCode}">FnGuide 기업개요 ↗</a>
-           <a class="chip" style="text-decoration:none" target="_blank" href="https://finance.naver.com/item/main.naver?code=${krCode}">네이버증권 ↗</a>
-           <a class="chip" style="text-decoration:none" target="_blank" href="https://dart.fss.or.kr/dsab007/main.do?option=corp">DART 공시 ↗</a>`
-        : `<a class="chip" style="text-decoration:none" target="_blank" href="https://finviz.com/quote.ashx?t=${encodeURIComponent(ySym)}">Finviz 차트/재무 ↗</a>
-           <a class="chip" style="text-decoration:none" target="_blank" href="https://www.macrotrends.net/stocks/charts/${encodeURIComponent(ySym)}">Macrotrends 10년재무 ↗</a>`}
-      <a class="chip" style="text-decoration:none" target="_blank" href="https://www.google.com/search?q=${encodeURIComponent(q + ' 주가 실적 컨센서스 매출')}">실시간 뉴스/컨센서스 ↗</a>
-    </div>`;
-
-  // Also mirror profile in Company tab if open
+  // Mirror profile in Company tab if open
   const inlineEl = document.getElementById('inlineCompanyDeepDive');
   if (inlineEl && prof) inlineEl.innerHTML = renderCompanyProfileHTML(prof);
 
-  const etfProf = findEtfProfile(q);
+  const etfProf = findEtfProfile(q) || findEtfProfile(normQ);
   const deepDiveHtml = prof
     ? renderCompanyProfileHTML(prof)
     : (etfProf
         ? renderEtfHoldingsHTML(etfProf)
         : (matchedDomains.length ? renderIndustryConceptHTML(matchedDomains[0].no, true) : ''));
 
+  let serverErrorMsg = '';
   if (gasUrl) {
-    box.innerHTML = `<div class="small">⏳ <strong>${q}</strong> 실시간 시세·지표 조회 중...</div>${deepDiveHtml}`;
+    box.innerHTML = `<div class="small">⏳ <strong>${q}</strong> 실시간 시세·재무 조회 중...</div>${deepDiveHtml}`;
     try {
       const res = await fetch(`${gasUrl}?action=search&q=${encodeURIComponent(q)}`);
       const d = await res.json();
@@ -1715,13 +1956,25 @@ async function runLiveSearch(preset) {
               <div class="small"><span class="muted">PBR / 배당률</span><br><strong>${f.priceToBook ? f.priceToBook.toFixed(2) + 'x' : '-'} / ${f.dividendYieldPct ? f.dividendYieldPct + '%' : '-'}</strong></div>
               <div class="small"><span class="muted">목표주가 / 영업이익률</span><br><strong>${f.targetMeanPrice ? f.targetMeanPrice.toLocaleString() : '-'} / ${f.operatingMarginsPct ? f.operatingMarginsPct + '%' : '-'}</strong></div>
             </div>
-            ${(!prof && f.summary) ? `<div class="small muted mt8" style="line-height:1.5"><strong>📌 기업 개요 (${f.sector || ''} · ${f.industry || ''}):</strong> ${f.summary}...</div>` : ''}`;
+            ${(!prof && (f.summary || f.industry)) ? `<div class="small muted mt8" style="line-height:1.5"><strong>📌 업종·개요 (${f.sector || ''} · ${f.industry || ''}):</strong> ${f.summary ? f.summary + '...' : '아래 FnGuide / 네이버증권 / DART에서 상세 공시 확인 가능'}</div>` : ''}`;
         }
+        const candHtml = (Array.isArray(d.candidates) && d.candidates.length > 1)
+          ? `<div class="chips mt8"><span class="small muted" style="align-self:center">관련 종목:</span>${d.candidates.map(c => `<button class="chip" style="font-size:11px;padding:3px 8px;" onclick="runLiveSearch('${String(c.symbol).replace(/'/g, '')}')">${c.shortname} (${c.symbol})</button>`).join('')}</div>`
+          : '';
+        // Re-check deep dive using resolved name/symbol if not matched initially
+        const resolvedProf = prof || findCompanyProfile(d.name) || findCompanyProfile(d.symbol);
+        const resolvedEtf = etfProf || findEtfProfile(d.name) || findEtfProfile(d.symbol);
+        const finalDeepDive = resolvedProf
+          ? renderCompanyProfileHTML(resolvedProf)
+          : (resolvedEtf ? renderEtfHoldingsHTML(resolvedEtf) : deepDiveHtml);
+        const extLinksDynamic = buildExtLinksHTML(d.name || normQ, d.symbol, d.naverUrl, d.yahooUrl);
+
         box.innerHTML = `
           <div class="row-between">
-            <div><strong style="font-size:17px">${d.name}</strong> <span class="badge b-blue">${d.symbol}</span> <span class="badge b-gray">${d.exchange}</span> <span class="badge b-green">🟢 실시간 연동</span></div>
+            <div><strong style="font-size:17px">${d.name}</strong> <span class="badge b-blue">${d.symbol}</span> <span class="badge b-gray">${d.exchange}</span> <span class="badge b-green">🟢 ${(Array.isArray(d.dataSources) && d.dataSources.length) ? d.dataSources.join(" + ") : "Yahoo + Naver 실시간 연동"}</span></div>
             <button class="chip" onclick="document.getElementById('searchResultBox').style.display='none'">닫기</button>
           </div>
+          ${candHtml}
           <div class="grid g-4 mt12">
             <div><div class="muted small">현재가</div><div class="kpi-num" style="font-size:22px">${d.price.toLocaleString()} <span class="small">${d.currency}</span></div></div>
             <div><div class="muted small">전일 대비</div><div><span class="badge ${cls}" style="font-size:14px">${d.changePct >= 0 ? '+' : ''}${d.changePct}%</span></div></div>
@@ -1730,27 +1983,31 @@ async function runLiveSearch(preset) {
           </div>
           ${maHtml}
           ${fundHtml}
-          ${extLinks}
-          ${deepDiveHtml}`;
+          ${extLinksDynamic}
+          ${finalDeepDive}`;
         return;
+      } else {
+        serverErrorMsg = d.error || '해당 종목을 찾지 못했습니다.';
       }
-    } catch (e) {}
+    } catch (e) {
+      serverErrorMsg = '실시간 서버 응답 지연';
+    }
   }
 
-  // Fallback when GAS URL is not yet connected (still shows full Deep-Dive + Industry Concept Guide!)
+  // Fallback when not found or GAS not connected
   const domLinks = matchedDomains.map(dom => `<button class="chip" onclick="jumpDomain(${dom.no})">${dom.no}. ${dom.name}</button>`).join(' ');
   box.innerHTML = `
     <div class="row-between">
       <div>
         <strong>🔎 "${q}" 종합 분석</strong>
         ${gasUrl
-          ? '<span class="badge b-amber">실시간 시세 응답 지연 · 내장 딥다이브 표시</span>'
+          ? '<span class="badge b-amber">실시간 시세 미수신 · ' + (serverErrorMsg || '내장 딥다이브 표시') + '</span>'
           : '<span class="badge b-amber" style="cursor:pointer" onclick="openGasModal()">☁️ 시트 미연동 (클릭해 연결하면 실시간 주가·PER·이격도 자동 표시)</span>'}
       </div>
       <button class="chip" onclick="document.getElementById('searchResultBox').style.display='none'">닫기</button>
     </div>
-    ${matchedDomains.length ? `<div class="small mt8">포함 산업: ${domLinks}</div>` : '<div class="small muted mt8">등록되지 않은 신규 종목입니다. 우측 상단 [☁️ 시트 연동]에서 Code_v3_4.gs 웹앱 URL을 1회만 연결하시면 전 세계 모든 종목의 실시간 주가·재무·개요가 즉시 뜹니다.</div>'}
-    ${extLinks}
+    ${matchedDomains.length ? `<div class="small mt8">포함 산업: ${domLinks}</div>` : (gasUrl ? '<div class="small muted mt8">💡 한글 발음(예: 엘지전자)이나 신규 국내 종목까지 100% 검색하려면 Apps Script를 <strong>Code_v3_7.gs</strong>(네이버증권 자동완성 탑재)로 업데이트해 주세요. (또는 6자리 코드 예: <code>066570</code> 입력)</div>' : '<div class="small muted mt8">우측 상단 [☁️ 시트 연동]에서 Code_v3_7.gs 웹앱 URL을 연결하시면 전 세계 모든 종목의 실시간 주가·재무·개요가 즉시 뜹니다.</div>')}
+    ${extLinksInitial}
     ${deepDiveHtml}`;
 }
 
@@ -2198,7 +2455,7 @@ const DEFAULT_HALVINGS = [
 
 const CYCLE_COLORS = {
   KOSPI:'#1D4ED8', KODEX200:'#2563EB', SP500:'#0F766E', NASDAQ:'#7C3AED', DOW:'#D97706',
-  NIKKEI225:'#DC2626', TAIEX:'#0891B2', SHANGHAI:'#BE123C'
+  KOSDAQ:'#0284C7', NIKKEI225:'#DC2626', TAIEX:'#0891B2', SHANGHAI:'#BE123C', HSI:'#EA580C', EUROSTOXX50:'#4F46E5', DAX:'#059669'
 };
 
 function setCycleMode(mode) {
@@ -2371,6 +2628,7 @@ async function initV32ExternalData() {
       if (d3.krDirection) renderKrDirection(d3.krDirection);
       if (d3.top3News) renderTop3News(d3.top3News);
       if (d3.factorFlows) renderFactorFlows(d3.factorFlows);
+      if (d3.globalMarkets && d3.globalMarkets.length) renderGlobalMarkets(d3.globalMarkets);
       if (d3.extraRatios) {
         if (d3.extraRatios.copperGoldRatio) document.getElementById('liqCuAuVal').textContent = d3.extraRatios.copperGoldRatio;
         if (d3.extraRatios.krwUsd) {
@@ -3017,7 +3275,7 @@ async function pullFinanceFromSheet(silent) {
     renderBookmarkHub();
     if (st) st.textContent = '🟢 노트북·모바일 구글 시트 동기화 완료 (' + new Date().toLocaleTimeString('ko-KR') + ')';
   } catch (e) {
-    if (st) st.textContent = '🔴 시트 연결 실패: [☁️ 시트 연동]에서 Code_v3_5.gs URL과 PIN을 확인하세요.';
+    if (st) st.textContent = '🔴 시트 연결 실패: [☁️ 시트 연동]에서 Code_v3_7.gs URL과 PIN을 확인하세요.';
   }
 }
 
@@ -3043,7 +3301,7 @@ async function pushFinanceToSheet(silent) {
       if (st) st.textContent = '🔴 저장 실패: ' + (d.error || 'PIN 오류');
     }
   } catch (e) {
-    if (st) st.textContent = '🔴 저장 오류: Code_v3_5.gs 배포 상태를 확인하세요.';
+    if (st) st.textContent = '🔴 저장 오류: Code_v3_7.gs 배포 상태를 확인하세요.';
   }
 }
 
@@ -3691,6 +3949,212 @@ function renderNavOrderModal() {
   });
 }
 
+
+// ============================================================
+// v3.8 ENGINE: Search Mode + Live Autocomplete (Naver/Yahoo) + Global 14 Markets Board
+// ============================================================
+let searchMode = 'auto';
+let suggestTimer = null;
+let GM_DATA = [];
+let gmRegionCur = 'all';
+
+const DEFAULT_GLOBAL_MARKETS = [
+  { region:'한국', flag:'🇰🇷', name:'코스피 (KOSPI)', ticker:'^KS11', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5EKS11', naverUrl:'https://finance.naver.com/sise/sise_index.naver?code=KOSPI' },
+  { region:'한국', flag:'🇰🇷', name:'코스닥 (KOSDAQ)', ticker:'^KQ11', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5EKQ11', naverUrl:'https://finance.naver.com/sise/sise_index.naver?code=KOSDAQ' },
+  { region:'미국', flag:'🇺🇸', name:'S&P 500', ticker:'^GSPC', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5EGSPC', naverUrl:'https://m.stock.naver.com/worldstock/index/.INX/total' },
+  { region:'미국', flag:'🇺🇸', name:'나스닥 종합', ticker:'^IXIC', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5EIXIC', naverUrl:'https://m.stock.naver.com/worldstock/index/.IXIC/total' },
+  { region:'미국', flag:'🇺🇸', name:'다우존스 (DJIA)', ticker:'^DJI', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5EDJI', naverUrl:'https://m.stock.naver.com/worldstock/index/.DJI/total' },
+  { region:'미국', flag:'🇺🇸', name:'필라델피아 반도체', ticker:'^SOX', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5ESOX', naverUrl:'https://m.stock.naver.com/worldstock/index/.SOX/total' },
+  { region:'아시아', flag:'🇯🇵', name:'일본 닛케이 225', ticker:'^N225', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5EN225', naverUrl:'https://m.stock.naver.com/worldstock/index/.N225/total' },
+  { region:'아시아', flag:'🇹🇼', name:'대만 가권 (TAIEX)', ticker:'^TWII', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5ETWII', naverUrl:'https://m.stock.naver.com/worldstock/index/.TWII/total' },
+  { region:'아시아', flag:'🇨🇳', name:'중국 상하이종합', ticker:'000001.SS', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/000001.SS', naverUrl:'https://m.stock.naver.com/worldstock/index/.SSEC/total' },
+  { region:'아시아', flag:'🇭🇰', name:'홍콩 항셍 (HSI)', ticker:'^HSI', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5EHSI', naverUrl:'https://m.stock.naver.com/worldstock/index/.HSI/total' },
+  { region:'아시아', flag:'🇮🇳', name:'인도 니프티 50', ticker:'^NSEI', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5ENSEI', naverUrl:'https://m.stock.naver.com/worldstock/index/.NSEI/total' },
+  { region:'유럽', flag:'🇪🇺', name:'유로스톡스 50', ticker:'^STOXX50E', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5ESTOXX50E', naverUrl:'https://m.stock.naver.com/worldstock/index/.STOXX50E/total' },
+  { region:'유럽', flag:'🇩🇪', name:'독일 DAX', ticker:'^GDAXI', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5EGDAXI', naverUrl:'https://m.stock.naver.com/worldstock/index/.GDAXI/total' },
+  { region:'유럽', flag:'🇬🇧', name:'영국 FTSE 100', ticker:'^FTSE', price:null, chg1d:0, chg1w:0, chg1m:0, date:'', yahooUrl:'https://finance.yahoo.com/quote/%5EFTSE', naverUrl:'https://m.stock.naver.com/worldstock/index/.FTSE/total' }
+];
+
+function setSearchMode(mode) {
+  searchMode = mode;
+  ['auto','stock','re'].forEach(m => {
+    const b = document.getElementById('smode-' + m);
+    if (b) b.classList.toggle('active', m === mode);
+  });
+  const inp = document.getElementById('globalSearchInput');
+  if (!inp) return;
+  if (mode === 'stock') inp.placeholder = '코스피·코스닥·S&P500·다우·나스닥 전종목 검색 (예: 엘지전자, 에코프로, AAPL, MSFT, BRK-B, 코스트코)...';
+  else if (mode === 're') inp.placeholder = '서울·전국 부동산 지역·아파트명 검색 (예: 창동, 반포 원베일리, 의정부 호원동, 대전 도안, 분당)...';
+  else inp.placeholder = '코스피·코스닥·미국 전종목 & 부동산 검색 (예: 삼성전자, 엘지전자, 에코프로, AAPL, BRK-B, 창동)...';
+}
+
+function hideSuggest() {
+  const box = document.getElementById('searchSuggestBox');
+  if (box) box.style.display = 'none';
+}
+
+function onSearchInputChanged(val) {
+  const q = String(val || '').trim();
+  if (suggestTimer) clearTimeout(suggestTimer);
+  if (q.length < 1) { hideSuggest(); return; }
+
+  // 1) Instant local suggestions (27 companies + 52 ETFs + 17 RE regions)
+  const localHits = [];
+  const norm = normalizeKrSearch(q).toLowerCase();
+  const rawLow = q.toLowerCase();
+
+  if (searchMode !== 're') {
+    Object.entries(COMPANY_PROFILES).forEach(([k, p]) => {
+      if (k.toLowerCase().includes(norm) || k.toLowerCase().includes(rawLow) || (p.ticker || '').toLowerCase().includes(norm) || (p.aliases || []).some(a => a.toLowerCase().includes(rawLow))) {
+        localHits.push({ symbol: p.ticker, shortname: k, exchange: p.market, tag: '기업 딥다이브', kind: 'stock' });
+      }
+    });
+    Object.entries(ETF_HOLDINGS_DB).forEach(([k, e]) => {
+      if (k.toLowerCase().includes(norm) || (e.name || '').toLowerCase().includes(norm)) {
+        localHits.push({ symbol: k, shortname: k + ' · ' + e.category, exchange: 'ETF', tag: 'ETF 52종', kind: 'stock' });
+      }
+    });
+  }
+  if (searchMode !== 'stock') {
+    RE_REGIONS.forEach(r => {
+      if ((r.name + ' ' + r.coreDistricts + ' ' + (r.flagshipApts || []).join(' ')).toLowerCase().includes(rawLow)) {
+        localHits.push({ symbol: r.searchKey, shortname: r.name, exchange: r.group, tag: '부동산 권역', kind: 're' });
+      }
+    });
+  }
+  renderSuggestBox(localHits.slice(0, 6), q, false);
+
+  // 2) Live Naver + Yahoo autocomplete via Apps Script (debounced 320ms)
+  const gasUrl = localStorage.getItem('onbiarang_gas_url') || '';
+  if (gasUrl && searchMode !== 're' && q.length >= 2) {
+    suggestTimer = setTimeout(async () => {
+      try {
+        const res = await fetch(`${gasUrl}?action=suggest&q=${encodeURIComponent(q)}`);
+        const d = await res.json();
+        if (d.ok && Array.isArray(d.items) && d.items.length) {
+          const merged = [...d.items.map(it => ({ ...it, tag: it.source === 'naver' ? '네이버 연동' : 'Yahoo 연동', kind: 'stock' }))];
+          localHits.forEach(lh => {
+            if (!merged.some(m => String(m.symbol).toUpperCase() === String(lh.symbol).toUpperCase())) merged.push(lh);
+          });
+          // Only render if input still matches
+          if ((document.getElementById('globalSearchInput').value || '').trim() === q) {
+            renderSuggestBox(merged.slice(0, 8), q, true);
+          }
+        }
+      } catch (e) {}
+    }, 320);
+  }
+}
+
+function renderSuggestBox(items, q, isLive) {
+  const box = document.getElementById('searchSuggestBox');
+  if (!box) return;
+  if (!items || !items.length) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = items.map(it => {
+    const safeSym = String(it.symbol || it.shortname).replace(/'/g, '');
+    const isRe = it.kind === 're';
+    const bCls = isRe ? 'b-amber' : (it.tag.includes('네이버') ? 'b-green' : 'b-blue');
+    return `<div class="suggest-item" onclick="pickSuggest('${safeSym}', ${isRe})">
+      <div><strong>${it.shortname}</strong> <span class="small muted">${it.symbol || ''}</span></div>
+      <div class="chips"><span class="badge b-gray">${it.exchange || ''}</span><span class="badge ${bCls}">${it.tag}</span></div>
+    </div>`;
+  }).join('') + (isLive ? '' : `<div class="small muted" style="padding:6px 14px;background:var(--card-alt);">Enter를 누르면 코스피·코스닥·미국 전 종목(Yahoo+Naver)에서 실시간 조회합니다.</div>`);
+}
+
+function pickSuggest(sym, isRe) {
+  hideSuggest();
+  if (isRe) {
+    setSearchMode('re');
+    runLiveSearch(sym, false);
+  } else {
+    runLiveSearch(sym, true);
+  }
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-bar-wrap')) hideSuggest();
+});
+
+// --- Global 14 Markets Board ---
+function filterGlobalMarkets(region, btnEl) {
+  gmRegionCur = region;
+  if (btnEl) {
+    document.querySelectorAll('#gmRegionFilter .chip').forEach(c => c.classList.remove('active'));
+    btnEl.classList.add('active');
+  }
+  renderGlobalMarkets(GM_DATA);
+}
+
+function renderGlobalMarkets(list) {
+  const grid = document.getElementById('globalMarketsGrid');
+  if (!grid) return;
+  GM_DATA = (Array.isArray(list) && list.length) ? list : DEFAULT_GLOBAL_MARKETS;
+
+  const valid = GM_DATA.filter(x => x.price != null);
+  const upCnt = valid.filter(x => x.chg1d > 0).length;
+  const dnCnt = valid.filter(x => x.chg1d < 0).length;
+  const sumEl = document.getElementById('gmSummaryText');
+  const sumBar = document.getElementById('gmSummaryBar');
+  if (sumEl && valid.length) {
+    const sorted = [...valid].sort((a, b) => b.chg1d - a.chg1d);
+    const best = sorted[0], worst = sorted[sorted.length - 1];
+    sumEl.innerHTML = `14대 글로벌 증시 중 <strong>상승 ${upCnt}개 · 하락 ${dnCnt}개</strong> | 최강: <strong>${best.flag} ${best.name} (${best.chg1d >= 0 ? '+' : ''}${best.chg1d}%)</strong> · 최약: <strong>${worst.flag} ${worst.name} (${worst.chg1d >= 0 ? '+' : ''}${worst.chg1d}%)</strong>`;
+    if (sumBar) sumBar.className = 'diag-bar ' + (upCnt > dnCnt + 2 ? 'diag-green' : (dnCnt > upCnt + 2 ? 'diag-red' : 'diag-amber'));
+  }
+
+  const filtered = gmRegionCur === 'all' ? GM_DATA : GM_DATA.filter(x => x.region === gmRegionCur);
+  const fmt = (v) => `<span style="font-weight:800;color:${v > 0 ? 'var(--green)' : (v < 0 ? 'var(--red)' : 'var(--muted)')}">${v >= 0 ? '+' : ''}${v}%</span>`;
+
+  grid.innerHTML = filtered.map(m => {
+    const isUp = m.chg1d > 0, isDn = m.chg1d < 0;
+    const cls = isUp ? 'gm-up' : (isDn ? 'gm-dn' : '');
+    const bCls = isUp ? 'b-green' : (isDn ? 'b-red' : 'b-gray');
+    const pTxt = m.price != null ? m.price.toLocaleString(undefined, { maximumFractionDigits: 2 }) : '갱신 대기';
+    return `
+      <div class="gm-card ${cls}">
+        <div class="row-between">
+          <strong class="small">${m.flag} ${m.name}</strong>
+          <span class="badge ${bCls}">${m.price != null ? (m.chg1d >= 0 ? '+' : '') + m.chg1d + '%' : '대기'}</span>
+        </div>
+        <div class="gm-price">${pTxt}</div>
+        <div class="small muted" style="display:flex;gap:8px;flex-wrap:wrap;font-size:11px;">
+          <span>1주 ${fmt(m.chg1w || 0)}</span>
+          <span>1개월 ${fmt(m.chg1m || 0)}</span>
+          <span style="margin-left:auto;font-size:10px;">${m.date || ''}</span>
+        </div>
+        <div class="gm-links">
+          <a href="${m.naverUrl}" target="_blank">🟢 네이버 ↗</a>
+          <a href="${m.yahooUrl}" target="_blank">🟣 Yahoo ↗</a>
+          <a href="javascript:void(0)" onclick="runLiveSearch('${m.ticker}', true)">🔎 상세</a>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function refreshGlobalMarketsLive() {
+  const gasUrl = localStorage.getItem('onbiarang_gas_url') || '';
+  const btn = document.getElementById('btnRefreshGM');
+  if (!gasUrl) {
+    alert('우측 상단 [☁️ 시트 연동]에서 Code_v3_7.gs 웹 앱 URL을 연결하시면 장중에도 글로벌 14대 증시를 1초 만에 실시간 새로고침할 수 있습니다.');
+    openGasModal();
+    return;
+  }
+  if (btn) btn.textContent = '⏳ 실시간 조회 중...';
+  try {
+    const res = await fetch(`${gasUrl}?action=global_markets`);
+    const d = await res.json();
+    if (d.ok && Array.isArray(d.items) && d.items.length) {
+      renderGlobalMarkets(d.items);
+      if (btn) btn.textContent = '✅ 실시간 갱신 완료';
+      setTimeout(() => { if (btn) btn.textContent = '🔄 지금 실시간 새로고침'; }, 2500);
+      return;
+    }
+  } catch (e) {}
+  if (btn) btn.textContent = '🔄 지금 실시간 새로고침';
+  alert('Code_v3_7.gs를 [배포 관리 → 새 버전]으로 업데이트하신 뒤 다시 눌러주세요.');
+}
+
 // Boot
 initToday();
 initDomains();
@@ -3720,6 +4184,7 @@ initTools();
   renderKrDirection(null);
   renderTop3News(null);
   renderFactorFlows(null);
+  renderGlobalMarkets(DEFAULT_GLOBAL_MARKETS);
   const popEtfs = ['KODEX 200','TIGER 미국S&P500','TIGER 미국나스닥100','KODEX 200타겟위클리커버드콜','TIGER 반도체TOP10','KODEX 방산TOP10','VOO','QQQ','SCHD','SMH','JEPI','JEPQ','TLT','SGOV','CNEQ'];
   const popEl = document.getElementById('popularEtfChips');
   if (popEl) popEl.innerHTML = popEtfs.map(t => `<button class="chip" onclick="selectEtfTile('${t}', false)">🧬 ${t}</button>`).join('');

@@ -16,6 +16,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 # 1. 글로벌 8대 지수 (1996~현재, 월별 종가)
 INDICES_GLOBAL = {
     "KOSPI": "^KS11",
+    "KOSDAQ": "^KQ11",
     "KODEX200": "069500.KS",
     "SP500": "^GSPC",
     "NASDAQ": "^IXIC",
@@ -23,7 +24,28 @@ INDICES_GLOBAL = {
     "NIKKEI225": "^N225",
     "TAIEX": "^TWII",
     "SHANGHAI": "000001.SS",
+    "HSI": "^HSI",
+    "EUROSTOXX50": "^STOXX50E",
+    "DAX": "^GDAXI",
 }
+
+# 1-B. 글로벌 14대 주요 증시 일간 현황 (한국 · 미국 · 아시아 · 유럽)
+GLOBAL_MARKET_SPECS = [
+    ("한국", "🇰🇷", "코스피 (KOSPI)", "^KS11", "https://finance.naver.com/sise/sise_index.naver?code=KOSPI"),
+    ("한국", "🇰🇷", "코스닥 (KOSDAQ)", "^KQ11", "https://finance.naver.com/sise/sise_index.naver?code=KOSDAQ"),
+    ("미국", "🇺🇸", "S&P 500", "^GSPC", "https://m.stock.naver.com/worldstock/index/.INX/total"),
+    ("미국", "🇺🇸", "나스닥 종합", "^IXIC", "https://m.stock.naver.com/worldstock/index/.IXIC/total"),
+    ("미국", "🇺🇸", "다우존스 (DJIA)", "^DJI", "https://m.stock.naver.com/worldstock/index/.DJI/total"),
+    ("미국", "🇺🇸", "필라델피아 반도체", "^SOX", "https://m.stock.naver.com/worldstock/index/.SOX/total"),
+    ("아시아", "🇯🇵", "일본 닛케이 225", "^N225", "https://m.stock.naver.com/worldstock/index/.N225/total"),
+    ("아시아", "🇹🇼", "대만 가권 (TAIEX)", "^TWII", "https://m.stock.naver.com/worldstock/index/.TWII/total"),
+    ("아시아", "🇨🇳", "중국 상하이종합", "000001.SS", "https://m.stock.naver.com/worldstock/index/.SSEC/total"),
+    ("아시아", "🇭🇰", "홍콩 항셍 (HSI)", "^HSI", "https://m.stock.naver.com/worldstock/index/.HSI/total"),
+    ("아시아", "🇮🇳", "인도 니프티 50", "^NSEI", "https://m.stock.naver.com/worldstock/index/.NSEI/total"),
+    ("유럽", "🇪🇺", "유로스톡스 50", "^STOXX50E", "https://m.stock.naver.com/worldstock/index/.STOXX50E/total"),
+    ("유럽", "🇩🇪", "독일 DAX", "^GDAXI", "https://m.stock.naver.com/worldstock/index/.GDAXI/total"),
+    ("유럽", "🇬🇧", "영국 FTSE 100", "^FTSE", "https://m.stock.naver.com/worldstock/index/.FTSE/total"),
+]
 
 # 2. 주식 vs 채권 vs 원자재 vs 금 (정규화 비교용)
 ASSET_COMPARE = {
@@ -548,6 +570,16 @@ def update_daily_macro():
     ]
     extra_specs = [
         ("SP500", ["^GSPC"]),
+        ("KOSDAQ", ["^KQ11"]),
+        ("DOW", ["^DJI"]),
+        ("NIKKEI225", ["^N225"]),
+        ("TAIEX", ["^TWII"]),
+        ("SHANGHAI", ["000001.SS"]),
+        ("HSI", ["^HSI"]),
+        ("NSEI", ["^NSEI"]),
+        ("EUROSTOXX50", ["^STOXX50E"]),
+        ("DAX", ["^GDAXI"]),
+        ("FTSE", ["^FTSE"]),
         ("NASDAQ", ["^IXIC"]),
         ("SOX", ["^SOX", "SOXX"]),
         ("EWY", ["EWY"]),
@@ -609,14 +641,48 @@ def update_daily_macro():
     kr_direction = build_kr_direction_signal(quotes)
     factor_flows = build_factor_flows(quotes)
 
+    ticker_to_q = {
+        "^KS11": quotes.get("KOSPI"),
+        "^KQ11": quotes.get("KOSDAQ"),
+        "^GSPC": quotes.get("SP500"),
+        "^IXIC": quotes.get("NASDAQ"),
+        "^DJI": quotes.get("DOW"),
+        "^SOX": quotes.get("SOX"),
+        "^N225": quotes.get("NIKKEI225"),
+        "^TWII": quotes.get("TAIEX"),
+        "000001.SS": quotes.get("SHANGHAI"),
+        "^HSI": quotes.get("HSI"),
+        "^NSEI": quotes.get("NSEI"),
+        "^STOXX50E": quotes.get("EUROSTOXX50"),
+        "^GDAXI": quotes.get("DAX"),
+        "^FTSE": quotes.get("FTSE"),
+    }
+    global_markets = []
+    for region, flag, name, tk, nv_url in GLOBAL_MARKET_SPECS:
+        q = ticker_to_q.get(tk)
+        global_markets.append({
+            "region": region,
+            "flag": flag,
+            "name": name,
+            "ticker": tk,
+            "price": round(q["price"], 2) if q else None,
+            "chg1d": q["changePct"] if q else 0.0,
+            "chg1w": q["chg1w"] if q else 0.0,
+            "chg1m": q["chg1m"] if q else 0.0,
+            "date": q["date"] if q else "",
+            "yahooUrl": f"https://finance.yahoo.com/quote/{urllib.parse.quote(tk)}",
+            "naverUrl": nv_url,
+        })
+
     daily = {
-        "version": "3.7.0",
+        "version": "3.8.0",
         "updatedAt": NOW,
         "macro": macro_list,
         "extraRatios": ratios,
         "krDirection": kr_direction,
         "top3News": top3_news,
         "factorFlows": factor_flows,
+        "globalMarkets": global_markets,
         "calendarEvents": prev_daily.get("calendarEvents", [])
     }
 
