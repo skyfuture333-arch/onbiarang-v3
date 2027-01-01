@@ -1,6 +1,16 @@
 {
-  "updatedAt": "2027-01-01T11:11:14+09:00",
+  "updatedAt": "2027-01-01T12:03:01+09:00",
   "youtube": [
+    {
+      "channel": "삼프로TV",
+      "title": "외국인 정말 떠났을까? 역대급 매도 뒤에 숨겨진 뜻밖의 반전 | 노현복 더블유자산운용 부대표 [2027 프로들의 선택]",
+      "url": "https://www.youtube.com/watch?v=_yJbjTQoT7k",
+      "videoId": "_yJbjTQoT7k",
+      "date": "2027-01-01",
+      "domains": [
+        19
+      ]
+    },
     {
       "channel": "삼프로TV",
       "title": "코스피 9,000 복귀까지 2년? 그럼에도 미국보다 한국 주식에 더 투자하는 이유 | 김태홍 그로쓰힐자산운용 대표 [2027 프로들의 선택]",
@@ -162,16 +172,6 @@
       "date": "2026-12-30",
       "domains": [
         4,
-        19
-      ]
-    },
-    {
-      "channel": "삼프로TV",
-      "title": "이익 전망 추가 하향 가능성에도 2027년 삼전닉스의 반등을 기대하는 이유ㅣ홍선애, 손인준 유진투자증권 연구위원 [여의도 인사이트]",
-      "url": "https://www.youtube.com/watch?v=t-hOECqL_lM",
-      "videoId": "t-hOECqL_lM",
-      "date": "2026-12-30",
-      "domains": [
         19
       ]
     },
@@ -492,6 +492,20 @@
     {
       "category": "보안·로봇·바이오 리포트",
       "source": "네이버 프리미엄콘텐츠",
+      "title": "삼성에스디에스 | AI 데이터센터 800MW 확장과 양자내성암호 전환, 2027년 보안·클라우드 성장 본격화",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPcV96bWtpODh4NEZxczFIdDc2Nm40T1MzYzdkQ0E5dlRqRG52ZTdOSWE5X2dna1ZSU0wwTlVyVUloMUR3WGJlZldSaHRPc3BqQmFJMUpDZTdERGprWlVBT1poRnRsUFBLcGNidjYteUE2RlludUR6Y1hnMzUzN2pmQmVEdjBlY182?oc=5",
+      "date": "Fri, 18 Dec 2026",
+      "domains": [
+        1,
+        3,
+        5,
+        7,
+        8
+      ]
+    },
+    {
+      "category": "보안·로봇·바이오 리포트",
+      "source": "네이버 프리미엄콘텐츠",
       "title": "삼성에스디에스 | AI 데이터센터 800MW 확대, 보안·클라우드가 2027년 성장 견인",
       "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNOEVNdVZtUVI5SGdOczlBXzhmdnJ2b2x3ZmFkc2o1U0I4dHVQM2hJRlB5WWtnNldFOGRJX1NWeWNjSTgtR2hkV3ZMNzZ3aTFFbldaa1lWNDgtQ1ZteVR1RnROY1dQalFGLWVOVnVpc0RjNVg3Tnl3MUMzNTJfN1ZHelRQT0dOX2JL?oc=5",
       "date": "Thu, 10 Dec 2026",
@@ -517,10 +531,10 @@
     },
     {
       "category": "보안·로봇·바이오 리포트",
-      "source": "네이버 프리미엄콘텐츠",
-      "title": "[오프로]12월 03일 상한가 및 상승종목",
-      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQc3pzc1QwM21VLXlDWU02a2xuYWVjR3dZdDltb29VR0RqMGVuZ1YyWlZZTTU5X0hkYnRGVm1BVnFlYVZiWjNJTjI2Z1FBaW5aVHVPZGxzNFZtN3dQa19Qak5qNjZiVWdjYlpUenVsc1VKa0hyYTJ3XzhEXzkyVDhDSy1xU3I?oc=5",
-      "date": "Thu, 03 Dec 2026",
+      "source": "인더스트리뉴스",
+      "title": "토스증권 리서치센터, ‘미국 산업 대전환 주목’…로봇·헬스케어·첨단안보가 핵심”",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFAwcXp1X3NnZ29ySElGOUNsRUZERU53anlEQUFDM0FTVE0zb1dBTlp3MFItb3ZOampsRXJ3NEloWm9GSXJWNkVLNzUwVzlRV0RjeU9Db0prNi1FZEZ5ZTNKMFpxX0JVR0tPVFZ0N3JwWWlDdw?oc=5",
+      "date": "Thu, 06 Nov 2025",
       "domains": [
         1,
         7,
@@ -529,10 +543,10 @@
     },
     {
       "category": "보안·로봇·바이오 리포트",
-      "source": "인더스트리뉴스",
-      "title": "토스증권 리서치센터, ‘미국 산업 대전환 주목’…로봇·헬스케어·첨단안보가 핵심”",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFAwcXp1X3NnZ29ySElGOUNsRUZERU53anlEQUFDM0FTVE0zb1dBTlp3MFItb3ZOampsRXJ3NEloWm9GSXJWNkVLNzUwVzlRV0RjeU9Db0prNi1FZEZ5ZTNKMFpxX0JVR0tPVFZ0N3JwWWlDdw?oc=5",
-      "date": "Thu, 06 Nov 2025",
+      "source": "네이버 프리미엄콘텐츠",
+      "title": "[오프로]12월 03일 상한가 및 상승종목",
+      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQc3pzc1QwM21VLXlDWU02a2xuYWVjR3dZdDltb29VR0RqMGVuZ1YyWlZZTTU5X0hkYnRGVm1BVnFlYVZiWjNJTjI2Z1FBaW5aVHVPZGxzNFZtN3dQa19Qak5qNjZiVWdjYlpUenVsc1VKa0hyYTJ3XzhEXzkyVDhDSy1xU3I?oc=5",
+      "date": "Thu, 03 Dec 2026",
       "domains": [
         1,
         7,
