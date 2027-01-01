@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>온비아랑 데이터창고 v3.13 — 투자·자산관리 나침반</title>
+<title>온비아랑 데이터창고 v3.15 — 투자·자산관리 나침반</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -665,6 +665,52 @@
     background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
   }
 
+
+  /* v3.14: Dynamic Fortune Variable Engine, Clickable Wealth Cards & Deep-Dive Interpretation */
+  .ft-var-bar {
+    background: var(--card-alt); border: 1px solid var(--border); border-left: 5px solid var(--green);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+  }
+  .ft-var-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px;
+  }
+  @media (max-width: 960px) { .ft-var-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .ft-var-grid { grid-template-columns: 1fr; } }
+  .ft-inst-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px;
+  }
+  @media (max-width: 960px) { .ft-inst-grid { grid-template-columns: 1fr; } }
+  .ft-inst-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 14px; cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; gap: 8px;
+  }
+  .ft-inst-card:hover, .ft-inst-card.active {
+    border-color: var(--accent); background: var(--accent-soft); transform: translateY(-2px);
+  }
+  .ft-port-bar {
+    height: 18px; border-radius: 9px; overflow: hidden; display: flex; background: var(--card-alt); margin: 8px 0;
+  }
+  .ft-port-seg {
+    height: 100%; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 10.5px; font-weight: 800; white-space: nowrap;
+  }
+  .ft-deep-box {
+    background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+    border-radius: 14px; padding: 16px; margin-top: 12px;
+  }
+
+
+  /* v3.15: Score Threshold Legend Bar, 50s Warning Badge & 30-Year Seun Table */
+  .ft-scale-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 12px; font-size: 11.5px; margin-bottom: 12px;
+  }
+  .ft-scale-seg {
+    padding: 3px 9px; border-radius: 999px; font-weight: 800;
+  }
+  .ft-clickable-row:hover { background: var(--accent-soft); }
+
 </style>
 </head>
 <body>
@@ -672,7 +718,7 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-badge">온비아랑 v3.13</div>
+      <div class="brand-badge">온비아랑 v3.15</div>
       <div>
         <div class="brand-title">투자·자산관리 데이터창고</div>
         <div class="brand-sub">한·미 전종목(Yahoo+Naver) · 글로벌 14대 증시 · 부동산 · 자산+가계부</div>
@@ -1689,6 +1735,15 @@
       </div>
     </div>
 
+    <!-- v3.15 Score Threshold Legend Bar -->
+    <div class="ft-scale-bar">
+      <strong>📏 점수 기준선:</strong>
+      <span class="ft-scale-seg b-red">0~59점: 주의(하위권)</span>
+      <span class="ft-scale-seg b-amber">60~74점: 경계·내실(60=경계)</span>
+      <span class="ft-scale-seg b-blue">75~84점: 보통·양호(75=보통)</span>
+      <span class="ft-scale-seg b-green">85~100점: 길·대길(85=길)</span>
+      <span class="muted" style="margin-left:auto;">💡 모든 카드·월·연도·사주 항목 클릭 시 심층(Deep) 팝업</span>
+    </div>
     <!-- v3.13 High-Visibility KPI Strip & SVG Life-Flow Infographic -->
     <div class="ft-kpi-strip" id="ftKpiStrip"></div>
     <div class="svg-flow-wrap" style="margin-top:0;margin-bottom:14px;">
@@ -1876,13 +1931,13 @@
 
       <!-- Multi-year Curve Chart -->
       <div class="card">
-        <div class="card-title"><span>🌊 연도별 총운·재물운·직장운 추이 그래프 (2027 ~ 2036)</span><span class="badge b-green">대운 전환 반영</span></div>
+        <div class="card-title"><span>🌊 향후 30년(2027~2056) 총운·재물운·직장운 추이 그래프</span><span class="badge b-green">대운 전환 반영</span></div>
         <canvas id="ftLife10Chart" height="105"></canvas>
       </div>
 
       <!-- Full Year-by-Year Summary Table -->
       <div class="card mt16">
-        <div class="card-title"><span>📋 연도별(세운) 총정리 표 (클릭 시 위 상세 카드 즉시 전환)</span></div>
+        <div class="card-title"><span>📋 향후 30년(2027~2056) 연도별(세운) 총정리 표 — 클릭 시 심층 풀이 팝업 &amp; 카드 전환</span></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>연도 (나이)</th><th>세운 간지</th><th>총운</th><th>재물 / 직장 / 관계 / 건강</th><th>대운</th><th>핵심 키워드 &amp; 조언</th></tr></thead>
@@ -1892,26 +1947,70 @@
       </div>
     </div>
 
-    <!-- SUB-PANEL 5: WEALTH & FORTUNE -->
+    <!-- SUB-PANEL 5: DYNAMIC WEALTH, INSTRUMENTS, PORTFOLIO & EAST-WEST INTERPRETATION (v3.14) -->
     <div id="ft-panel-wealth" class="ft-panel">
-      <div class="grid g-2">
-        <div class="card">
-          <div class="card-title"><span>💰 재테크 · 자산관리와 사주 운세 결합 전략</span><span class="badge b-green">금(金)·수(水) 보완</span></div>
-          <div class="concept-grid">
-            <div class="concept-item"><strong>1. 현금흐름 (수·水 보완)</strong>큰 수익 한 방보다 <strong>매월 들어오는 현금흐름(배당·단기채·현금 비중)</strong>을 쥐고 있을 때 마음과 운이 모두 안정됩니다.</div>
-            <div class="concept-item"><strong>2. 시스템 투자 (금·金 보완)</strong>감정에 따른 추격 매수를 막고, 지금 만드신 <strong>온비아랑 데이터창고</strong>처럼 원칙·수치 기반의 분할 매매가 가장 잘 맞습니다.</div>
-            <div class="concept-item"><strong>3. 2027년 주의 포인트</strong>겁재(未土)가 강한 해이므로 지인 권유·무리한 레버리지·동업·보증·단기 급등 테마 올인을 절대 피하세요.</div>
-            <div class="concept-item"><strong>4. 장기 자산 조합</strong>핵심 입지 부동산 1채 + 글로벌 우량 지수 ETF(VOO·QQQ·SCHD) + 현금/금 방어의 균형 포트가 최적입니다.</div>
+      <!-- Dynamic Variable & Upgrade Engine -->
+      <div class="ft-var-bar">
+        <div class="row-between">
+          <div>
+            <strong style="font-size:15px">🔄 가변형 운세·재테크 엔진 (상황·변수 변경 시 실시간 재계산 &amp; 업그레이드)</strong>
+            <div class="small muted">고정된 문구가 아니라 <strong>현재 현금비중·금리/환율 국면·직장/사업 변수·리스크 성향</strong>이 바뀌면 맞춤 수단과 포트폴리오가 자동 업그레이드됩니다.</div>
+          </div>
+          <div class="chips">
+            <button class="chip" onclick="resetFortuneVariables()">↺ 기본값 복원</button>
+            <button class="btn-primary" onclick="saveFortuneVariables()">💾 변수 저장 &amp; 적용</button>
           </div>
         </div>
+        <div class="ft-var-grid">
+          <label class="small">현재 현금·방어 비중 (%)
+            <input id="ftVarCashPct" type="number" min="0" max="100" class="input-field" onchange="recomputeFortuneWealth()" />
+          </label>
+          <label class="small">매크로·금리 국면 변수
+            <select id="ftVarMacro" class="input-field" onchange="recomputeFortuneWealth()">
+              <option value="high_rate">고금리·강달러·역금융 경계 (2027 기준)</option>
+              <option value="pivot_cut">금리 인하·유동성 회복 (금융장세)</option>
+              <option value="boom_earn">실적 확장·AI CapEx 가속 (실적장세)</option>
+              <option value="crisis_def">침체·지정학 공포 (현금·금 방어)</option>
+            </select>
+          </label>
+          <label class="small">직장·사업·학업 변수
+            <select id="ftVarWork" class="input-field" onchange="recomputeFortuneWealth()">
+              <option value="phd_exec">경영총괄 + 박사연구 병행 (문서·체력관리)</option>
+              <option value="ma_expand">M&amp;A·해외OEM 확장기 (계약·지분검토)</option>
+              <option value="cash_rebuild">현금·부채 리빌딩기 (수·水 보완최우선)</option>
+            </select>
+          </label>
+          <label class="small">투자 성향·가드레일
+            <select id="ftVarRisk" class="input-field" onchange="recomputeFortuneWealth()">
+              <option value="balanced_guard">원금수호 + 분할성장 (테마 3% 룰)</option>
+              <option value="income_first">현금흐름 최우선 (배당·단기채 중심)</option>
+              <option value="core_compound">장기 복리 압축 (코어 ETF + 핵심주)</option>
+            </select>
+          </label>
+        </div>
+        <div id="ftVarUpgradeLog" class="small mt8" style="font-weight:700;color:var(--green);"></div>
+      </div>
+
+      <!-- Clickable Instruments Grid (Why it fits + East/West harmony) -->
+      <div class="card mb12">
+        <div class="card-title">
+          <span>🧭 나와 맞는 재테크 수단 6종 (클릭 시 왜 맞는지 · 리스크 · 실전 활용법 심층 풀이)</span>
+          <span class="badge b-blue">동양 오행 보완 × 서양 리스크관리</span>
+        </div>
+        <div class="ft-inst-grid" id="ftInstrumentGrid"></div>
+        <div class="ft-deep-box" id="ftInstrumentDetail"></div>
+      </div>
+
+      <!-- Dynamic Recommended Portfolio & Detailed Interpretation -->
+      <div class="grid g-2">
         <div class="card">
-          <div class="card-title"><span>🏢 직장 · 사업 · 학업 운세 (2027~2030)</span><span class="badge b-blue">명예 · 문서 · 결실</span></div>
-          <ul class="small" style="padding-left:18px;line-height:1.8;">
-            <li><strong>직장·경영:</strong> R&amp;D·품질·경영 총괄에서 <strong>핵심 프로젝트와 대외 협력(MOU·정부과제·해외 사업)</strong>의 중심축 역할을 맡습니다.</li>
-            <li><strong>권한 위임:</strong> 혼자 모든 실무를 처리하면 체력·감정 소모가 커집니다. 기준과 목표만 명확히 제시하고 실무는 위임하세요.</li>
-            <li><strong>학업·문서:</strong> 사주의 인성(丁·巳)이 강해 논문·학위·연구계획서·특허 등 <strong>문서로 남는 자산</strong>이 가장 큰 무기가 됩니다.</li>
-            <li><strong>유리한 띠 / 주의할 띠:</strong> <strong>유리:</strong> 소·양·닭·원숭이·쥐 / <strong>주의:</strong> 개띠(상충·고집 충돌 시 한 템포 쉬어가기).</li>
-          </ul>
+          <div class="card-title"><span>📐 변수 반영 추천 포트폴리오 배분</span><span class="badge b-green" id="ftPortBadge">동적 산출</span></div>
+          <div class="ft-port-bar" id="ftPortBar"></div>
+          <div id="ftPortTable" class="mt8"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>☯️♎ 동·서양 사상 조화 상세 뜻풀이 (무진일주 × Aries)</span><span class="badge b-amber">심층 풀이</span></div>
+          <div id="ftEastWestDeepText" class="small" style="line-height:1.78;"></div>
         </div>
       </div>
     </div>
@@ -4864,7 +4963,7 @@ async function refreshGlobalMarketsLive() {
 // ============================================================
 // v3.10 ENGINE: One-Click App & Data Update Button (No Ctrl+Shift+R!)
 // ============================================================
-const APP_BUILD_VER = 'v3.13';
+const APP_BUILD_VER = 'v3.15';
 
 async function forceAppUpdate() {
   const btn = document.getElementById('btnAppUpdate');
@@ -5439,6 +5538,351 @@ renderFtSelectedYear = function(year) {
   renderFtKpiAndRoadmap();
 };
 
+
+// ============================================================
+// v3.14 ENGINE: Dynamic Fortune Variables, Instruments & Portfolio
+// ============================================================
+const FT_VAR_KEY = 'onbiarang_ft_vars_v314';
+const FT_DEFAULT_VARS = { cashPct: 52, macro: 'high_rate', work: 'phd_exec', risk: 'balanced_guard' };
+let ftSelectedInstId = 'sgov_cash';
+
+const FT_INSTRUMENTS = [
+  {
+    id: 'sgov_cash', icon: '💵', name: '초단기국채(SGOV)·KRW 파킹', fitScore: 95,
+    element: '수(水) · 현금흐름', role: '원금 방어 & 대기 탄약',
+    summary: '금리 이자를 받으면서도 언제든 주식·부동산 기회로 전환할 수 있는 수(水) 기운의 정수.',
+    whyFit: '무진일주(戊辰)는 큰 산처럼 단단하지만 유동성(水)이 마르면 판단이 경직됩니다. 서양 재무학의 유동성 프리미엄(Liquidity Buffer)과 동양의 수생목(水生木) 순환을 동시에 충족합니다.',
+    watchOut: '환율 급락(원화 강세) 시 달러 파킹 계좌의 환차손 가능성, 인플레이션 장기화 시 실질금리 확인.',
+    action: '현금·방어 목표치 미달 시 최우선 채우기; 분기별 리밸런싱 재원으로 활용.'
+  },
+  {
+    id: 'gold_krx', icon: '🪙', name: 'KRX 금현물 · 실물 금 ETF(GLD)', fitScore: 91,
+    element: '금(金) · 가치보존', role: '화폐가치 하락·지정학 헤지',
+    summary: '사주에 부족한 금(金) 기운을 실물 자산으로 치환해 인플레이션·전쟁·신용경색을 방어.',
+    whyFit: '동양 명리에서 금(金)은 결실·질서·결단력을 뜻하고, 서양 포트폴리오 이론에서는 주식-채권 동반 하락기의 비상구입니다. 국내 KRX 금현물 계좌 활용 시 절세 장점도 있습니다.',
+    watchOut: '이자·배당이 없고 실질금리 급등 시 단기 조정폭이 커질 수 있으므로 비중 상한(5~15%) 관리 필수.',
+    action: '고점 추격보다 -10% 이상 조정 구간에서 분할 적립.'
+  },
+  {
+    id: 'div_growth', icon: '💰', name: '배당성장 ETF(SCHD·VIG) & 밸류업', fitScore: 89,
+    element: '금(金)+수(水) · 복리현금', role: '꾸준한 현금파이프라인',
+    summary: '단순 고배당 커버드콜의 원금 침식 위험을 피하면서 매년 늘어나는 현금흐름을 확보.',
+    whyFit: '2027년 정미년(겁재·과열 주의)에는 공격적 테마보다 현금창출력·자사주 소각이 검증된 기업이 유리합니다. 서양 퀄리티 팩터(Quality Factor)와 동양의 식상생재(食傷生財)가 맞물립니다.',
+    watchOut: '커버드콜 상품은 급반등장에서 상방이 막히므로(#104) 총수익률 기준으로 선별.',
+    action: '연금·ISA 절세계좌 중심 적립 및 분배금 재투자/생활비 분리.'
+  },
+  {
+    id: 'core_index', icon: '📈', name: '글로벌 코어 지수(VOO·QQQM·KODEX200)', fitScore: 86,
+    element: '목(木)+화(火) · 장기성장', role: '인류 기술·생산성 동행',
+    summary: '개별 종목 리스크를 덜고 10~20년 장기 우상향 엔진을 계좌 중심에 두는 전략.',
+    whyFit: '양자리(Aries)의 미래지향적 개척성과 2030년 계유 대운의 확장기를 온전히 수취하려면 지수 코어가 필요합니다. 단, 진입 타이밍은 200일선·리스크 온도로 제어합니다.',
+    watchOut: '미국 10년물 금리 4.8%+ 구간에서는 일시적 밸류에이션 압축을 감내할 분할 계획 필수.',
+    action: '시장 국면 신호등(초록/노랑)에 따라 비중을 20~50% 범위에서 탄력 조절.'
+  },
+  {
+    id: 'real_estate_core', icon: '🏘️', name: '핵심 입지 1채 + GTX·학군 선별', fitScore: 88,
+    element: '토(土) · 실거주거점', role: '가정 안정 & 인플레 방어',
+    summary: '무진일주(戊辰)의 본원적 토(土) 기운과 가장 잘 맞는 실물 거점 자산.',
+    whyFit: '가족(부인·자녀)의 생활 안정과 세제 혜택을 동시에 챙기는 축입니다. 단, 다주택 보유세·거래비용보다 입주물량·일자리·대출(DSR) 변수를 우선 검증해야 합니다.',
+    watchOut: '지방 외곽·미분양 누적 지역 회피, 금리·세법 개정 변수 수시 점검.',
+    action: '대시보드의 [부동산] 탭 실거래·입주물량·세제표와 교차 확인.'
+  },
+  {
+    id: 'theme_guard', icon: '⚡', name: 'AI·전력·방산·로봇 선별 (3% 룰)', fitScore: 78,
+    element: '화(火) · 고성장알파', role: '초과수익 위성(Satellite) 포지션',
+    summary: '2027 주도 체인(E-C-I-M-A)을 담되, 과열·변동성 리스크를 엄격히 가두는 위성 전략.',
+    whyFit: '사주에 화(火)·토(土) 열기가 이미 충분하므로 테마주에 몰빵하면 운의 균형이 깨집니다. 서양의 코어-위성(Core-Satellite) 원칙처럼 3% 이내 분할로만 참여합니다.',
+    watchOut: '적자·FCF 마이너스 AI 종목 배제, 단기 급등 시 기계적 분할 익절.',
+    action: '시그널·스크리너 탭의 이익 증가·낙폭 과대 필터 통과 종목만 선별.'
+  }
+];
+
+function getFortuneVariables() {
+  try {
+    const raw = localStorage.getItem(FT_VAR_KEY);
+    return raw ? { ...FT_DEFAULT_VARS, ...JSON.parse(raw) } : { ...FT_DEFAULT_VARS };
+  } catch (e) { return { ...FT_DEFAULT_VARS }; }
+}
+function saveFortuneVariables() {
+  const v = {
+    cashPct: Math.max(0, Math.min(100, Number(document.getElementById('ftVarCashPct').value || 52))),
+    macro: document.getElementById('ftVarMacro').value,
+    work: document.getElementById('ftVarWork').value,
+    risk: document.getElementById('ftVarRisk').value
+  };
+  localStorage.setItem(FT_VAR_KEY, JSON.stringify(v));
+  recomputeFortuneWealth(true);
+}
+function resetFortuneVariables() {
+  localStorage.removeItem(FT_VAR_KEY);
+  syncFortuneVarInputs();
+  recomputeFortuneWealth(true);
+}
+function syncFortuneVarInputs() {
+  const v = getFortuneVariables();
+  const c = document.getElementById('ftVarCashPct');
+  const m = document.getElementById('ftVarMacro');
+  const w = document.getElementById('ftVarWork');
+  const r = document.getElementById('ftVarRisk');
+  if (c) c.value = v.cashPct;
+  if (m) m.value = v.macro;
+  if (w) w.value = v.work;
+  if (r) r.value = v.risk;
+}
+
+function recomputeFortuneWealth(savedNotice) {
+  const v = getFortuneVariables();
+  let cashDef = Number(v.cashPct);
+  if (v.macro === 'high_rate') cashDef = Math.max(cashDef, 50);
+  if (v.macro === 'crisis_def') cashDef = Math.max(cashDef, 60);
+  if (v.macro === 'pivot_cut') cashDef = Math.min(cashDef, 35);
+  if (v.risk === 'income_first') cashDef = Math.max(cashDef, 45);
+  if (v.risk === 'core_compound') cashDef = Math.min(cashDef, 30);
+  cashDef = Math.max(15, Math.min(75, Math.round(cashDef)));
+
+  const goldPct = v.macro === 'crisis_def' ? 14 : (v.macro === 'high_rate' ? 10 : 7);
+  const cashOnlyPct = Math.max(10, cashDef - goldPct);
+  const divPct = v.risk === 'income_first' ? 28 : 18;
+  const rem = Math.max(5, 100 - cashOnlyPct - goldPct - divPct);
+  const corePct = Math.round(rem * 0.72);
+  const themePct = Math.max(0, rem - corePct);
+
+  const allocs = [
+    { name: '현금·단기채(SGOV · 수 보완)', pct: cashOnlyPct, col: '#0F766E' },
+    { name: '금·원자재(KRX금/GLD · 금 보완)', pct: goldPct, col: '#D97706' },
+    { name: '배당성장 ETF(SCHD/VIG)', pct: divPct, col: '#1D4ED8' },
+    { name: '코어 지수(VOO/QQQM/200)', pct: corePct, col: '#6366F1' },
+    { name: '주도 테마(3% 룰 위성)', pct: themePct, col: '#DB2777' }
+  ];
+
+  const barEl = document.getElementById('ftPortBar');
+  if (barEl) {
+    barEl.innerHTML = allocs.filter(a => a.pct > 0).map(a =>
+      `<div class="ft-port-seg" style="width:${a.pct}%;background:${a.col};" title="${a.name} ${a.pct}%">${a.pct >= 9 ? a.pct + '%' : ''}</div>`
+    ).join('');
+  }
+  const tblEl = document.getElementById('ftPortTable');
+  if (tblEl) {
+    tblEl.innerHTML = allocs.map(a => `
+      <div class="row-between" style="padding:6px 0;border-bottom:1px dashed var(--border);font-size:12.5px;">
+        <span><span class="rev-dot" style="background:${a.col};"></span><strong>${a.name}</strong></span>
+        <strong>${a.pct}%</strong>
+      </div>`).join('');
+  }
+
+  const macroTxt = { high_rate: '고금리·역금융 경계', pivot_cut: '금리 인하·금융장세', boom_earn: '실적 확장·AI 가속', crisis_def: '위기·방어 최우선' }[v.macro];
+  const workTxt = { phd_exec: '경영+박사 병행(문서·체력 중시)', ma_expand: 'M&A·해외확장(지분·계약 검증)', cash_rebuild: '현금·부채 리빌딩(수 보완)' }[v.work];
+  const logEl = document.getElementById('ftVarUpgradeLog');
+  if (logEl) {
+    logEl.textContent = (savedNotice ? '✅ 저장 및 재계산 완료 · ' : '⚡ 실시간 반영 · ') +
+      `현금/방어 목표 ${cashDef}% (${macroTxt} × ${workTxt}) — 2030년 계유 대운 진입 시 포트폴리오 자동 재조정 권장`;
+  }
+
+  renderFortuneInstruments();
+  renderEastWestHarmony(v);
+}
+
+function renderFortuneInstruments() {
+  const grid = document.getElementById('ftInstrumentGrid');
+  if (!grid) return;
+  grid.innerHTML = FT_INSTRUMENTS.map(it => `
+    <div class="ft-inst-card ${it.id === ftSelectedInstId ? 'active' : ''}" onclick="selectFortuneInstrument('${it.id}')">
+      <div class="row-between">
+        <strong>${it.icon} ${it.name}</strong>
+        <span class="badge b-green">적합도 ${it.fitScore}점</span>
+      </div>
+      <div class="small muted"><strong>${it.element}</strong> · ${it.role}</div>
+      <div class="small">${it.summary}</div>
+    </div>`).join('');
+  selectFortuneInstrument(ftSelectedInstId);
+}
+
+function selectFortuneInstrument(id) {
+  ftSelectedInstId = id;
+  document.querySelectorAll('#ftInstrumentGrid .ft-inst-card').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('onclick').includes("'" + id + "'"));
+  });
+  const it = FT_INSTRUMENTS.find(x => x.id === id) || FT_INSTRUMENTS[0];
+  const det = document.getElementById('ftInstrumentDetail');
+  if (!det) return;
+  det.innerHTML = `
+    <div class="row-between mb8">
+      <div><strong style="font-size:16px">${it.icon} ${it.name} — 심층 뜻풀이 &amp; 적합 근거</strong> <span class="badge b-blue">${it.element}</span></div>
+      <button class="ft-detail-btn" onclick="openFtDetailModal('${it.name} 전체 노트', '<p>${it.summary}</p><p class=mt8><strong>왜 맞나:</strong> ${it.whyFit}</p><p class=mt8><strong>주의:</strong> ${it.watchOut}</p><p class=mt8><strong>실행:</strong> ${it.action}</p>')">🔍 팝업으로 보기</button>
+    </div>
+    <div class="concept-grid">
+      <div class="concept-item"><strong>💡 왜 나와 맞을까? (동·서양 결합)</strong>${it.whyFit}</div>
+      <div class="concept-item" style="border-left:3px solid var(--red);"><strong>⚠️ 반드시 경계할 리스크</strong>${it.watchOut}</div>
+    </div>
+    <div class="diag-bar diag-green mt8"><span>🧭 <strong>실전 운용 원칙:</strong></span><span>${it.action}</span></div>`;
+}
+
+function renderEastWestHarmony(v) {
+  const el = document.getElementById('ftEastWestDeepText');
+  if (!el) return;
+  const workNote = v.work === 'phd_exec'
+    ? '현재 경영 총괄과 박사 연구를 병행하는 국면은 사주의 인성(문서·학문)이 빛나는 시기이나, 체력 소모가 크므로 <strong>주 1회 완전 오프(휴식)</strong>를 고정해야 합니다.'
+    : (v.work === 'ma_expand'
+      ? 'M&A·해외 확장 국면에서는 겁재(지분·비용 충돌)를 경계하고, <strong>현금흐름 검증·단계적 마일스톤 계약</strong>으로 서양식 실사(DD)를 철저히 적용하세요.'
+      : '현금·부채 리빌딩 국면에서는 고금리 이자 절감과 단기 유동성 확보가 최고의 개운법입니다.');
+
+  el.innerHTML = `
+    <p><strong>1. 무진일주(戊辰)의 본질:</strong> 춘분 직후(3월 23일)의 대지 위에 자리한 큰 산입니다. 겉으로는 묵직하고 흔들림이 없으나, 내부에 습윤한 <strong>수(水)와 금(金)의 순환</strong>이 받쳐줄 때 비로소 만물을 품는 명산이 됩니다.</p>
+    <p class="mt8"><strong>2. 서양 양자리(Aries)와의 조화:</strong> 불(Fire)의 개척 에너지가 새 판을 여는 힘이라면, 사주의 토(Earth)는 그 판을 끝까지 책임지고 완성하는 힘입니다. 단기 충동을 <strong>데이터·규칙(온비아랑 관제센터)</strong>으로 제어할 때 승률이 극대화됩니다.</p>
+    <p class="mt8"><strong>3. 현재 변수 반영 풀이:</strong> ${workNote}</p>
+    <p class="mt8"><strong>4. 대운 전환 대비:</strong> 갑술 대운 마무리(2027~2029)에는 <strong>방어·문서·실력 축적</strong>에 집중하고, 2030년 계유(癸酉) 대운 진입 시 <strong>현금흐름·자산 확장</strong>으로 단계적 업그레이드하세요.</p>`;
+}
+
+
+// ============================================================
+// v3.15 ENGINE: Score Thresholds (60/75/85), 50s Warning Badge, Deep Popups & 30Y Table
+// ============================================================
+function getFortuneScoreMeta(score) {
+  const s = Number(score || 0);
+  if (s < 60) return { label: '주의(하위권)', cls: 'b-red', color: '#DC2626', tip: '50점대 이하 하위권 — 무리한 투자·계약·감정대응 금지, 현금방어 최우선' };
+  if (s < 75) return { label: s < 65 ? '경계(60선)' : '내실·경계', cls: 'b-amber', color: '#D97706', tip: '60~74점 경계/내실 구간 — 현금흐름 점검·문서확인·속도조절' };
+  if (s < 85) return { label: '보통·양호(75선)', cls: 'b-blue', color: '#1D4ED8', tip: '75~84점 보통/양호 구간 — 계획된 분할 실행·대인 조율 유리' };
+  return { label: s >= 90 ? '대길(85+)' : '길(85선)', cls: 'b-green', color: '#0F766E', tip: '85점 이상 길/대길 구간 — 핵심 문서·협상·성과 확장 호기' };
+}
+
+function buildScoreTooltipText(score, contextLabel) {
+  const m = getFortuneScoreMeta(score);
+  return `${contextLabel}: ${score}점 [${m.label}] | 기준선: 60=경계, 75=보통, 85=길 (50점대=주의·하위권)`;
+}
+
+// Override SVG Roadmap with 60/75/85 threshold marks & tooltip
+const _origRenderFtKpiAndRoadmap = renderFtKpiAndRoadmap;
+renderFtKpiAndRoadmap = function() {
+  _origRenderFtKpiAndRoadmap();
+  const inp = document.getElementById('ftDateInput');
+  const ds = (inp && inp.value) ? inp.value : new Date().toISOString().slice(0, 10);
+  const p = getDayPillar(ds);
+  const elBonus = { '금': 16, '수': 18, '목': 6, '토': -2, '화': -5 };
+  const seed = (p.idx * 17 + Number(ds.slice(8, 10)) * 7) % 13;
+  const todayScore = Math.round(Math.max(50, Math.min(96, 74 + (elBonus[p.gEl] || 0) * 0.6 + (elBonus[p.jEl] || 0) * 0.5 + (seed - 6))));
+  const y2027 = computeYearForecast(2027);
+  const y2030 = computeYearForecast(2030);
+  const tMeta = getFortuneScoreMeta(todayScore);
+  const yMeta = getFortuneScoreMeta(y2027.total);
+  const gMeta = getFortuneScoreMeta(y2030.total);
+
+  const kpiEl = document.getElementById('ftKpiStrip');
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="ft-kpi-card" style="border-left:5px solid ${tMeta.color};cursor:pointer;" title="${buildScoreTooltipText(todayScore, '오늘 운세')}" onclick="openFtDetailModal('📊 오늘(${ds}) 운세 심층 풀이', '<p><span class=\"badge ${tMeta.cls}\">${tMeta.label} · ${todayScore}점</span></p><p class=mt8><strong>기준선 해석:</strong> ${tMeta.tip}</p><p class=mt8><strong>일진:</strong> ${p.gan}${p.ji} (${p.gEl}·${p.jEl}) — 무진일주 기준 금·수 보완 여부를 함께 점검하세요.</p>')">
+        <div class="row-between"><span class="small muted">📊 오늘 운세 (${ds.slice(5)})</span><span class="badge ${tMeta.cls}">${tMeta.label}</span></div>
+        <div class="ft-kpi-num" style="color:${tMeta.color};">${todayScore}<span class="small muted">/100</span></div>
+        <div class="small muted">일진 ${p.gan}${p.ji} · 클릭해 심층</div>
+      </div>
+      <div class="ft-kpi-card" style="border-left:5px solid ${yMeta.color};cursor:pointer;" title="${buildScoreTooltipText(y2027.total, '2027 정미년')}" onclick="openFtDetailModal('🧧 2027년 정미년(丁未年) 전체 운세 심층 풀이', '<p><span class=\"badge ${yMeta.cls}\">${yMeta.label} · ${y2027.total}점</span></p><p class=mt8><strong>총평:</strong> 정화(丁火·정인)와 미토(未土·겁재)가 만나는 해로, 사회적 입지·연구·문서 성과가 강해집니다.</p><p class=mt8><strong>길월(4·9·11월):</strong> 핵심 발표·계약·자산 재배치 최적기입니다.</p><p class=mt8 style=\"color:var(--red);\"><strong>주의월(6·7월):</strong> 과열·지출·구설·위장/혈압 관리를 최우선으로 두세요.</p>')">
+        <div class="row-between"><span class="small muted">🧧 2027 정미년 총운</span><span class="badge ${yMeta.cls}">${yMeta.label}</span></div>
+        <div class="ft-kpi-num" style="color:${yMeta.color};">${y2027.total}<span class="small muted">/100</span></div>
+        <div class="small muted">길 4·9·11월 · 주의 6·7월</div>
+      </div>
+      <div class="ft-kpi-card" style="border-left:5px solid ${gMeta.color};cursor:pointer;" title="${buildScoreTooltipText(y2030.total, '2030 계유대운')}" onclick="openFtDetailModal('🚀 2030년 계유(癸酉) 대운 진입 심층 풀이', '<p><span class=\"badge ${gMeta.cls}\">${gMeta.label} · ${y2030.total}점</span></p><p class=mt8><strong>핵심 전환:</strong> 갑술 대운을 지나 계유(水·金) 대운에 진입하면서 사주에 부족했던 현금흐름·결실·대외 확장력이 크게 살아납니다.</p><p class=mt8><strong>실전 준비:</strong> 2027~2029년에 확보한 현금/단기채·문서·학위 자산을 2030년 이후 단계적으로 운용하세요.</p>')">
+        <div class="row-between"><span class="small muted">🚀 2030 계유대운</span><span class="badge ${gMeta.cls}">${gMeta.label}</span></div>
+        <div class="ft-kpi-num" style="color:${gMeta.color};">${y2030.total}<span class="small muted">/100</span></div>
+        <div class="small muted">금·수 보완 황금기 개막</div>
+      </div>
+      <div class="ft-kpi-card" style="border-left:5px solid #DB2777;cursor:pointer;" onclick="switchFtPanel('relations', document.querySelectorAll('#ftSubNav .chip')[5])">
+        <div class="row-between"><span class="small muted">💞 가족 시너지</span><span class="badge b-green">길(85+)</span></div>
+        <div class="ft-kpi-num" style="color:#DB2777;">91<span class="small muted">/100</span></div>
+        <div class="small muted">부인 백효정 · 딸 배소현</div>
+      </div>`;
+  }
+
+  const svgEl = document.getElementById('ftSvgRoadmap');
+  if (svgEl) {
+    const stages = [
+      { code: '2027 정미', title: '입지·명예 강화', score: y2027.total, yr: 2027, tag: '길월 4·9·11 / 주의 6·7' },
+      { code: '2028 무신', title: '표현·외연 확장', score: computeYearForecast(2028).total, yr: 2028, tag: '식신·대외성과' },
+      { code: '2029 기유', title: '박사·커리어 결실', score: computeYearForecast(2029).total, yr: 2029, tag: '전환점·결실' },
+      { code: '2030~ 계유대운', title: '인생 2막 황금기', score: y2030.total, yr: 2030, tag: '금·수 대운개막' }
+    ];
+    svgEl.innerHTML = `
+      <svg viewBox="0 0 760 118" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="ftArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/></marker></defs>
+        ${stages.map((s, i) => {
+          const m = getFortuneScoreMeta(s.score);
+          const x = 10 + i * 188;
+          const barW = Math.round((s.score / 100) * 144);
+          const x60 = x + 11 + Math.round(0.60 * 144);
+          const x75 = x + 11 + Math.round(0.75 * 144);
+          const x85 = x + 11 + Math.round(0.85 * 144);
+          const arrow = i < stages.length - 1 ? `<path d="M ${x+170} 58 L ${x+184} 58" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#ftArr)"/>` : '';
+          return `
+            <g style="cursor:pointer;" onclick="switchFtPanel('life10', document.querySelectorAll('#ftSubNav .chip')[3]);setTimeout(()=>selectFtYear(${s.yr}),60);">
+              <title>${buildScoreTooltipText(s.score, s.code)}</title>
+              <rect x="${x}" y="8" width="166" height="102" rx="12" fill="var(--card-alt)" stroke="${m.color}" stroke-width="2.2"/>
+              <rect x="${x}" y="8" width="166" height="24" rx="10" fill="${m.color}"/>
+              <text x="${x+83}" y="24" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${s.code} · ${s.score}점</text>
+              <text x="${x+83}" y="51" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800">${s.title}</text>
+              <rect x="${x+11}" y="63" width="144" height="10" rx="4" fill="var(--border)"/>
+              <rect x="${x+11}" y="63" width="${barW}" height="10" rx="4" fill="${m.color}"/>
+              <line x1="${x60}" y1="60" x2="${x60}" y2="76" stroke="#D97706" stroke-width="1.5"/>
+              <line x1="${x75}" y1="60" x2="${x75}" y2="76" stroke="#1D4ED8" stroke-width="1.5"/>
+              <line x1="${x85}" y1="60" x2="${x85}" y2="76" stroke="#0F766E" stroke-width="1.5"/>
+              <text x="${x+83}" y="90" text-anchor="middle" fill="${m.color}" font-size="10.5" font-weight="800">${m.label} · ${s.tag}</text>
+              <text x="${x+83}" y="104" text-anchor="middle" fill="var(--muted)" font-size="9.5">기준: 60경계 / 75보통 / 85길</text>
+            </g>${arrow}`;
+        }).join('')}
+      </svg>`;
+  }
+};
+
+// Override renderFortuneAll to make Monthly rows Deep-Clickable + 30-Year (2027~2056) Seun Table
+const _origRenderFortuneAll = renderFortuneAll;
+renderFortuneAll = function() {
+  _origRenderFortuneAll();
+  const mb = document.getElementById('ftMonthlyTableBody');
+  if (mb) {
+    mb.innerHTML = FT_2027_MONTHLY.map(x => {
+      const m = getFortuneScoreMeta(x.score);
+      const badgeCls = x.score < 60 ? 'b-red' : x.cls;
+      const badgeTxt = x.score < 60 ? '주의(하위권)' : x.status;
+      const deepHtml =
+        `<p><span class="badge ${badgeCls}">${badgeTxt} · ${x.score}점</span> <span class="badge b-gray">${x.ganji}</span></p>` +
+        `<p class=mt8><strong>기준선 판정:</strong> ${m.tip}</p>` +
+        `<p class=mt8><strong>핵심 흐름:</strong> ${x.tip}</p>` +
+        `<p class=mt8><strong>재테크·업무 가이드:</strong> ${x.score >= 85 ? '문서·협상·성과 확장 및 계획된 분할 매수 유리. 단, 과열 종목 추격 금지.' : (x.score >= 75 ? '기존 자산·포트폴리오 유지하면서 실무·연구 완성도를 높이는 달.' : '현금·단기채 비중을 지키고 지출·보증·감정적 매매를 철저히 통제하세요.')}</p>` +
+        `<p class=mt8><strong>대인·건강 수칙:</strong> 수면·위장·혈압 리듬을 지키고 가족과 짧은 대화 시간을 확보하세요.</p>`;
+      return `
+        <tr class="ft-clickable-row" style="cursor:pointer;" onclick="openFtDetailModal('📅 2027년 ${x.m}월 (${x.ganji}) 심층 운세 풀이', '${deepHtml.replace(/'/g, "\\'")}')">
+          <td><strong>${x.m}월</strong></td>
+          <td class="small">${x.ganji}</td>
+          <td><strong>${x.score}점</strong></td>
+          <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
+          <td class="small">${x.tip} <span class="badge b-blue" style="margin-left:4px;">상세 ▸</span></td>
+        </tr>`;
+    }).join('');
+  }
+
+  const lb = document.getElementById('ftLife10TableBody');
+  if (lb) {
+    const yrs30 = Array.from({ length: 30 }, (_, i) => computeYearForecast(2027 + i));
+    lb.innerHTML = yrs30.map(x => {
+      const m = getFortuneScoreMeta(x.total);
+      const cls = x.total < 60 ? 'b-red' : (x.gold ? 'b-green' : 'b-blue');
+      const lbl = x.total < 60 ? '주의(하위권)' : x.daeun;
+      const modalHtml =
+        `<p><span class="badge ${cls}">${lbl}</span> <span class="badge ${m.cls}">${m.label} · ${x.total}점</span></p>` +
+        `<p class=mt8><strong>영역 점수:</strong> 재물 ${x.wealth}점 · 직장/명예 ${x.career}점 · 가족/관계 ${x.relation}점 · 건강 ${x.health}점</p>` +
+        `<p class=mt8><strong>세운 흐름:</strong> ${x.note}</p>` +
+        `<p class=mt8 style=\"color:var(--green);\"><strong>좋은 점·실행:</strong> ${x.goodTip}</p>` +
+        `<p class=mt8 style=\"color:var(--red);\"><strong>주의할 점·리스크:</strong> ${x.warnTip}</p>`;
+      return `
+        <tr class="ft-clickable-row" style="cursor:pointer;" onclick="selectFtYear(${x.year});openFtDetailModal('📅 ${x.year}년 (만 ${x.age}세 · ${x.ganji}) 30년 세운 심층 풀이', '${modalHtml.replace(/'/g, "\\'")}')">
+          <td><strong>${x.year}년</strong> <span class="small muted">(${x.age}세)</span></td>
+          <td class="small">${x.ganji}</td>
+          <td><strong>${x.total}점</strong> <span class="badge ${m.cls}" style="font-size:10px;">${m.label}</span></td>
+          <td class="small">${x.wealth} / ${x.career} / ${x.relation} / ${x.health}</td>
+          <td><span class="badge ${cls}">${lbl}</span></td>
+          <td class="small">${x.note} <span class="badge b-blue" style="margin-left:4px;">심층 ▸</span></td>
+        </tr>`;
+    }).join('');
+  }
+};
+
 // Boot
 initToday();
 initDomains();
@@ -5476,8 +5920,11 @@ initTools();
   initRealEstateStatic();
   initNavDragAndOrder();
   checkRemoteVersionNotice();
+  syncFortuneVarInputs();
+  recomputeFortuneWealth();
   renderFortuneAll();
   renderFtKpiAndRoadmap();
+  renderFortuneAll();
 })();
 
 </script>
