@@ -1,6 +1,16 @@
 {
-  "updatedAt": "2026-12-31T19:15:19+09:00",
+  "updatedAt": "2027-01-01T10:54:11+09:00",
   "youtube": [
+    {
+      "channel": "삼프로TV",
+      "title": "코스피 9,000 복귀까지 2년? 그럼에도 미국보다 한국 주식에 더 투자하는 이유 | 김태홍 그로쓰힐자산운용 대표 [2027 프로들의 선택]",
+      "url": "https://www.youtube.com/watch?v=oQwekGykqzY",
+      "videoId": "oQwekGykqzY",
+      "date": "2026-12-31",
+      "domains": [
+        19
+      ]
+    },
     {
       "channel": "삼프로TV",
       "title": "노아의 방주 이야기, 성경보다 먼저 기록된 대홍수 신화가 있다? | 신년특집 몰아보기 1편 [주원준의 에인션트]",
@@ -43,12 +53,62 @@
     },
     {
       "channel": "언더스탠딩",
+      "title": "[우주먼지의 코스모스 몰아보기] 50년 과학 베스트셀러 160분에 완벽 이해. 빅뱅과 별의 일생부터 화성·외계 문명 탐사까지.금성에 생명체가 있다? 없다? #우주먼지 #지웅배교수",
+      "url": "https://www.youtube.com/shorts/cx7nmcmDp2k",
+      "videoId": "cx7nmcmDp2k",
+      "date": "2026-12-31",
+      "domains": [
+        9
+      ]
+    },
+    {
+      "channel": "언더스탠딩",
+      "title": "잠이 많은 게 아니라 뇌의 문제였다…기면증의 원인과 150년 만에 등장한 혁신 신약 (강동경희대병원 신경과 신원철  교수)",
+      "url": "https://www.youtube.com/watch?v=cPx-8wv6WIA",
+      "videoId": "cPx-8wv6WIA",
+      "date": "2026-12-31",
+      "domains": [
+        19
+      ]
+    },
+    {
+      "channel": "언더스탠딩",
       "title": "같은 대출채권으로 최대 6곳에서 돈을 빌린 대부업체들, 중복담보 의혹이 저축은행·캐피탈업계의 연쇄 부실과 대출 위축 우려로 번지는 이유 (장순원 기자)",
       "url": "https://www.youtube.com/watch?v=BWWgdrDWoQ8",
       "videoId": "BWWgdrDWoQ8",
       "date": "2026-12-31",
       "domains": [
         12
+      ]
+    },
+    {
+      "channel": "김작가TV",
+      "title": "암 진단 후 2년... (김작가TV)",
+      "url": "https://www.youtube.com/watch?v=VB1vMNbRbyA",
+      "videoId": "VB1vMNbRbyA",
+      "date": "2026-12-31",
+      "domains": [
+        19
+      ]
+    },
+    {
+      "channel": "김작가TV",
+      "title": "삼성전자 분위기 난리났다, 진짜 1등 주식 죽어라 사세요 (염승환 이사)",
+      "url": "https://www.youtube.com/watch?v=t5LcU8sr3ik",
+      "videoId": "t5LcU8sr3ik",
+      "date": "2026-12-31",
+      "domains": [
+        4
+      ]
+    },
+    {
+      "channel": "김작가TV",
+      "title": "북한이 서울에 미사일 쏘면 1분 안에 벌어지는 충격적 광경 (이영종 센터장)",
+      "url": "https://www.youtube.com/watch?v=ksun8c-IM2M",
+      "videoId": "ksun8c-IM2M",
+      "date": "2026-12-31",
+      "domains": [
+        19
       ]
     },
     {
@@ -112,21 +172,6 @@
       "videoId": "t-hOECqL_lM",
       "date": "2026-12-30",
       "domains": [
-        19
-      ]
-    },
-    {
-      "channel": "삼프로TV",
-      "title": "[12월 30일 마감시황] 바이오·2차전지 순환매 연초에도 이어질까…보안 ETF 경계와 삼성전자 실적보다 중요한 '2월 9일'ㅣ홍선애, 장우진, 김장열 [클로징벨 라이브]",
-      "url": "https://www.youtube.com/watch?v=MNEuPLE47c4",
-      "videoId": "MNEuPLE47c4",
-      "date": "2026-12-30",
-      "domains": [
-        1,
-        4,
-        6,
-        8,
-        15,
         19
       ]
     },
@@ -252,26 +297,6 @@
       ]
     },
     {
-      "channel": "김작가TV",
-      "title": "북한 사실상 쿠데타 전 상태다, 심상치 않은 북한 실제 상황 (이영종 센터장)",
-      "url": "https://www.youtube.com/watch?v=M7F5ICVIOvA",
-      "videoId": "M7F5ICVIOvA",
-      "date": "2026-12-29",
-      "domains": [
-        19
-      ]
-    },
-    {
-      "channel": "김작가TV",
-      "title": "주식으로 7년 만에 번 200억, 이제 '이 주식만' 사고 팔아요 (황준호 작가)",
-      "url": "https://www.youtube.com/watch?v=4xc6EVouziw",
-      "videoId": "4xc6EVouziw",
-      "date": "2026-12-29",
-      "domains": [
-        19
-      ]
-    },
-    {
       "channel": "언더스탠딩",
       "title": "굶고 술도 끊었는데 콜레스테롤이 그대로인 이유",
       "url": "https://www.youtube.com/shorts/VcSFUz6B954",
@@ -279,37 +304,6 @@
       "date": "2026-12-28",
       "domains": [
         19
-      ]
-    },
-    {
-      "channel": "언더스탠딩",
-      "title": "[하이라이트] 쿠바 공습 전 짚어본 트럼프의 큰 그림, 미국은 왜 쿠바를 노렸나 (12월 16일 방송) (언더스탠딩 김상훈 기자)",
-      "url": "https://www.youtube.com/watch?v=zuz06qjpNaM",
-      "videoId": "zuz06qjpNaM",
-      "date": "2026-12-28",
-      "domains": [
-        19
-      ]
-    },
-    {
-      "channel": "언더스탠딩",
-      "title": "초미세 공정 한계 뚫는 1나노 후면 전력 기술. 위로 쌓는 트랜지스터와 SK하이닉스 128단 3D 디램 (고려대학교 반도체공학과 신창환 교수)",
-      "url": "https://www.youtube.com/watch?v=S0BgSGnVlQ4",
-      "videoId": "S0BgSGnVlQ4",
-      "date": "2026-12-28",
-      "domains": [
-        3,
-        4
-      ]
-    },
-    {
-      "channel": "김작가TV",
-      "title": "반도체 다음 주도주 '여기서' 나옵니다. 2027 주식시장, 특정 기업에 돈이 몰립니다 (특집 콘텐츠 - 김광석, 박정호)",
-      "url": "https://www.youtube.com/watch?v=7pEexuGJmFA",
-      "videoId": "7pEexuGJmFA",
-      "date": "2026-12-28",
-      "domains": [
-        4
       ]
     }
   ],
@@ -327,9 +321,9 @@
     {
       "category": "반도체·AI 리포트",
       "source": "연합뉴스",
-      "title": "'돌아온 삼성전자' 첫 성적표에 쏠린 눈…영업이익 1위 탈환 전망",
-      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9yQkFDTWNWRkJFM3pGS3RENDJvOWtPQXRXdmdrYU9rdjdob250QWw4dXhKQTlQdnR5OEVBLVpIYmdud3JkVWY4OTNuLXFhcngzWGt6bHI0UXdlbzTSAWBBVV95cUxORmpCR2wwTmVlaXRINGxUS3hBTFVTajc0SGRFb0xWTk1SakVmbS10Q05XMFZBS1BPVjRMWWwxa1c4b1NWMnpjUDFmWG14VW03RFVVNll4ZVBxRWx2aHZ4a1A?oc=5",
-      "date": "Sun, 22 Mar 2026",
+      "title": "삼성·하이닉스, 2분기 또 최대실적 가능성…영업익 150조 전망",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5fMkEyMjBUUVlhMERkSC1heE1fazF1RWYyNzJJVG1ZWERmM285eDFhOXFLd3M1ZFgtQ1NrbDJ5TFA5SjNRU19hSHhkYXluY1pmU2hvSEJYd0ZfUjDSAWBBVV95cUxORm9ZaE5QQS1uNU02Y0pwMHhxMHQzNU9nRFZLSl9yUEFOaFRkbW1GNXI0U2F0TDJZUXljdlFWNGpPM1dTc2hFa2VvT2ZhSUNtb214bUI5aVQ2N2RpXy1ySlo?oc=5",
+      "date": "Sun, 07 Jun 2026",
       "domains": [
         4
       ]
@@ -340,6 +334,16 @@
       "title": "\"일단 물량부터 달라\"…HBM 품귀에 엔비디아도 눈높이 낮췄다",
       "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9iS2dqYTg2Q3d5dERmLUZjblVBdVk3VUJSLTU2TjRqVmdNTllVOWZWQURTLVNBZWtPU00tQzVVV25IMzg4VXVKekVCZHE1UWJiZmY2MXhXODlHUnZW?oc=5",
       "date": "Wed, 28 Oct 2026",
+      "domains": [
+        4
+      ]
+    },
+    {
+      "category": "반도체·AI 리포트",
+      "source": "뉴스스페이스",
+      "title": "[The Numbers] ‘엔비디아보다 먼저 웃었다’… 영업이익률 71.5% SK하이닉스, AI 메모리가 연 ‘역대급 슈퍼사이클’",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1hMnBaT05KUHJCMlQwNjZlMmp5ZnZ3eGRoREZiOEFoWmxmX19DeG9ZM0xWRFo0N0FYTHNRczlsX0IwWFZrSlROTHN3VmhMUFF0b0M1SlMxRkhrdWVlSFlTSQ?oc=5",
+      "date": "Thu, 23 Apr 2026",
       "domains": [
         4
       ]
@@ -376,23 +380,23 @@
     },
     {
       "category": "반도체·AI 리포트",
-      "source": "뉴닉",
-      "title": "삼성전자·SK하이닉스 역대 최대 실적 발표, 국내 반도체 시장 전망 & 특별 배당 계획 정리 📈💰",
-      "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFB3RnRxZ3RUZFBXRDlFdF9Uc2xfdHhfWFlvTUFTVk4zd2tXcmF4SnZKVVRMLTZXX2E3RDUzVjBPN2hieDdKVkk1cm5OdEtFMmMtYmZz?oc=5",
-      "date": "Wed, 28 Jan 2026",
+      "source": "연합뉴스",
+      "title": "'돌아온 삼성전자' 첫 성적표에 쏠린 눈…영업이익 1위 탈환 전망",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9yQkFDTWNWRkJFM3pGS3RENDJvOWtPQXRXdmdrYU9rdjdob250QWw4dXhKQTlQdnR5OEVBLVpIYmdud3JkVWY4OTNuLXFhcngzWGt6bHI0UXdlbzTSAWBBVV95cUxORmpCR2wwTmVlaXRINGxUS3hBTFVTajc0SGRFb0xWTk1SakVmbS10Q05XMFZBS1BPVjRMWWwxa1c4b1NWMnpjUDFmWG14VW03RFVVNll4ZVBxRWx2aHZ4a1A?oc=5",
+      "date": "Sun, 22 Mar 2026",
       "domains": [
-        4,
-        16
+        4
       ]
     },
     {
-      "category": "반도체·AI 리포트",
-      "source": "DealSite경제TV",
-      "title": "[기업認] [SK하이닉스] 엔비디아향 HBM 점유율 1위 자리 굳건",
-      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE93cEt6eFJqbkk2dzlGQWdUQnJVeHlYZl9DQ2Y1RkNGVEF2akQzRHd4c0VRQWRQakdRdVdPZlNiM1JJTmFrUzZKM3duY1RFcUFuTHZKLTRR?oc=5",
-      "date": "Wed, 14 Jan 2026",
+      "category": "조선·방산·우주 리포트",
+      "source": "쉬핑뉴스넷",
+      "title": "한화시스템, 미국 필리조선소 지분 매각 결정...미국 조선ㆍ해양방산 사업이 한화에어로스페이스 축으로 재편",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5uaElxX2VOa0JieDlneDBqR3cyeGhtRktEUnJhekxQRl9LVGd3eWZnOVRXYWFRRGxnUzBzQWlQWTFkaTlpSk1yTDltc2R5VklhYzE4TWI2ZW1RNWd5WnRxNjY4elJJNnlwem1vSi04M1ByTkk?oc=5",
+      "date": "Tue, 22 Sep 2026",
       "domains": [
-        4
+        9,
+        10
       ]
     },
     {
@@ -468,17 +472,6 @@
       "title": "한화, 미 방산 자회사에 자금 수혈...조선 협력도 가속",
       "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQdWUzZkdEcm1KLUJMWkQ2VDQtNUF0UkNZaU5uNzBJX3hFb3F6dTN3ZVZUcUFnQk1WQWVxOGo1V3dIR0s3QVg1aXFtUnoyRDNqMW1jRzVOZnJMWk9jTWZ6Q203dlloQUxfN1VJQnM2ejh5QzltYVgtWHFhQzd5RWFaNXNMU0E2dw?oc=5",
       "date": "Sun, 23 Aug 2026",
-      "domains": [
-        9,
-        10
-      ]
-    },
-    {
-      "category": "조선·방산·우주 리포트",
-      "source": "머니투데이",
-      "title": "\"한화, 인적분할 후 방산·조선으로 공백 메워 목표가 18.5만원으로↑\"",
-      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1qeUtqaDBzLVBhVV93S0V2MVhDc0drN0ZoWVFqQjFCemwxVXZKWThYWU9waEhKQ1hOcnJYcWp5ZC04UHRZMEl4MFdYWmZxQnFrbE04Smx3NDduY2EyVUhnbUdNVHluXzk20gFuQVVfeXFMT0RHWndHN3V2ZklsQThTYlVzR2FoYmlnSC1WdFExR0hWMzlwZkZrckNYY1g1TURIWHZVVXF4TTFvcFNneVlqTUVOWnR2Uzk0bjhwd0VzT3p6UUIzWlFmb0VoMmU1cGhBLTJKczNIWWc?oc=5",
-      "date": "Tue, 25 Aug 2026",
       "domains": [
         9,
         10

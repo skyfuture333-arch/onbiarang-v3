@@ -1,34 +1,34 @@
 {
   "version": "3.8.0",
-  "updatedAt": "2026-12-31T19:15:19+09:00",
+  "updatedAt": "2027-01-01T10:54:11+09:00",
   "macro": [
     {
       "label": "미국 10년물 국채",
-      "value": "5.06%",
-      "rawValue": 5.056,
-      "changePct": -0.16,
-      "chg1w": 0.9,
-      "chg1m": 0.04,
+      "value": "5.20%",
+      "rawValue": 5.2,
+      "changePct": 2.85,
+      "chg1w": 3.42,
+      "chg1m": 2.44,
       "ticker": "^TNX",
-      "sub": "자동 갱신 (2026-12-30)"
+      "sub": "자동 갱신 (2026-12-31)"
     },
     {
       "label": "CBOE VIX",
-      "value": "17.58",
-      "rawValue": 17.58,
-      "changePct": 4.52,
-      "chg1w": 12.12,
-      "chg1m": -4.35,
+      "value": "17.69",
+      "rawValue": 17.69,
+      "changePct": 5.17,
+      "chg1w": 12.82,
+      "chg1m": -3.75,
       "ticker": "^VIX",
       "sub": "자동 갱신 (2026-12-31)"
     },
     {
       "label": "달러 인덱스 (DXY)",
-      "value": "106.95",
-      "rawValue": 106.948,
-      "changePct": -0.05,
-      "chg1w": 0.54,
-      "chg1m": 2.01,
+      "value": "107.45",
+      "rawValue": 107.447,
+      "changePct": 0.42,
+      "chg1w": 1.01,
+      "chg1m": 2.49,
       "ticker": "DX-Y.NYB",
       "sub": "자동 갱신 (2026-12-31)"
     },
@@ -54,11 +54,11 @@
     },
     {
       "label": "구리 선물",
-      "value": "$6.12",
-      "rawValue": 6.1245,
-      "changePct": 12.74,
-      "chg1w": 13.19,
-      "chg1m": 9.58,
+      "value": "$6.03",
+      "rawValue": 6.026,
+      "changePct": 10.92,
+      "chg1w": 11.37,
+      "chg1m": 7.82,
       "ticker": "HG=F",
       "sub": "자동 갱신 (2026-12-31)"
     },
@@ -74,47 +74,47 @@
     },
     {
       "label": "원/달러 환율",
-      "value": "1,331.08원",
-      "rawValue": 1331.08,
-      "changePct": 0.04,
-      "chg1w": -0.39,
-      "chg1m": 0.27,
+      "value": "1,333.61원",
+      "rawValue": 1333.61,
+      "changePct": 0.23,
+      "chg1w": -0.2,
+      "chg1m": 0.46,
       "ticker": "KRW=X",
       "sub": "자동 갱신 (2026-12-31)"
     }
   ],
   "extraRatios": {
-    "copperGoldRatio": 0.00171,
-    "krwUsd": 1331.1
+    "copperGoldRatio": 0.00168,
+    "krwUsd": 1333.6
   },
   "krDirection": {
     "light": "RED",
-    "score": -62,
+    "score": -67,
     "label": "🔴 약세 경계 (하락 출발·변동성 주의)",
     "action": "오전 장 급락 추격 매수 금지, 현금 비중 유지 및 지지선 확인 우선",
     "reasons": [
       "MSCI 한국 ETF(EWY) -0.91% — 외국인 야간 한국물 심리 부담",
-      "필라델피아 반도체(SOX) -1.49% — 삼성전자·SK하이닉스 시초가 압박",
-      "미국 10년물 국채 5.06% (-0.16%) — 고금리 할인율 압박"
+      "필라델피아 반도체(SOX) -1.60% — 삼성전자·SK하이닉스 시초가 압박",
+      "미국 10년물 국채 5.20% (+2.85%) — 고금리 할인율 압박"
     ],
     "usOvernight": [
       {
         "label": "S&P 500",
-        "value": "7,331.44",
-        "changePct": -0.84,
-        "date": "2026-12-30"
+        "value": "7,265.61",
+        "changePct": -0.9,
+        "date": "2026-12-31"
       },
       {
         "label": "나스닥 종합",
-        "value": "24,729.82",
-        "changePct": -0.83,
-        "date": "2026-12-30"
+        "value": "24,493.17",
+        "changePct": -0.96,
+        "date": "2026-12-31"
       },
       {
         "label": "필라델피아 반도체",
-        "value": "9,491.35",
-        "changePct": -1.49,
-        "date": "2026-12-30"
+        "value": "9,339.92",
+        "changePct": -1.6,
+        "date": "2026-12-31"
       },
       {
         "label": "MSCI 한국 (EWY)",
@@ -124,14 +124,14 @@
       },
       {
         "label": "미 10년물 국채",
-        "value": "5.06%",
-        "changePct": -0.16,
-        "date": "2026-12-30"
+        "value": "5.20%",
+        "changePct": 2.85,
+        "date": "2026-12-31"
       },
       {
         "label": "원/달러 환율",
-        "value": "1,331.08원",
-        "changePct": 0.04,
+        "value": "1,333.61원",
+        "changePct": 0.23,
         "date": "2026-12-31"
       }
     ]
@@ -150,7 +150,7 @@
       "title": "뉴욕｜美 10년물 국채금리 5.1% 돌파…1390억달러 입찰에 수요 부진",
       "source": "OBC 뉴스",
       "date": "Tue, 29 Dec 2026",
-      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBleUdiUXFoNjFlQi0zeG1ac0ZlbWFudkpNV1BseURSXzNNdXRSb3phaDRMeTVGbzV4MGhTekdjU01rOS1DakFiaHVzOTN6YURGYURnRG5ZVFZEZzY5SDRWNnFub1VGbGs2eGc?oc=5",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1JLWt0QWlQZmx3bkw2ZldmQWM2ektGQ1ZSdmFGbkhIRzB3UnRTOHRWbzFYaXRRM1NTOEwxY01xNzBBVGVXNW1za1dkekVNajVKZURrdGRCc3B1LVJXbWZCYXhYRW5VQzRa?oc=5",
       "searchKeyword": "TLT"
     },
     {
@@ -168,13 +168,13 @@
     "items": [
       {
         "label": "주식 (S&P 500)",
-        "value": "7,331.44",
-        "chg1d": -0.84,
-        "chg1w": 0.18,
-        "chg1m": -0.98,
-        "trend": "횡보 관망",
+        "value": "7,265.61",
+        "chg1d": -0.9,
+        "chg1w": -1.53,
+        "chg1m": -1.83,
+        "trend": "하락 추세",
         "role": "위험자산 대표 체력",
-        "date": "2026-12-30"
+        "date": "2026-12-31"
       },
       {
         "label": "채권 (장기채 TLT)",
@@ -188,13 +188,13 @@
       },
       {
         "label": "금리 (미 10년물)",
-        "value": "5.06%",
-        "chg1d": -0.16,
-        "chg1w": 0.9,
-        "chg1m": 0.04,
-        "trend": "횡보 관망",
+        "value": "5.20%",
+        "chg1d": 2.85,
+        "chg1w": 3.42,
+        "chg1m": 2.44,
+        "trend": "상승 추세",
         "role": "상승 시 성장주 밸류 압박",
-        "date": "2026-12-30"
+        "date": "2026-12-31"
       },
       {
         "label": "원자재 (PDBC)",
@@ -260,11 +260,11 @@
       "flag": "🇺🇸",
       "name": "S&P 500",
       "ticker": "^GSPC",
-      "price": 7331.44,
-      "chg1d": -0.84,
-      "chg1w": 0.18,
-      "chg1m": -0.98,
-      "date": "2026-12-30",
+      "price": 7265.61,
+      "chg1d": -0.9,
+      "chg1w": -1.53,
+      "chg1m": -1.83,
+      "date": "2026-12-31",
       "yahooUrl": "https://finance.yahoo.com/quote/%5EGSPC",
       "naverUrl": "https://m.stock.naver.com/worldstock/index/.INX/total"
     },
@@ -273,11 +273,11 @@
       "flag": "🇺🇸",
       "name": "나스닥 종합",
       "ticker": "^IXIC",
-      "price": 24729.82,
-      "chg1d": -0.83,
-      "chg1w": -0.07,
-      "chg1m": -0.28,
-      "date": "2026-12-30",
+      "price": 24493.17,
+      "chg1d": -0.96,
+      "chg1w": -2.14,
+      "chg1m": -0.79,
+      "date": "2026-12-31",
       "yahooUrl": "https://finance.yahoo.com/quote/%5EIXIC",
       "naverUrl": "https://m.stock.naver.com/worldstock/index/.IXIC/total"
     },
@@ -286,11 +286,11 @@
       "flag": "🇺🇸",
       "name": "다우존스 (DJIA)",
       "ticker": "^DJI",
-      "price": 49962.51,
-      "chg1d": -0.98,
-      "chg1w": 0.36,
-      "chg1m": -1.91,
-      "date": "2026-12-30",
+      "price": 49520.78,
+      "chg1d": -0.88,
+      "chg1w": -1.17,
+      "chg1m": -3.39,
+      "date": "2026-12-31",
       "yahooUrl": "https://finance.yahoo.com/quote/%5EDJI",
       "naverUrl": "https://m.stock.naver.com/worldstock/index/.DJI/total"
     },
@@ -299,11 +299,11 @@
       "flag": "🇺🇸",
       "name": "필라델피아 반도체",
       "ticker": "^SOX",
-      "price": 9491.35,
-      "chg1d": -1.49,
-      "chg1w": -1.77,
-      "chg1m": -3.96,
-      "date": "2026-12-30",
+      "price": 9339.92,
+      "chg1d": -1.6,
+      "chg1w": -5.0,
+      "chg1m": -2.98,
+      "date": "2026-12-31",
       "yahooUrl": "https://finance.yahoo.com/quote/%5ESOX",
       "naverUrl": "https://m.stock.naver.com/worldstock/index/.SOX/total"
     },
@@ -325,11 +325,11 @@
       "flag": "🇹🇼",
       "name": "대만 가권 (TAIEX)",
       "ticker": "^TWII",
-      "price": 38835.27,
-      "chg1d": -0.62,
-      "chg1w": 4.2,
-      "chg1m": -5.86,
-      "date": "2026-12-31",
+      "price": 39075.91,
+      "chg1d": 0.78,
+      "chg1w": 1.06,
+      "chg1m": -5.93,
+      "date": "2026-12-30",
       "yahooUrl": "https://finance.yahoo.com/quote/%5ETWII",
       "naverUrl": "https://m.stock.naver.com/worldstock/index/.TWII/total"
     },
@@ -338,11 +338,11 @@
       "flag": "🇨🇳",
       "name": "중국 상하이종합",
       "ticker": "000001.SS",
-      "price": 3610.97,
-      "chg1d": 0.76,
-      "chg1w": 0.76,
-      "chg1m": -1.45,
-      "date": "2026-12-31",
+      "price": 3583.57,
+      "chg1d": 0.59,
+      "chg1w": 0.14,
+      "chg1m": -2.3,
+      "date": "2026-12-30",
       "yahooUrl": "https://finance.yahoo.com/quote/000001.SS",
       "naverUrl": "https://m.stock.naver.com/worldstock/index/.SSEC/total"
     },
@@ -351,11 +351,11 @@
       "flag": "🇭🇰",
       "name": "홍콩 항셍 (HSI)",
       "ticker": "^HSI",
-      "price": 22773.48,
-      "chg1d": 0.22,
-      "chg1w": 0.8,
-      "chg1m": 0.49,
-      "date": "2026-12-31",
+      "price": 22723.81,
+      "chg1d": 1.01,
+      "chg1w": 2.22,
+      "chg1m": -0.34,
+      "date": "2026-12-30",
       "yahooUrl": "https://finance.yahoo.com/quote/%5EHSI",
       "naverUrl": "https://m.stock.naver.com/worldstock/index/.HSI/total"
     },
@@ -364,11 +364,11 @@
       "flag": "🇮🇳",
       "name": "인도 니프티 50",
       "ticker": "^NSEI",
-      "price": 25309.9,
-      "chg1d": 0.92,
-      "chg1w": -0.85,
-      "chg1m": -1.4,
-      "date": "2026-12-31",
+      "price": 25078.65,
+      "chg1d": -0.78,
+      "chg1w": -1.52,
+      "chg1m": -3.15,
+      "date": "2026-12-30",
       "yahooUrl": "https://finance.yahoo.com/quote/%5ENSEI",
       "naverUrl": "https://m.stock.naver.com/worldstock/index/.NSEI/total"
     },
@@ -377,10 +377,10 @@
       "flag": "🇪🇺",
       "name": "유로스톡스 50",
       "ticker": "^STOXX50E",
-      "price": 6311.32,
-      "chg1d": 0.0,
-      "chg1w": 2.24,
-      "chg1m": 2.83,
+      "price": 6300.81,
+      "chg1d": -0.17,
+      "chg1w": 2.07,
+      "chg1m": 2.66,
       "date": "2026-12-31",
       "yahooUrl": "https://finance.yahoo.com/quote/%5ESTOXX50E",
       "naverUrl": "https://m.stock.naver.com/worldstock/index/.STOXX50E/total"
@@ -403,11 +403,11 @@
       "flag": "🇬🇧",
       "name": "영국 FTSE 100",
       "ticker": "^FTSE",
-      "price": 10947.12,
-      "chg1d": -0.01,
-      "chg1w": 1.34,
-      "chg1m": 1.5,
-      "date": "2026-12-31",
+      "price": 10948.6,
+      "chg1d": 0.03,
+      "chg1w": 1.81,
+      "chg1m": 2.37,
+      "date": "2026-12-30",
       "yahooUrl": "https://finance.yahoo.com/quote/%5EFTSE",
       "naverUrl": "https://m.stock.naver.com/worldstock/index/.FTSE/total"
     }
