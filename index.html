@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>온비아랑 데이터창고 v3.10 — 투자·자산관리 나침반</title>
+<title>온비아랑 데이터창고 v3.13 — 투자·자산관리 나침반</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -573,6 +573,98 @@
   .vs-report-row a { color: var(--text); text-decoration: none; font-weight: 700; flex: 1; min-width: 180px; }
   .vs-report-row a:hover { color: var(--accent); text-decoration: underline; }
 
+
+  /* v3.11: Fortune / Saju / Tojeong Bigyeol Infographic Tab */
+  .ft-hero-grid { display: grid; grid-template-columns: 220px 1fr 1fr; gap: 14px; align-items: stretch; }
+  @media (max-width: 980px) { .ft-hero-grid { grid-template-columns: 1fr; } }
+  .ft-score-card {
+    background: linear-gradient(145deg, var(--navy), #1E3A5F); color: #fff;
+    border-radius: 16px; padding: 18px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+  }
+  .ft-score-ring-wrap { position: relative; width: 140px; height: 140px; margin: 6px 0; }
+  .ft-pillar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  @media (max-width: 640px) { .ft-pillar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ft-pillar-card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    background: var(--card-alt);
+  }
+  .ft-hanja { font-size: 26px; font-weight: 800; letter-spacing: 2px; margin: 4px 0; }
+  .ft-el-wood { color: #0F766E; } .ft-el-fire { color: #DC2626; } .ft-el-earth { color: #B45309; }
+  .ft-el-metal { color: #475569; } .ft-el-water { color: #1D4ED8; }
+  .ft-lucky-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 900px) { .ft-lucky-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ft-lucky-pill {
+    background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; text-align: center; font-size: 12px;
+  }
+  .ft-time-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 960px) { .ft-time-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .ft-time-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ft-time-card {
+    background: var(--card-alt); border: 1px solid var(--border); border-top: 4px solid var(--accent);
+    border-radius: 10px; padding: 9px 10px; font-size: 11.5px;
+  }
+  .ft-time-card.good { border-top-color: var(--green); }
+  .ft-time-card.warn { border-top-color: var(--amber); }
+  .ft-subnav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .ft-panel { display: none; }
+  .ft-panel.active { display: block; }
+  .ft-cat-bar-row {
+    display: grid; grid-template-columns: 76px 1fr 44px; gap: 8px; align-items: center;
+    font-size: 12px; margin-bottom: 7px;
+  }
+
+
+  /* v3.13: High-Visibility Fortune Graphics, SVG Infographics & Detail Drawer */
+  .ft-kpi-strip {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 900px) { .ft-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ft-kpi-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px;
+  }
+  .ft-kpi-num { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+  .ft-daeun-grid {
+    display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px;
+  }
+  @media (max-width: 1100px) { .ft-daeun-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .ft-daeun-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ft-daeun-tile {
+    border-radius: 12px; padding: 10px 8px; text-align: center; cursor: pointer;
+    border: 2px solid var(--border); background: var(--card-alt); transition: 0.15s;
+  }
+  .ft-daeun-tile:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .ft-daeun-tile.is-cur { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(29,78,216,0.2); }
+  .ft-daeun-tile.is-gold { border-color: var(--green); background: var(--green-soft); }
+  .ft-daeun-meter { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 6px; }
+  .ft-daeun-meter-fill { height: 100%; border-radius: 999px; }
+  .ft-year-strip {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 10px;
+  }
+  @media (max-width: 960px) { .ft-year-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .ft-year-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ft-year-tile {
+    background: var(--card-alt); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 10px; cursor: pointer; transition: 0.15s;
+  }
+  .ft-year-tile:hover, .ft-year-tile.active { border-color: var(--accent); background: var(--accent-soft); }
+  .ft-year-tile.gold { border-top: 4px solid var(--green); }
+  .ft-year-tile.warn { border-top: 4px solid var(--amber); }
+  .ft-detail-btn {
+    background: var(--navy); color: #fff; border: none; border-radius: 8px;
+    padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  [data-theme="dark"] .ft-detail-btn { background: #2563EB; }
+  .ft-rel-matrix {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px;
+  }
+  @media (max-width: 820px) { .ft-rel-matrix { grid-template-columns: 1fr; } }
+  .ft-rel-box {
+    background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  }
+
 </style>
 </head>
 <body>
@@ -580,7 +672,7 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-badge">온비아랑 v3.10</div>
+      <div class="brand-badge">온비아랑 v3.13</div>
       <div>
         <div class="brand-title">투자·자산관리 데이터창고</div>
         <div class="brand-sub">한·미 전종목(Yahoo+Naver) · 글로벌 14대 증시 · 부동산 · 자산+가계부</div>
@@ -601,6 +693,7 @@
     <nav class="nav" id="mainNav">
       <button class="nav-btn active" data-tab="today">🏠 오늘 (관제센터)</button>
       <button class="nav-btn" data-tab="finance">💼 자산 &amp; 가계부</button>
+      <button class="nav-btn" data-tab="fortune">🔮 나의 운세</button>
       <button class="nav-btn" data-tab="realestate">🏘️ 부동산 (서울·전국)</button>
       <button class="nav-btn" data-tab="domains">🧭 19대 산업 도메인</button>
       <button class="nav-btn" data-tab="company">🏢 기업 딥다이브</button>
@@ -1569,6 +1662,340 @@
     </div>
   </section>
 
+
+  <!-- TAB: FORTUNE / SAJU / TOJEONG BIGYEOL (v3.11) -->
+  <section id="tab-fortune" class="section">
+    <div class="card mb12">
+      <div class="card-title">
+        <span>🔮 나의 운세 관제센터 (배민환 · 1975.03.23 양력 10:30 · 남)</span>
+        <div class="chips">
+          <span class="badge b-amber">무진일주(戊辰日柱) · 대기만성형</span>
+          <span class="badge b-blue">서양 별자리: 양자리(Aries)</span>
+          <label class="small" style="display:flex;align-items:center;gap:6px;">
+            날짜 조회:
+            <input id="ftDateInput" type="date" class="input-field" style="width:142px;margin-top:0;padding:4px 8px;" onchange="renderFortuneDaily()" />
+          </label>
+          <button class="chip" onclick="resetFortuneToday()">오늘</button>
+        </div>
+      </div>
+      <div class="ft-subnav mt8" id="ftSubNav">
+        <button class="chip active" onclick="switchFtPanel('daily', this)">📊 오늘의 운세 (Daily 인포그래픽)</button>
+        <button class="chip" onclick="switchFtPanel('year2027', this)">🧧 2027 신년운세 · 토정비결 · 월별</button>
+        <button class="chip" onclick="switchFtPanel('saju', this)">📜 정통사주 · 만세력 · 동/서양 해석</button>
+        <button class="chip" onclick="switchFtPanel('life10', this)">📅 평생 대운 · 연도별 운세(세운)</button>
+        <button class="chip" onclick="switchFtPanel('wealth', this)">💰 재테크 · 사업과 운세</button>
+        <button class="chip" onclick="switchFtPanel('relations', this)">💞 가족(부인·자녀) · 대인·직장 관계</button>
+        <button class="chip" onclick="switchFtPanel('sites', this)">🔗 점신 등 외부 전문 사이트</button>
+      </div>
+    </div>
+
+    <!-- v3.13 High-Visibility KPI Strip & SVG Life-Flow Infographic -->
+    <div class="ft-kpi-strip" id="ftKpiStrip"></div>
+    <div class="svg-flow-wrap" style="margin-top:0;margin-bottom:14px;">
+      <div class="row-between mb8">
+        <strong class="small">🎨 한눈에 보는 운세 아키텍처 · 2027~2036 황금기 로드맵 (클릭해 세부정보 확인)</strong>
+        <span class="badge b-green">SVG 인포그래픽 · 점수 시각화</span>
+      </div>
+      <div id="ftSvgRoadmap"></div>
+    </div>
+
+    <!-- SUB-PANEL 1: DAILY INFOGRAPHIC -->
+    <div id="ft-panel-daily" class="ft-panel active">
+      <div class="ft-hero-grid">
+        <div class="ft-score-card">
+          <div class="small" style="opacity:0.85;" id="ftDailyDateLabel">오늘의 총운 점수</div>
+          <div class="ft-score-ring-wrap" id="ftDailyRing"></div>
+          <div style="font-size:15px;font-weight:800;" id="ftDailyGrade">-</div>
+          <div class="small mt8" style="opacity:0.85;" id="ftDailyPillar">-</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>🎯 5대 영역별 Daily 점수</span><span class="badge b-blue" id="ftDailyMoodBadge">-</span></div>
+          <div id="ftDailyCatBars" class="mt8"></div>
+          <div class="diag-bar mt12" style="margin-top:10px;">
+            <span>💡 <strong>오늘의 핵심 한 줄:</strong></span>
+            <span id="ftDailyOneLiner">-</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>⚖️ 오늘 좋은 것 vs 주의해야 할 사항</span><span class="badge b-green">실천 가이드</span></div>
+          <div class="concept-item" style="border-left:4px solid var(--green);margin-bottom:8px;">
+            <strong style="color:var(--green);">✅ 오늘 좋은 것 · 적극 추천</strong>
+            <div id="ftDailyGood" class="small mt8"></div>
+          </div>
+          <div class="concept-item" style="border-left:4px solid var(--red);">
+            <strong style="color:var(--red);">⚠️ 오늘 주의해야 할 사항</strong>
+            <div id="ftDailyWarn" class="small mt8"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lucky Items -->
+      <div class="card mt16">
+        <div class="card-title"><span>🍀 오늘 행운이 오는 것들 (금·수 보완 개운법 반영)</span><span class="badge b-amber">매일 자동 변동</span></div>
+        <div class="ft-lucky-grid" id="ftDailyLucky"></div>
+      </div>
+
+      <!-- Time-of-day Fortune -->
+      <div class="card mt16">
+        <div class="card-title"><span>⏰ 시간대별 운세 (6대 핵심 시간대)</span><span class="badge b-blue">미팅 · 결정 · 휴식 타이밍</span></div>
+        <div class="ft-time-grid" id="ftDailyTimes"></div>
+      </div>
+    </div>
+
+    <!-- SUB-PANEL 2: 2027 NEW YEAR, TOJEONG BIGYEOL, MONTHLY -->
+    <div id="ft-panel-year2027" class="ft-panel">
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-title"><span>🧧 2027년 정미년(丁未年) 신년운세 총평</span><span class="badge b-green">입지 강화 · 내실 다지기</span></div>
+          <div class="small" style="line-height:1.75;">
+            <p><strong>• 총운 요약:</strong> 2027년 정미년은 하늘의 정화(丁火·정인)와 땅의 미토(未土·겁재)가 만나는 해입니다. 사회적 입지, 직책, 학업·연구·문서 성과가 강해지는 <strong>'명예·결실의 해'</strong>입니다.</p>
+            <p class="mt8"><strong>• 핵심 기회:</strong> 5년 이상 쌓아온 경험과 전문성(식품학 박사·R&amp;D·경영)이 외부의 신뢰와 직책·계약으로 연결됩니다. 특히 <strong>4월 · 9월 · 11월</strong>이 중요한 길월(吉月)입니다.</p>
+            <p class="mt8"><strong>• 핵심 주의:</strong> 땅의 미토(겁재) 기운이 강해 주변과의 지분·비용·자존심 충돌, 무리한 확장, 과열 투자를 반드시 경계해야 합니다. <strong>6월 · 7월</strong>은 속도 조절과 현금 방어에 집중하세요.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>📜 2027년 토정비결 핵심 괘상 풀이</span><span class="badge b-amber">내실 · 순리 · 귀인</span></div>
+          <div class="concept-grid">
+            <div class="concept-item"><strong>🧭 상반기 (1~6월)</strong>초봄(2~4월)에 문서·프로젝트·협력이 활발히 열립니다. 다만 6월에는 계약 조건과 지출을 한 번 더 점검하세요.</div>
+            <div class="concept-item"><strong>🌾 하반기 (7~12월)</strong>7월 과열·피로를 잘 넘기면 9월과 11월에 실질적인 성과와 귀인의 도움이 들어오는 대기만성 흐름입니다.</div>
+            <div class="concept-item"><strong>💰 재물 · 지출</strong>큰 한 방보다 고정 현금흐름과 보수적 자산배분(금·수 보완)이 유리한 해입니다. 보증·충동 투자 금지.</div>
+            <div class="concept-item"><strong>🩺 건강 · 컨디션</strong>화(火)·토(土) 기운이 강해 위장·소화기·혈압·수면 리듬과 눈 피로 관리가 최우선입니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt16">
+        <div class="card-title"><span>📊 2027년 월별 운세 점수 그래프 (1월 ~ 12월)</span><span class="badge b-blue">길월: 4·9·11월 / 주의월: 6·7월</span></div>
+        <canvas id="ftMonthlyChart" height="105"></canvas>
+      </div>
+
+      <div class="card mt16">
+        <div class="card-title"><span>📅 2027년 월별 상세 운세 및 행동 가이드</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>월</th><th>간지</th><th>총운</th><th>상태</th><th>핵심 흐름 및 실천 포인트</th></tr></thead>
+            <tbody id="ftMonthlyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-PANEL 3: SAJU, MANSELYEOK, EAST vs WEST -->
+    <div id="ft-panel-saju" class="ft-panel">
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-title"><span>📜 정통사주 만세력 4주8자 (양력 1975-03-23 10:30 · 남)</span><span class="badge b-amber">무진일주(戊辰日柱)</span></div>
+          <div class="ft-pillar-grid">
+            <div class="ft-pillar-card">
+              <div class="small muted">시주 (말년·자녀)</div>
+              <div class="ft-hanja ft-el-fire">丁巳</div>
+              <div class="small">정화(정인) · 사화(편인)</div>
+            </div>
+            <div class="ft-pillar-card" style="border:2px solid var(--accent);background:var(--accent-soft);">
+              <div class="small muted">일주 (나 · 배우자)</div>
+              <div class="ft-hanja ft-el-earth">戊辰</div>
+              <div class="small"><strong>무토(일간) · 진토(비견)</strong></div>
+            </div>
+            <div class="ft-pillar-card">
+              <div class="small muted">월주 (직업·사회)</div>
+              <div class="ft-hanja ft-el-wood">己卯</div>
+              <div class="small">기토(겁재) · 묘목(정관)</div>
+            </div>
+            <div class="ft-pillar-card">
+              <div class="small muted">연주 (초년·가문)</div>
+              <div class="ft-hanja ft-el-wood">乙卯</div>
+              <div class="small">을목(정관) · 묘목(정관)</div>
+            </div>
+          </div>
+          <div class="small mt12" style="line-height:1.7;">
+            <strong>• 사주 성향 총평:</strong> 넓은 산과 대지 같은 <strong>무진(戊辰) 일주</strong>로, 책임감과 신뢰가 두텁고 큰 틀을 보는 <strong>대기만성(大器晩成) 리더형</strong>입니다. 목(정관·규율/조직)과 화·토(인성·비겁/학문/경영)가 강해 연구·품질·경영 총괄에 매우 잘 맞습니다. 다만 사주 원국에 <strong>금(金·식상/표현·결실)</strong>과 <strong>수(水·재성/현금흐름·유연함)</strong>가 상대적으로 부족하므로 이를 의식적으로 보완하는 것이 평생의 개운 핵심입니다.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>🎨 오행(五行) 분포 인포그래픽 &amp; 보완 전략</span><span class="badge b-blue">금·수 보완 핵심</span></div>
+          <canvas id="ftElementChart" height="190"></canvas>
+          <div class="diag-bar diag-green mt8">
+            <span>🧭 <strong>개운(開運) 핵심:</strong></span>
+            <span>부족한 <strong>금(金: 화이트·실버·그레이, 서쪽, 결단력·표현력)</strong>과 <strong>수(水: 블랙·네이비·딥블루, 북쪽, 현금흐름·휴식·유연함)</strong>를 생활·투자·업무에서 의식적으로 채우면 사주의 균형이 살아납니다.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt16">
+        <div class="card-title"><span>🌏 동양(자평명리) vs 서양(점성술) 교차 현황 분석</span><span class="badge b-blue">통합 관점</span></div>
+        <div class="concept-grid">
+          <div class="concept-item">
+            <strong>☯️ 동양 · 자평명리 관점</strong>
+            • <strong>본질:</strong> 무진일주(큰 산·백호) — 묵직한 중심, 위기 돌파력, 조직/연구 장악력.<br>
+            • <strong>대운 흐름:</strong> 현재 <strong>갑술(甲戌) 대운</strong>의 마무리 구간으로 압박·책임·변화가 많지만, <strong>2030년 계유(癸酉) 대운</strong>으로 넘어가면 부족했던 수(재물)·금(표현/결실)이 강하게 들어와 황금기가 열립니다.<br>
+            • <strong>조언:</strong> 완벽주의로 혼자 다 짊어지지 말고 권한을 위임하며, 외부로 성과와 목소리를 적극 드러내세요.
+          </div>
+          <div class="concept-item" style="border-left:3px solid var(--green);">
+            <strong>♈ 서양 · 점성술/심리 관점</strong>
+            • <strong>태양 별자리:</strong> <strong>양자리(Aries · 불의 원소)</strong> — 개척정신, 빠른 추진력, 새로운 프로젝트(M&amp;A·해외 사업·AI 대시보드)를 여는 파이오니어 기질.<br>
+            • <strong>현재 시기:</strong> 경력과 학업(박사 과정)을 동시에 밀고 가는 높은 성취 욕구 시기이나, 불(Fire) 과열 시 번아웃·인내심 저하를 주의해야 합니다.<br>
+            • <strong>조언:</strong> 원칙과 실리를 연결하고, 규칙적인 운동·수면·감정 휴식을 시스템화해 장기 레이스를 완주하세요.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-PANEL 4: DAEUN TIMELINE & YEAR-BY-YEAR (SEUN) PREDICTOR (v3.12) -->
+    <div id="ft-panel-life10" class="ft-panel">
+      <!-- Jeomsin / Shinhan Style 10-Year Daeun Strip -->
+      <div class="card mb12">
+        <div class="card-title">
+          <span>🏛️ 평생 대운(大運) 흐름표 (10년 주기 · 점신/신한라이프 표준 구조)</span>
+          <span class="badge b-blue">현재: 갑술(甲戌) → 2030년 계유(癸酉) 황금기</span>
+        </div>
+        <div class="small muted mb8">본인(배민환 · 1975.03.23 10:30 · 남)의 만세력 10년 단위 큰 흐름입니다. <strong>2030년(만 55세) 계유 대운</strong> 진입 시 부족했던 금(金)·수(水)가 채워지며 인생 2막 전성기가 열립니다.</div>
+        <div class="ft-daeun-grid" id="ftDaeunStrip"></div>
+      </div>
+
+      <!-- Interactive Year Selector (Seun) + Score Ring + 5-Domain Breakdown -->
+      <div class="card mb12">
+        <div class="card-title">
+          <span>📅 연도별 운세(세운 · 歲運) 정밀 예측 — 원하는 해를 선택하세요</span>
+          <div class="chips">
+            <label class="small" style="display:flex;align-items:center;gap:6px;">
+              연도 선택:
+              <select id="ftYearSelect" class="input-field" style="width:118px;margin-top:0;padding:4px 8px;font-weight:700;" onchange="renderFtSelectedYear(Number(this.value))"></select>
+            </label>
+            <button class="chip" onclick="selectFtYear(2027)">2027(올해)</button>
+            <button class="chip" onclick="selectFtYear(2028)">2028</button>
+            <button class="chip" onclick="selectFtYear(2029)">2029</button>
+            <button class="chip" onclick="selectFtYear(2030)">2030(계유대운)</button>
+          </div>
+        </div>
+        <div class="ft-hero-grid mt8" id="ftYearDetailBox"></div>
+        <div class="ft-year-strip" id="ftYearTiles"></div>
+      </div>
+
+      <!-- Multi-year Curve Chart -->
+      <div class="card">
+        <div class="card-title"><span>🌊 연도별 총운·재물운·직장운 추이 그래프 (2027 ~ 2036)</span><span class="badge b-green">대운 전환 반영</span></div>
+        <canvas id="ftLife10Chart" height="105"></canvas>
+      </div>
+
+      <!-- Full Year-by-Year Summary Table -->
+      <div class="card mt16">
+        <div class="card-title"><span>📋 연도별(세운) 총정리 표 (클릭 시 위 상세 카드 즉시 전환)</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>연도 (나이)</th><th>세운 간지</th><th>총운</th><th>재물 / 직장 / 관계 / 건강</th><th>대운</th><th>핵심 키워드 &amp; 조언</th></tr></thead>
+            <tbody id="ftLife10TableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-PANEL 5: WEALTH & FORTUNE -->
+    <div id="ft-panel-wealth" class="ft-panel">
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-title"><span>💰 재테크 · 자산관리와 사주 운세 결합 전략</span><span class="badge b-green">금(金)·수(水) 보완</span></div>
+          <div class="concept-grid">
+            <div class="concept-item"><strong>1. 현금흐름 (수·水 보완)</strong>큰 수익 한 방보다 <strong>매월 들어오는 현금흐름(배당·단기채·현금 비중)</strong>을 쥐고 있을 때 마음과 운이 모두 안정됩니다.</div>
+            <div class="concept-item"><strong>2. 시스템 투자 (금·金 보완)</strong>감정에 따른 추격 매수를 막고, 지금 만드신 <strong>온비아랑 데이터창고</strong>처럼 원칙·수치 기반의 분할 매매가 가장 잘 맞습니다.</div>
+            <div class="concept-item"><strong>3. 2027년 주의 포인트</strong>겁재(未土)가 강한 해이므로 지인 권유·무리한 레버리지·동업·보증·단기 급등 테마 올인을 절대 피하세요.</div>
+            <div class="concept-item"><strong>4. 장기 자산 조합</strong>핵심 입지 부동산 1채 + 글로벌 우량 지수 ETF(VOO·QQQ·SCHD) + 현금/금 방어의 균형 포트가 최적입니다.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>🏢 직장 · 사업 · 학업 운세 (2027~2030)</span><span class="badge b-blue">명예 · 문서 · 결실</span></div>
+          <ul class="small" style="padding-left:18px;line-height:1.8;">
+            <li><strong>직장·경영:</strong> R&amp;D·품질·경영 총괄에서 <strong>핵심 프로젝트와 대외 협력(MOU·정부과제·해외 사업)</strong>의 중심축 역할을 맡습니다.</li>
+            <li><strong>권한 위임:</strong> 혼자 모든 실무를 처리하면 체력·감정 소모가 커집니다. 기준과 목표만 명확히 제시하고 실무는 위임하세요.</li>
+            <li><strong>학업·문서:</strong> 사주의 인성(丁·巳)이 강해 논문·학위·연구계획서·특허 등 <strong>문서로 남는 자산</strong>이 가장 큰 무기가 됩니다.</li>
+            <li><strong>유리한 띠 / 주의할 띠:</strong> <strong>유리:</strong> 소·양·닭·원숭이·쥐 / <strong>주의:</strong> 개띠(상충·고집 충돌 시 한 템포 쉬어가기).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-PANEL 6: FAMILY & RELATIONSHIPS -->
+    <div id="ft-panel-relations" class="ft-panel">
+      <div class="grid g-2">
+        <!-- Wife Card -->
+        <div class="card" style="border-top:5px solid #DB2777;">
+          <div class="card-title">
+            <span>💑 부인과의 관계 궁합 (백효정 · 1975.08.22 양력 11:15 · 여)</span>
+            <span class="badge b-green">동갑내기 · 상호 보완형</span>
+          </div>
+          <div class="small muted mb8">본인: 무진일주(큰 산·토) × 부인: 을묘년 갑신월 (섬세한 목·금 기운) — <strong>나에게 부족한 금(金)과 유연함을 채워주는 귀인 궁합</strong></div>
+          <div class="concept-item mb8" style="border-left:4px solid var(--green);">
+            <strong style="color:var(--green);">✅ 좋은 점 (시너지)</strong>
+            • 같은 1975년생 토끼띠로 세대 공감과 현실 감각이 잘 맞고, 가정과 자산을 함께 지켜나가는 동반자적 신뢰가 강합니다.<br>
+            • 부인의 꼼꼼하고 날카로운 판단력(금 기운)이 본인의 큰 그림(토 기운)을 현실적인 디테일로 완성시켜 줍니다.
+          </div>
+          <div class="concept-item mb8" style="border-left:4px solid var(--red);">
+            <strong style="color:var(--red);">⚠️ 주의해야 할 점</strong>
+            • 둘 다 자존심과 원칙이 뚜렷해, 사소한 생활 습관이나 지출·집안일 문제에서 <strong>논리적으로 따지다 감정이 상하기</strong> 쉽습니다.<br>
+            • 특히 2027년(미토·겁재)에는 피로가 쌓였을 때 말투가 직설적으로 바뀌지 않도록 주의해야 합니다.
+          </div>
+          <div class="concept-item" style="border-left:4px solid var(--accent);">
+            <strong style="color:var(--accent);">🛠️ 갈등 극복 · 관계 업그레이드 방법</strong>
+            • <strong>원칙 1:</strong> 결론·해결책을 먼저 말하기보다 <em>"그랬구나, 수고했어"</em> 같은 <strong>감정 공감 1문장</strong>을 먼저 건네세요.<br>
+            • <strong>원칙 2:</strong> 여행·산책·맛있는 식사처럼 <strong>둘만의 정기 데이트(월 2회)</strong>를 캘린더에 고정하세요.<br>
+            • <strong>원칙 3:</strong> 재테크·가계 큰 결정은 결과를 통보하지 말고 사전에 투명하게 공유하면 신뢰가 두 배로 올라갑니다.
+          </div>
+        </div>
+
+        <!-- Daughter Card -->
+        <div class="card" style="border-top:5px solid #0891B2;">
+          <div class="card-title">
+            <span>👧 자녀와의 관계 궁합 (배소현 · 2005.11.06 양력 11:16 · 여)</span>
+            <span class="badge b-blue">따뜻한 지원군 · 성장 파트너</span>
+          </div>
+          <div class="small muted mb8">본인: 무진일주(산·토) × 자녀: 을유년 병술월 (밝고 표현력 좋은 닭띠·화/토/금 조화)</div>
+          <div class="concept-item mb8" style="border-left:4px solid var(--green);">
+            <strong style="color:var(--green);">✅ 좋은 점 (시너지)</strong>
+            • 자녀가 아빠의 든든한 배경(산) 아래에서 자기 색깔과 재능을 키워가는 구조입니다.<br>
+            • 자녀의 밝은 에너지와 금(金·닭띠) 기운이 아빠에게 부족한 활력과 표현력을 자연스럽게 채워주는 <strong>복덩이 인연</strong>입니다.
+          </div>
+          <div class="concept-item mb8" style="border-left:4px solid var(--red);">
+            <strong style="color:var(--red);">⚠️ 주의해야 할 점</strong>
+            • 아빠의 풍부한 경험에서 나온 '정답·조언'이 자녀에게는 <strong>간섭이나 부담</strong>으로 느껴질 수 있습니다.<br>
+            • 진로·학업·인간관계에서 아빠의 속도로 재촉하면 오히려 마음의 문을 닫기 쉽습니다.
+          </div>
+          <div class="concept-item" style="border-left:4px solid var(--accent);">
+            <strong style="color:var(--accent);">🛠️ 갈등 극복 · 소통 방법</strong>
+            • <strong>원칙 1:</strong> 조언은 자녀가 물어볼 때만 <strong>짧고 명확하게 1~2가지</strong>만, 평소에는 경청과 응원을 우선하세요.<br>
+            • <strong>원칙 2:</strong> <em>"네 선택을 믿는다"</em>는 메시지를 자주 표현하고, 용돈·경제·투자 이야기를 가볍고 재미있게 나누면 평생 멘토가 됩니다.<br>
+            • <strong>원칙 3:</strong> 1:1 카페·드라이브·식사 등 편안한 자리를 만들어 대학 생활과 꿈을 편하게 듣는 시간을 가지세요.
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt16">
+        <div class="card-title"><span>🤝 직장 · 대인관계 &amp; 건강 관리 요약</span><span class="badge b-amber">2027 실전 수칙</span></div>
+        <div class="concept-grid">
+          <div class="concept-item"><strong>✅ 유리한 띠 · 귀인 인연</strong><strong>소 · 양 · 닭 · 원숭이 · 쥐띠</strong> — 실무 조력자, 공동 프로젝트, 투자·정보 교류에 좋은 시너지를 냅니다.</div>
+          <div class="concept-item" style="border-left:3px solid var(--red);"><strong>⚠️ 주의할 띠 · 대화법</strong><strong>개띠(진술충)</strong> — 의견 충돌 시 맞서지 말고 하루 뒤에 문서·수치로 차분히 조율하면 오히려 문제가 풀립니다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-PANEL 7: EXTERNAL EXPERT SITES -->
+    <div id="ft-panel-sites" class="ft-panel">
+      <div class="card">
+        <div class="card-title"><span>🔗 국내 대표 정통사주 · 토정비결 · 운세 전문 사이트 TOP 6</span><span class="badge b-blue">원클릭 교차 확인</span></div>
+        <div class="grid g-3 mt8">
+          <a class="chip" style="text-decoration:none;padding:12px;" target="_blank" href="https://www.jeomsin.co.kr/"><strong>🔮 점신 (Jeomsin) ↗</strong><div class="small muted mt8">국내 1위 운세 플랫폼 · 일일/신년/토정비결</div></a>
+          <a class="chip" style="text-decoration:none;padding:12px;" target="_blank" href="https://search.naver.com/search.naver?query=%EC%98%A4%EB%8A%98%EC%9D%98+%EC%9A%B4%EC%84%B8"><strong>🟢 네이버 오늘의 운세 ↗</strong><div class="small muted mt8">띠별·별자리별 일간 운세 빠른 확인</div></a>
+          <a class="chip" style="text-decoration:none;padding:12px;" target="_blank" href="https://www.shinhanlife.co.kr/hp/cdhg0130.do"><strong>🏦 신한라이프 무료운세 ↗</strong><div class="small muted mt8">정통사주 · 신토정비결 · 평생운세 명가</div></a>
+          <a class="chip" style="text-decoration:none;padding:12px;" target="_blank" href="https://forceteller.com/"><strong>✨ 포스텔러 (Forceteller) ↗</strong><div class="small muted mt8">동양 사주 + 서양 점성술 통합 분석</div></a>
+          <a class="chip" style="text-decoration:none;padding:12px;" target="_blank" href="https://www.nonghyup.com/"><strong>🌾 농협 무료운세 ↗</strong><div class="small muted mt8">전통 토정비결 · 월간 종합운세</div></a>
+          <a class="chip" style="text-decoration:none;padding:12px;" target="_blank" href="https://www.asiae.co.kr/fortune/"><strong>📰 아시아경제 운세 ↗</strong><div class="small muted mt8">오늘의 띠별·직장·재물운</div></a>
+        </div>
+        <div class="small muted mt12">※ 본 탭의 사주·운세는 양력 1975-03-23 10:30(남) 기준 만세력·토정비결·서양 별자리 해석을 기반으로 구성된 <strong>자기 점검·라이프스타일 나침반</strong>입니다.</div>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <!-- GAS Settings Modal (v3.5: URL + Security PIN for Laptop/Mobile Real-Time Sync) -->
@@ -1653,6 +2080,7 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
       if (tab === 'finance') { renderFinanceAll(); }
       if (tab === 'realestate') { renderRe30Chart(); renderReMedia('all'); }
       if (tab === 'tools') { renderMediaHub('all'); }
+      if (tab === 'fortune') { renderFortuneAll(); }
     }, 30);
   });
 });
@@ -4436,7 +4864,7 @@ async function refreshGlobalMarketsLive() {
 // ============================================================
 // v3.10 ENGINE: One-Click App & Data Update Button (No Ctrl+Shift+R!)
 // ============================================================
-const APP_BUILD_VER = 'v3.10';
+const APP_BUILD_VER = 'v3.13';
 
 async function forceAppUpdate() {
   const btn = document.getElementById('btnAppUpdate');
@@ -4479,6 +4907,538 @@ async function checkRemoteVersionNotice() {
   } catch (e) {}
 }
 
+
+// ============================================================
+// v3.11 ENGINE: Fortune / Saju / Tojeong Bigyeol Infographic Engine
+// User: 배민환 (1975-03-23 Solar 10:30 AM, Male, 무진일주 / Aries)
+// ============================================================
+const FT_GAN = ['갑(甲)','을(乙)','병(丙)','정(丁)','무(戊)','기(己)','경(庚)','신(辛)','임(壬)','계(癸)'];
+const FT_JI  = ['자(子)','축(丑)','인(寅)','묘(卯)','진(辰)','사(巳)','오(午)','미(未)','신(申)','유(酉)','술(戌)','해(亥)'];
+const FT_GAN_EL = ['목','목','화','화','토','토','금','금','수','수'];
+const FT_JI_EL  = ['수','토','목','목','토','화','화','토','금','금','토','수'];
+
+// 2027 정미년 월별 운세 데이터 (4·9·11월 길월, 6·7월 주의월)
+const FT_2027_MONTHLY = [
+  { m: 1, ganji: '신축(辛丑)', score: 74, status: '안정', cls: 'b-blue', tip: '한 해의 자산·업무·가정 목표를 문서로 정리하고 현금 여력을 점검하는 달' },
+  { m: 2, ganji: '임인(壬寅)', score: 79, status: '상승', cls: 'b-green', tip: '수(재성) 기운이 유입되어 새로운 제안·프로젝트·아이디어가 열리는 달' },
+  { m: 3, ganji: '계묘(癸卯)', score: 82, status: '양호', cls: 'b-green', tip: '인간관계와 조직 내 조율이 잘 풀리며 계약·협업의 실마리가 보이는 달' },
+  { m: 4, ganji: '갑진(甲辰)', score: 91, status: '길월(吉)', cls: 'b-green', tip: '올해 상반기 최고 길월 — 중요한 발표, 협상, 학업·연구 성과가 두드러짐' },
+  { m: 5, ganji: '을사(乙巳)', score: 77, status: '보통', cls: 'b-blue', tip: '바쁘고 활동량은 많지만 실속을 챙겨야 함. 건강·수면 리듬 주의' },
+  { m: 6, ganji: '병오(丙午)', score: 63, status: '주의월', cls: 'b-red', tip: '화(火) 과열 구간 — 감정적 대응, 무리한 투자, 충동 지출을 반드시 자제' },
+  { m: 7, ganji: '정미(丁未)', score: 65, status: '주의월', cls: 'b-amber', tip: '속도 조절과 재정비의 달. 위장·피로 관리와 현금 비중 유지에 집중' },
+  { m: 8, ganji: '무신(戊申)', score: 81, status: '회복', cls: 'b-green', tip: '반가운 금(金) 기운 유입 — 막혔던 일이 풀리고 실무 효율이 살아남' },
+  { m: 9, ganji: '기유(己酉)', score: 92, status: '길월(吉)', cls: 'b-green', tip: '올해 하반기 핵심 길월 — 재물·결실·귀인의 도움과 대외 평가가 최고조' },
+  { m: 10, ganji: '경술(庚戌)', score: 71, status: '점검', cls: 'b-amber', tip: '진술충 기운으로 변동성 있음. 개띠·고집 충돌을 피하고 문서로 재확인' },
+  { m: 11, ganji: '신해(辛亥)', score: 90, status: '길월(吉)', cls: 'b-green', tip: '부족한 금·수가 모두 들어오는 황금 달 — 재테크·가족 화합·성과 마무리 최적' },
+  { m: 12, ganji: '임자(壬子)', score: 83, status: '양호', cls: 'b-green', tip: '한 해를 안정적으로 결산하고 2028년 더 큰 도약을 준비하는 편안한 마무리' }
+];
+
+const FT_LIFE_10Y = [
+  { y: '2027', ganji: '정미(丁未)', score: 78, daeun: '갑술 대운', note: '입지·명예 강화, 연구·직장 문서 성과. 지출·과열 관리와 현금 방어 필수' },
+  { y: '2028', ganji: '무신(戊申)', score: 84, daeun: '갑술 대운', note: '신금(식신)으로 표현력·성과·해외/외부 확장이 빛나는 해. 박사 연구 막바지 탄력' },
+  { y: '2029', ganji: '기유(己酉)', score: 88, daeun: '갑술 대운', note: '박사 학위 결실 및 커리어 도약의 결정적 전환점. 대운 교체를 앞둔 재정비' },
+  { y: '2030', ganji: '경술(庚戌)', score: 90, daeun: '계유 대운 진입', note: '인생 2막 황금기(계유 대운) 시작! 부족했던 금·수가 채워지며 재물·영향력 확대' },
+  { y: '2031', ganji: '신해(辛亥)', score: 93, daeun: '계유 대운', note: '금·수 상생으로 사업·투자·가족 모두 안정과 풍요가 따르는 최상위 흐름' },
+  { y: '2032', ganji: '임자(壬子)', score: 91, daeun: '계유 대운', note: '현금흐름과 자산이 크게 불어나는 시기. 건강(신장·혈압·수면) 밸런스 유지' },
+  { y: '2033', ganji: '계축(癸丑)', score: 85, daeun: '계유 대운', note: '안정적인 내실 다지기와 가족·자녀 경사 기운. 장기 자산 재배치 유리' },
+  { y: '2034', ganji: '갑인(甲寅)', score: 82, daeun: '계유 대운', note: '새로운 명예·자문·강의·멘토 역할 확장. 무리한 신규 확장보다는 실속 위주' },
+  { y: '2035', ganji: '을묘(乙卯)', score: 80, daeun: '계유 대운', note: '인간관계·조직 리더십 재정립의 해. 원칙과 유연함을 동시에 유지' },
+  { y: '2036', ganji: '병진(丙辰)', score: 83, daeun: '계유 대운', note: '지식과 경험을 사회에 환원하며 명예가 높아지는 원숙한 결실의 시기' }
+];
+
+let chFtMonthly = null, chFtElement = null, chFtLife10 = null;
+
+function switchFtPanel(panel, btnEl) {
+  document.querySelectorAll('#ftSubNav .chip').forEach(c => c.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  document.querySelectorAll('#tab-fortune .ft-panel').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('ft-panel-' + panel);
+  if (target) target.classList.add('active');
+  setTimeout(() => {
+    if (panel === 'year2027') renderFtMonthlyChart();
+    if (panel === 'saju') renderFtElementChart();
+    if (panel === 'life10') renderFtLife10Chart();
+  }, 30);
+}
+
+function getDayPillar(dateStr) {
+  // Reference: 2024-01-01 = 갑자일 (index 0 in 60-cycle)
+  const parts = dateStr.split('-').map(Number);
+  const dt = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  const ref = Date.UTC(2024, 0, 1);
+  const diffDays = Math.round((dt - ref) / 86400000);
+  const idx = ((diffDays % 60) + 60) % 60;
+  const gIdx = idx % 10;
+  const jIdx = idx % 12;
+  return { gan: FT_GAN[gIdx], ji: FT_JI[jIdx], gEl: FT_GAN_EL[gIdx], jEl: FT_JI_EL[jIdx], idx };
+}
+
+function resetFortuneToday() {
+  const inp = document.getElementById('ftDateInput');
+  if (inp) inp.value = new Date().toISOString().slice(0, 10);
+  renderFortuneDaily();
+}
+
+function renderFortuneDaily() {
+  const inp = document.getElementById('ftDateInput');
+  const ds = (inp && inp.value) ? inp.value : new Date().toISOString().slice(0, 10);
+  if (inp && !inp.value) inp.value = ds;
+
+  const p = getDayPillar(ds);
+  // 무진일주(토) 기준: 금/수 보완일 = 최고, 목 = 보통+, 화/토 과다 = 신중
+  const elBonus = { '금': 16, '수': 18, '목': 6, '토': -2, '화': -5 };
+  const seed = (p.idx * 17 + Number(ds.slice(8, 10)) * 7) % 13;
+  let total = Math.max(58, Math.min(96, 74 + (elBonus[p.gEl] || 0) * 0.6 + (elBonus[p.jEl] || 0) * 0.5 + (seed - 6)));
+  total = Math.round(total);
+
+  const mkSub = (offset) => Math.max(52, Math.min(98, total + offset));
+  const cats = [
+    ['총운', total, '#1D4ED8'],
+    ['재물운', mkSub(p.gEl === '수' || p.jEl === '수' ? 6 : -3), '#0F766E'],
+    ['직장·학업', mkSub(p.gEl === '목' || p.gEl === '금' ? 5 : 1), '#7C3AED'],
+    ['대인·가족', mkSub(p.jEl === '금' || p.jEl === '수' ? 4 : -2), '#DB2777'],
+    ['건강·컨디션', mkSub(p.gEl === '화' ? -6 : 3), '#D97706']
+  ];
+
+  const grade = total >= 88 ? '🌟 대길 · 적극 실행의 날' : (total >= 78 ? '🟢 길 · 순조로운 흐름' : (total >= 68 ? '🟡 평온 · 내실 점검' : '🟠 신중 · 속도 조절'));
+  const col = total >= 80 ? '#34D399' : (total >= 68 ? '#FBBF24' : '#F87171');
+  const circ = 2 * Math.PI * 56;
+  const dash = (total / 100) * circ;
+
+  document.getElementById('ftDailyDateLabel').textContent = ds + ' 총운 점수';
+  document.getElementById('ftDailyPillar').textContent = `일진: ${p.gan}${p.ji} (${p.gEl}·${p.jEl})`;
+  document.getElementById('ftDailyGrade').textContent = grade;
+  document.getElementById('ftDailyMoodBadge').textContent = `${total}점 / 100`;
+  document.getElementById('ftDailyRing').innerHTML = `
+    <svg width="140" height="140" viewBox="0 0 140 140">
+      <circle cx="70" cy="70" r="56" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="14"/>
+      <circle cx="70" cy="70" r="56" fill="none" stroke="${col}" stroke-width="14"
+        stroke-dasharray="${dash.toFixed(1)} ${(circ - dash).toFixed(1)}" stroke-linecap="round" transform="rotate(-90 70 70)"/>
+      <text x="70" y="68" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="800">${total}</text>
+      <text x="70" y="90" text-anchor="middle" fill="#CBD5E1" font-size="11" font-weight="700">DAILY SCORE</text>
+    </svg>`;
+
+  document.getElementById('ftDailyCatBars').innerHTML = cats.map(([lbl, sc, c]) => `
+    <div class="ft-cat-bar-row">
+      <strong>${lbl}</strong>
+      <div class="etf-w-track"><div class="etf-w-fill" style="width:${sc}%;background:${c};"></div></div>
+      <strong style="text-align:right;color:${c};">${sc}점</strong>
+    </div>`).join('');
+
+  const oneLiners = {
+    '금': '표현력과 결단력이 살아나는 날입니다. 미뤄둔 보고서·제안·정리 업무를 끝내기 좋습니다.',
+    '수': '현금흐름과 유연한 대화가 돋보이는 날입니다. 협상·투자 점검·가족 대화에 유리합니다.',
+    '목': '원칙과 책임감이 빛나는 날입니다. 리더십을 발휘하되 주변에 권한을 적절히 나누세요.',
+    '토': '중심을 잡는 날입니다. 새로운 무리한 확장보다 기존 자산과 계획을 점검하면 득이 됩니다.',
+    '화': '에너지가 뜨겁습니다. 서두르거나 직설적으로 말하기보다 한 템포 쉬며 컨디션을 챙기세요.'
+  };
+  document.getElementById('ftDailyOneLiner').textContent = oneLiners[p.gEl] || oneLiners['토'];
+
+  document.getElementById('ftDailyGood').innerHTML =
+    total >= 78
+      ? '• 중요한 회의·문서 승인·연구 정리<br>• 가족(부인·자녀)에게 따뜻한 칭찬 한마디<br>• 규칙 기반 분할 투자 점검 및 산책'
+      : '• 기존 포트폴리오·가계부·일정 점검<br>• 충분한 수분 섭취와 스트레칭<br>• 조용한 독서·아이디어 메모';
+
+  document.getElementById('ftDailyWarn').innerHTML =
+    total >= 78
+      ? '• 컨디션 좋다고 급등 테마 추격 매수 금지<br>• 일정 과다로 저녁 수면 시간 줄이지 않기'
+      : '• 감정적인 언쟁·직설적인 피드백 자제<br>• 충동 지출·고위험 레버리지·계약 즉답 피하기';
+
+  const luckySets = [
+    ['🎨 행운 색상', '화이트 · 실버 · 네이비', '금·수 기운 보완'],
+    ['🔢 행운 숫자', `${((p.idx % 9) + 1)}, ${(((p.idx + 3) % 9) + 1)}`, '중요 선택 참고'],
+    ['🧭 길한 방향', '서쪽 · 북쪽', '미팅·산책 방향'],
+    ['🍵 추천 음식/차', '미지근한 물 · 해산물 · 배', '열 식히기·순환'],
+    ['💼 개운 아이템', '메탈 시계 · 깔끔한 메모', '결단력·명료함']
+  ];
+  document.getElementById('ftDailyLucky').innerHTML = luckySets.map(([t, v, s]) => `
+    <div class="ft-lucky-pill">
+      <div class="small muted">${t}</div>
+      <div style="font-weight:800;font-size:13px;margin:4px 0;">${v}</div>
+      <div class="small muted" style="font-size:10.5px;">${s}</div>
+    </div>`).join('');
+
+  const times = [
+    ['07~09시', '아침·출근', total - 2, '하루 우선순위 3가지 정리'],
+    ['09~11시', '오전 핵심', total + 5, '집중 업무·중요 결정 길함'],
+    ['11~14시', '점심·오후', total - 4, '식사 후 짧은 산책·환기'],
+    ['14~17시', '오후 실무', total + 3, '협업·미팅·시장 마감 체크'],
+    ['17~20시', '저녁·가족', total + 2, '부인·자녀와 편안한 대화'],
+    ['20~23시', '밤·휴식', total - 1, '스마트폰 줄이고 숙면 준비']
+  ];
+  document.getElementById('ftDailyTimes').innerHTML = times.map(([rng, lbl, sc, tip]) => {
+    const s = Math.max(55, Math.min(97, sc));
+    const cls = s >= 80 ? 'good' : (s < 70 ? 'warn' : '');
+    return `<div class="ft-time-card ${cls}">
+      <div class="row-between"><strong>${rng}</strong><span class="badge ${s >= 80 ? 'b-green' : (s < 70 ? 'b-amber' : 'b-blue')}">${s}점</span></div>
+      <div class="small muted mt8"><strong>${lbl}</strong></div>
+      <div class="small muted">${tip}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderFtMonthlyChart() {
+  const ctx = document.getElementById('ftMonthlyChart');
+  if (!ctx) return;
+  if (chFtMonthly) chFtMonthly.destroy();
+  chFtMonthly = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: FT_2027_MONTHLY.map(x => x.m + '월'),
+      datasets: [{
+        label: '2027 월별 총운 점수',
+        data: FT_2027_MONTHLY.map(x => x.score),
+        backgroundColor: FT_2027_MONTHLY.map(x => x.score >= 88 ? '#0F766E' : (x.score < 68 ? '#DC2626' : '#1D4ED8')),
+        borderRadius: 6
+      }]
+    },
+    options: { responsive: true, scales: { y: { min: 45, max: 100 } }, plugins: { legend: { display: false } } }
+  });
+}
+
+function renderFtElementChart() {
+  const ctx = document.getElementById('ftElementChart');
+  if (!ctx) return;
+  if (chFtElement) chFtElement.destroy();
+  chFtElement = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['목(木·관성)', '화(火·인성)', '토(土·비겁)', '금(金·식상·보완)', '수(水·재성·보완)'],
+      datasets: [{
+        label: '원국 에너지 비중',
+        data: [3, 2, 2, 0.5, 0.5],
+        backgroundColor: ['#0F766E', '#DC2626', '#D97706', '#64748B', '#1D4ED8'],
+        borderRadius: 6
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+}
+
+
+// v3.12: Jeomsin / Shinhan / Forceteller Structure — Daeun Strip & Year-by-Year (Seun) Predictor
+const FT_DAEUN_LIST = [
+  { age: '6~15세', years: '1980~1989', ganji: '경진(庚辰)', el: '금·토', desc: '초년 기초·성실', cur: false },
+  { age: '16~25세', years: '1990~1999', ganji: '신사(辛巳)', el: '금·화', desc: '학업·전공 확립', cur: false },
+  { age: '26~35세', years: '2000~2009', ganji: '임오(壬午)', el: '수·화', desc: '사회 진출·경력', cur: false },
+  { age: '36~45세', years: '2010~2019', ganji: '계미(癸未)', el: '수·토', desc: '가정·기반 다지기', cur: false },
+  { age: '46~55세', years: '2020~2029', ganji: '갑술(甲戌)', el: '목·토', desc: '책임·입지·박사', cur: true },
+  { age: '56~65세', years: '2030~2039', ganji: '계유(癸酉)', el: '수·금', desc: '★ 인생 황금기', cur: false, gold: true },
+  { age: '66~75세', years: '2040~2049', ganji: '임신(壬申)', el: '수·금', desc: '풍요·명예·자문', cur: false, gold: true },
+  { age: '76~85세', years: '2050~2059', ganji: '신미(辛未)', el: '금·토', desc: '안정·건강·여유', cur: false }
+];
+
+function getYearPillar(year) {
+  // 2024 = 갑진 (index 40 in 60-cycle? Check: 1984=갑자(0), 2024=40 -> 40%10=0(갑), 40%12=4(진))
+  const idx = ((year - 1984) % 60 + 60) % 60;
+  const gIdx = idx % 10;
+  const jIdx = idx % 12;
+  return { gan: FT_GAN[gIdx], ji: FT_JI[jIdx], gEl: FT_GAN_EL[gIdx], jEl: FT_JI_EL[jIdx], idx };
+}
+
+function getDaeunForYear(year) {
+  if (year < 2030) return { name: '갑술(甲戌) 대운', bonus: 0, gold: false };
+  if (year < 2040) return { name: '계유(癸酉) 대운', bonus: 10, gold: true };
+  if (year < 2050) return { name: '임신(壬申) 대운', bonus: 8, gold: true };
+  return { name: '신미(辛未) 대운', bonus: 4, gold: false };
+}
+
+function computeYearForecast(year) {
+  const yp = getYearPillar(year);
+  const du = getDaeunForYear(year);
+  const elB = { '금': 12, '수': 14, '목': 4, '토': -1, '화': -3 };
+  const base = 70 + du.bonus + (elB[yp.gEl] || 0) * 0.55 + (elB[yp.jEl] || 0) * 0.45;
+  const total = Math.round(Math.max(60, Math.min(96, base)));
+  const wealth = Math.round(Math.max(58, Math.min(97, total + (yp.gEl === '수' || yp.jEl === '수' ? 6 : (yp.jEl === '토' ? -4 : 1)))));
+  const career = Math.round(Math.max(60, Math.min(97, total + (yp.gEl === '목' || yp.gEl === '금' ? 5 : 2))));
+  const relation = Math.round(Math.max(58, Math.min(96, total + (yp.jEl === '금' || yp.jEl === '수' ? 4 : -2))));
+  const health = Math.round(Math.max(58, Math.min(96, total + (yp.gEl === '화' || yp.jEl === '화' ? -6 : 2))));
+
+  const customNotes = {
+    2027: '입지·명예 강화, 연구·직장 문서 성과. 지출·과열 관리와 현금 방어(길월 4·9·11월 / 주의월 6·7월)',
+    2028: '신금(식신) 유입으로 표현력·대외 성과·해외 사업 탄력. 박사 연구 막바지 완성도 상승',
+    2029: '박사 학위 결실 및 커리어 도약의 결정적 전환점. 2030년 대운 교체를 앞둔 자산·건강 재정비',
+    2030: '★ 계유(癸酉) 대운 진입! 부족했던 수(재물)·금(결실)이 채워지며 인생 2막 황금기 개막',
+    2031: '금·수 상생 정점 — 사업·투자·가족 화합 모두 풍요와 안정이 따르는 최상위 흐름',
+    2032: '현금흐름과 자산 규모가 크게 확장되는 시기. 혈압·신장·수면 리듬 밸런스 관리',
+    2033: '안정적인 내실 다지기와 가족·자녀 경사 기운. 장기 자산 배분 재점검 유리',
+    2034: '새로운 명예·자문·강의·멘토 역할 확장. 무리한 신규 확장보다 실속·신뢰 위주',
+    2035: '인간관계·조직 리더십 재정립의 해. 원칙과 유연함을 동시에 유지하면 순탄',
+    2036: '지식과 경험을 사회에 환원하며 명예가 높아지는 원숙한 결실의 시기'
+  };
+  const fallbackNote = `${yp.gEl}·${yp.jEl} 기운이 작용하는 해로, ${du.gold ? '금·수 대운의 보호 아래 안정적 성과와 자산 관리가 유리' : '현금흐름 유지와 건강·관계 균형이 핵심'}`;
+  const note = customNotes[year] || fallbackNote;
+  const goodTip = (yp.gEl === '금' || yp.gEl === '수' || du.gold)
+    ? '중장기 자산 재배치, 문서·계약·연구 성과 발표, 가족과의 정기 여행 및 대외 네트워킹'
+    : '기존 프로젝트 내실화, 고정 현금흐름 점검, 권한 위임 및 수면·운동 루틴 유지';
+  const warnTip = (yp.gEl === '화' || yp.jEl === '토')
+    ? '과열 투자·보증·무리한 확장 자제, 피로 누적 시 직설적 화법 및 소화기·혈압 주의'
+    : '기회가 많아질수록 일정 과다·번아웃을 피하고 핵심 2~3가지에만 선택과 집중';
+
+  return { year, age: year - 1975, ganji: `${yp.gan}${yp.ji}`, gEl: yp.gEl, jEl: yp.jEl, daeun: du.name, gold: du.gold, total, wealth, career, relation, health, note, goodTip, warnTip };
+}
+
+function renderFtDaeunStrip() {
+  const el = document.getElementById('ftDaeunStrip');
+  if (!el) return;
+  el.innerHTML = FT_DAEUN_LIST.map(d => `
+    <div style="border:2px solid ${d.cur ? 'var(--accent)' : (d.gold ? 'var(--green)' : 'var(--border)')};
+                background:${d.cur ? 'var(--accent-soft)' : (d.gold ? 'var(--green-soft)' : 'var(--card-alt)')};
+                border-radius:10px;padding:9px;text-align:center;">
+      <div class="small muted" style="font-size:10.5px;">${d.age}</div>
+      <div style="font-weight:800;font-size:14px;margin:2px 0;">${d.ganji.slice(0,2)}</div>
+      <div class="small muted" style="font-size:10px;">${d.years}</div>
+      <div class="small" style="font-weight:700;font-size:10.5px;margin-top:3px;color:${d.cur ? 'var(--accent)' : (d.gold ? 'var(--green)' : 'var(--text)')};">${d.cur ? '▶ ' : ''}${d.desc}</div>
+    </div>`).join('');
+}
+
+function selectFtYear(y) {
+  const sel = document.getElementById('ftYearSelect');
+  if (sel) sel.value = String(y);
+  renderFtSelectedYear(y);
+}
+
+function renderFtSelectedYear(year) {
+  const box = document.getElementById('ftYearDetailBox');
+  if (!box) return;
+  const f = computeYearForecast(year);
+  const circ = 2 * Math.PI * 56;
+  const dash = (f.total / 100) * circ;
+  const col = f.total >= 86 ? '#34D399' : (f.total >= 76 ? '#60A5FA' : '#FBBF24');
+  const bars = [
+    ['총운', f.total, '#1D4ED8'],
+    ['재물운', f.wealth, '#0F766E'],
+    ['직장·명예', f.career, '#7C3AED'],
+    ['가족·관계', f.relation, '#DB2777'],
+    ['건강·활력', f.health, '#D97706']
+  ];
+  box.innerHTML = `
+    <div class="ft-score-card">
+      <div class="small" style="opacity:0.85;">${f.year}년 (만 ${f.age}세) · ${f.daeun}</div>
+      <div class="ft-score-ring-wrap">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="56" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="14"/>
+          <circle cx="70" cy="70" r="56" fill="none" stroke="${col}" stroke-width="14"
+            stroke-dasharray="${dash.toFixed(1)} ${(circ - dash).toFixed(1)}" stroke-linecap="round" transform="rotate(-90 70 70)"/>
+          <text x="70" y="68" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="800">${f.total}</text>
+          <text x="70" y="90" text-anchor="middle" fill="#CBD5E1" font-size="11" font-weight="700">YEAR SCORE</text>
+        </svg>
+      </div>
+      <div style="font-size:15px;font-weight:800;">${f.ganji} (${f.gEl}·${f.jEl})</div>
+      <div class="small mt8" style="opacity:0.85;">${f.gold ? '★ 황금 대운 구간' : '내실·기반 완성 구간'}</div>
+    </div>
+    <div class="card" style="box-shadow:none;background:var(--card-alt);">
+      <div class="card-title"><span>🎯 ${f.year}년 5대 영역 운세 점수</span><span class="badge ${f.gold ? 'b-green' : 'b-blue'}">${f.daeun}</span></div>
+      ${bars.map(([lbl, sc, c]) => `<div class="ft-cat-bar-row"><strong>${lbl}</strong><div class="etf-w-track"><div class="etf-w-fill" style="width:${sc}%;background:${c};"></div></div><strong style="text-align:right;color:${c};">${sc}점</strong></div>`).join('')}
+      <div class="diag-bar mt8"><span>📌 <strong>총평:</strong></span><span>${f.note}</span></div>
+    </div>
+    <div class="card" style="box-shadow:none;background:var(--card-alt);">
+      <div class="concept-item" style="border-left:4px solid var(--green);margin-bottom:8px;">
+        <strong style="color:var(--green);">✅ ${f.year}년 좋은 점 · 추천 실행</strong>
+        <div class="small mt8">${f.goodTip}</div>
+      </div>
+      <div class="concept-item" style="border-left:4px solid var(--red);">
+        <strong style="color:var(--red);">⚠️ ${f.year}년 주의할 점 · 리스크 관리</strong>
+        <div class="small mt8">${f.warnTip}</div>
+      </div>
+    </div>`;
+}
+
+function renderFtLife10Chart() {
+  const ctx = document.getElementById('ftLife10Chart');
+  if (!ctx) return;
+  if (chFtLife10) chFtLife10.destroy();
+  const yrs = Array.from({ length: 10 }, (_, i) => computeYearForecast(2027 + i));
+  chFtLife10 = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: yrs.map(x => x.year + ' ' + x.ganji.slice(0,2)),
+      datasets: [
+        { label: '총운', data: yrs.map(x => x.total), borderColor: '#1D4ED8', backgroundColor: 'rgba(29,78,216,0.10)', fill: true, tension: 0.3, borderWidth: 3, pointRadius: 4 },
+        { label: '재물운', data: yrs.map(x => x.wealth), borderColor: '#0F766E', tension: 0.3, borderWidth: 2, pointRadius: 3, borderDash: [4,3] },
+        { label: '직장·명예', data: yrs.map(x => x.career), borderColor: '#7C3AED', tension: 0.3, borderWidth: 2, pointRadius: 3 }
+      ]
+    },
+    options: { responsive: true, scales: { y: { min: 60, max: 100 } } }
+  });
+}
+
+function renderFortuneAll() {
+  renderFortuneDaily();
+  const mb = document.getElementById('ftMonthlyTableBody');
+  if (mb) {
+    mb.innerHTML = FT_2027_MONTHLY.map(x => `
+      <tr>
+        <td><strong>${x.m}월</strong></td>
+        <td class="small">${x.ganji}</td>
+        <td><strong>${x.score}점</strong></td>
+        <td><span class="badge ${x.cls}">${x.status}</span></td>
+        <td class="small">${x.tip}</td>
+      </tr>`).join('');
+  }
+  renderFtDaeunStrip();
+  const selY = document.getElementById('ftYearSelect');
+  if (selY && !selY.options.length) {
+    for (let y = 2026; y <= 2045; y++) {
+      const yp = getYearPillar(y);
+      const opt = document.createElement('option');
+      opt.value = String(y);
+      opt.textContent = `${y}년 (${yp.gan.slice(0,1)}${yp.ji.slice(0,1)})`;
+      if (y === 2027) opt.selected = true;
+      selY.appendChild(opt);
+    }
+  }
+  renderFtSelectedYear(selY ? Number(selY.value || 2027) : 2027);
+
+  const lb = document.getElementById('ftLife10TableBody');
+  if (lb) {
+    const yrs = Array.from({ length: 12 }, (_, i) => computeYearForecast(2026 + i));
+    lb.innerHTML = yrs.map(x => `
+      <tr onclick="selectFtYear(${x.year});document.getElementById('ftYearDetailBox').scrollIntoView({behavior:'smooth',block:'center'});" style="cursor:pointer;">
+        <td><strong>${x.year}년</strong> <span class="small muted">(${x.age}세)</span></td>
+        <td class="small">${x.ganji}</td>
+        <td><strong>${x.total}점</strong></td>
+        <td class="small">${x.wealth} / ${x.career} / ${x.relation} / ${x.health}</td>
+        <td><span class="badge ${x.gold ? 'b-green' : 'b-blue'}">${x.daeun}</span></td>
+        <td class="small">${x.note}</td>
+      </tr>`).join('');
+  }
+}
+
+
+// ============================================================
+// v3.13 ENGINE: High-Visibility SVG Infographics, KPI Strip, Year Tiles & Detail Modal
+// ============================================================
+function openFtDetailModal(title, bodyHtml) {
+  const t = document.getElementById('ftModalTitle');
+  const b = document.getElementById('ftModalBody');
+  if (t) t.textContent = title;
+  if (b) b.innerHTML = bodyHtml;
+  const m = document.getElementById('ftDetailModal');
+  if (m) m.classList.add('open');
+}
+function closeFtDetailModal() {
+  const m = document.getElementById('ftDetailModal');
+  if (m) m.classList.remove('open');
+}
+
+function renderFtKpiAndRoadmap() {
+  const inp = document.getElementById('ftDateInput');
+  const ds = (inp && inp.value) ? inp.value : new Date().toISOString().slice(0, 10);
+  const p = getDayPillar(ds);
+  const elBonus = { '금': 16, '수': 18, '목': 6, '토': -2, '화': -5 };
+  const seed = (p.idx * 17 + Number(ds.slice(8, 10)) * 7) % 13;
+  const todayScore = Math.round(Math.max(58, Math.min(96, 74 + (elBonus[p.gEl] || 0) * 0.6 + (elBonus[p.jEl] || 0) * 0.5 + (seed - 6))));
+  const y2027 = computeYearForecast(2027);
+  const y2030 = computeYearForecast(2030);
+
+  const kpiEl = document.getElementById('ftKpiStrip');
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="ft-kpi-card" style="border-left:5px solid #1D4ED8;cursor:pointer;" onclick="switchFtPanel('daily', document.querySelector('#ftSubNav .chip'))">
+        <div class="small muted">📊 오늘 운세 점수 (${ds.slice(5)})</div>
+        <div class="ft-kpi-num" style="color:var(--accent);">${todayScore}<span class="small muted">/100</span></div>
+        <div class="small muted">일진 ${p.gan}${p.ji} · 클릭해 상세</div>
+      </div>
+      <div class="ft-kpi-card" style="border-left:5px solid #D97706;cursor:pointer;" onclick="switchFtPanel('year2027', document.querySelectorAll('#ftSubNav .chip')[1])">
+        <div class="small muted">🧧 2027 정미년 총운</div>
+        <div class="ft-kpi-num" style="color:var(--amber);">${y2027.total}<span class="small muted">/100</span></div>
+        <div class="small muted">길월 4·9·11월 · 주의 6·7월</div>
+      </div>
+      <div class="ft-kpi-card" style="border-left:5px solid #0F766E;cursor:pointer;" onclick="switchFtPanel('life10', document.querySelectorAll('#ftSubNav .chip')[3])">
+        <div class="small muted">🚀 2030 계유대운 진입</div>
+        <div class="ft-kpi-num" style="color:var(--green);">${y2030.total}<span class="small muted">/100</span></div>
+        <div class="small muted">금·수 보완 황금기 개막</div>
+      </div>
+      <div class="ft-kpi-card" style="border-left:5px solid #DB2777;cursor:pointer;" onclick="switchFtPanel('relations', document.querySelectorAll('#ftSubNav .chip')[5])">
+        <div class="small muted">💞 가족 시너지 지수</div>
+        <div class="ft-kpi-num" style="color:#DB2777;">91<span class="small muted">/100</span></div>
+        <div class="small muted">부인 백효정 · 딸 배소현</div>
+      </div>`;
+  }
+
+  const svgEl = document.getElementById('ftSvgRoadmap');
+  if (svgEl) {
+    const stages = [
+      { code: '2027 정미', title: '입지·명예 강화', score: y2027.total, col: '#D97706', tag: '현금방어·문서' },
+      { code: '2028 무신', title: '표현·외연 확장', score: computeYearForecast(2028).total, col: '#1D4ED8', tag: '식신·실무탄력' },
+      { code: '2029 기유', title: '박사·커리어 결실', score: computeYearForecast(2029).total, col: '#7C3AED', tag: '전환점·재정비' },
+      { code: '2030~ 계유대운', title: '인생 2막 황금기', score: y2030.total, col: '#0F766E', tag: '금·수 대운개막' }
+    ];
+    svgEl.innerHTML = `
+      <svg viewBox="0 0 760 112" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="ftArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/></marker></defs>
+        ${stages.map((s, i) => {
+          const x = 10 + i * 188;
+          const barW = Math.round((s.score / 100) * 144);
+          const arrow = i < stages.length - 1 ? `<path d="M ${x+170} 56 L ${x+184} 56" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#ftArr)"/>` : '';
+          const yr = i === 3 ? 2030 : (2027 + i);
+          return `
+            <g style="cursor:pointer;" onclick="switchFtPanel('life10', document.querySelectorAll('#ftSubNav .chip')[3]);setTimeout(()=>selectFtYear(${yr}),60);">
+              <rect x="${x}" y="8" width="166" height="96" rx="12" fill="var(--card-alt)" stroke="${s.col}" stroke-width="2.2"/>
+              <rect x="${x}" y="8" width="166" height="24" rx="10" fill="${s.col}"/>
+              <text x="${x+83}" y="24" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${s.code} · ${s.score}점</text>
+              <text x="${x+83}" y="52" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800">${s.title}</text>
+              <rect x="${x+11}" y="64" width="144" height="9" rx="4" fill="var(--border)"/>
+              <rect x="${x+11}" y="64" width="${barW}" height="9" rx="4" fill="${s.col}"/>
+              <text x="${x+83}" y="91" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700">${s.tag} (클릭)</text>
+            </g>${arrow}`;
+        }).join('')}
+      </svg>`;
+  }
+}
+
+// Enhance Daeun Strip with visual bars + click modal detail
+const _origRenderFtDaeunStrip = renderFtDaeunStrip;
+renderFtDaeunStrip = function() {
+  const el = document.getElementById('ftDaeunStrip');
+  if (!el) return;
+  el.innerHTML = FT_DAEUN_LIST.map((d, idx) => {
+    const score = d.cur ? 80 : (d.gold ? 92 : 76);
+    const col = d.cur ? '#1D4ED8' : (d.gold ? '#0F766E' : '#64748B');
+    return `
+      <div class="ft-daeun-tile ${d.cur ? 'is-cur' : ''} ${d.gold ? 'is-gold' : ''}"
+           onclick="openFtDetailModal('🏛️ ${d.age} · ${d.ganji} 대운 상세', '<p><strong>기간:</strong> ${d.years} (오행: ${d.el})</p><p class=mt8><strong>핵심 요약:</strong> ${d.desc}</p><p class=mt8><strong>실전 포인트:</strong> ' + (${d.gold ? 'true' : 'false'} ? '금(金)·수(水) 기운이 강해 재물·명예·대외 확장이 유리한 황금 구간입니다. 자산 배분과 핵심 프로젝트에 집중하세요.' : '기반·책임·건강 관리가 우선인 구간입니다. 무리한 레버리지보다 현금흐름과 문서 성과에 집중하세요.') + '</p>')">
+        <div class="small muted" style="font-size:10.5px;">${d.age}</div>
+        <div style="font-weight:800;font-size:14px;margin:2px 0;">${d.ganji.slice(0,2)}</div>
+        <div class="small muted" style="font-size:10px;">${d.years}</div>
+        <div class="ft-daeun-meter"><div class="ft-daeun-meter-fill" style="width:${score}%;background:${col};"></div></div>
+        <div class="small" style="font-weight:700;font-size:10.5px;margin-top:4px;color:${col};">${d.cur ? '▶ ' : ''}${d.desc}</div>
+      </div>`;
+  }).join('');
+};
+
+// Enhance Year Tiles + Detail Modal Button
+const _origRenderFtSelectedYear = renderFtSelectedYear;
+renderFtSelectedYear = function(year) {
+  _origRenderFtSelectedYear(year);
+  const f = computeYearForecast(year);
+  const box = document.getElementById('ftYearDetailBox');
+  if (box && box.lastElementChild) {
+    const btnWrap = document.createElement('div');
+    btnWrap.className = 'mt8 row-between';
+    btnWrap.innerHTML = `<span class="small muted">세운 ${f.ganji} · 재물 ${f.wealth} / 직장 ${f.career}</span>
+      <button class="ft-detail-btn" onclick="openFtDetailModal('📅 ${f.year}년 (${f.ganji}) 세운 심층 리포트',
+        '<p><strong>대운 배경:</strong> ${f.daeun} · <strong>총운 점수:</strong> ${f.total}점</p>' +
+        '<p class=mt8><strong>영역별 점수:</strong> 재물 ${f.wealth}점 · 직장/명예 ${f.career}점 · 가족/관계 ${f.relation}점 · 건강 ${f.health}점</p>' +
+        '<p class=mt8><strong>핵심 흐름:</strong> ${f.note}</p>' +
+        '<p class=mt8 style=\"color:var(--green);\"><strong>좋은 점:</strong> ${f.goodTip}</p>' +
+        '<p class=mt8 style=\"color:var(--red);\"><strong>주의할 점:</strong> ${f.warnTip}</p>')">🔍 세부정보 팝업</button>`;
+    box.lastElementChild.appendChild(btnWrap);
+  }
+  const tiles = document.getElementById('ftYearTiles');
+  if (tiles) {
+    const yrs = Array.from({ length: 6 }, (_, i) => computeYearForecast(year + i));
+    tiles.innerHTML = yrs.map(x => `
+      <div class="ft-year-tile ${x.year === year ? 'active' : ''} ${x.gold ? 'gold' : 'warn'}" onclick="selectFtYear(${x.year})">
+        <div class="row-between"><strong>${x.year}년</strong><span class="badge ${x.gold ? 'b-green' : 'b-blue'}">${x.total}점</span></div>
+        <div class="small muted mt8">${x.ganji} · 만${x.age}세</div>
+        <div class="ft-daeun-meter"><div class="ft-daeun-meter-fill" style="width:${x.total}%;background:${x.gold ? '#0F766E' : '#1D4ED8'};"></div></div>
+      </div>`).join('');
+  }
+  renderFtKpiAndRoadmap();
+};
+
 // Boot
 initToday();
 initDomains();
@@ -4516,8 +5476,22 @@ initTools();
   initRealEstateStatic();
   initNavDragAndOrder();
   checkRemoteVersionNotice();
+  renderFortuneAll();
+  renderFtKpiAndRoadmap();
 })();
 
 </script>
+
+<!-- Fortune Detail Modal (v3.13: Deep-dive info on click) -->
+<div id="ftDetailModal" class="modal-bg" onclick="if(event.target===this)closeFtDetailModal()">
+  <div class="modal" style="max-width:640px;max-height:86vh;overflow-y:auto;">
+    <div class="card-title">
+      <span id="ftModalTitle">상세 운세 리포트</span>
+      <button class="chip" onclick="closeFtDetailModal()">닫기</button>
+    </div>
+    <div id="ftModalBody" class="small" style="line-height:1.7;"></div>
+  </div>
+</div>
+
 </body>
 </html>
