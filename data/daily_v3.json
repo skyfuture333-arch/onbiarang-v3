@@ -1,6 +1,6 @@
 {
   "version": "3.8.0",
-  "updatedAt": "2027-01-01T12:03:01+09:00",
+  "updatedAt": "2027-01-02T11:50:34+09:00",
   "macro": [
     {
       "label": "미국 10년물 국채",
@@ -24,11 +24,11 @@
     },
     {
       "label": "달러 인덱스 (DXY)",
-      "value": "107.45",
-      "rawValue": 107.447,
-      "changePct": 0.42,
+      "value": "107.44",
+      "rawValue": 107.44,
+      "changePct": 0.41,
       "chg1w": 1.01,
-      "chg1m": 2.49,
+      "chg1m": 2.48,
       "ticker": "DX-Y.NYB",
       "sub": "자동 갱신 (2026-12-31)"
     },
@@ -44,21 +44,21 @@
     },
     {
       "label": "WTI 원유",
-      "value": "$80.64",
-      "rawValue": 80.64,
-      "changePct": 5.61,
-      "chg1w": -0.8,
-      "chg1m": -7.3,
+      "value": "$80.87",
+      "rawValue": 80.87,
+      "changePct": 5.91,
+      "chg1w": -0.52,
+      "chg1m": -7.04,
       "ticker": "CL=F",
       "sub": "자동 갱신 (2026-12-31)"
     },
     {
       "label": "구리 선물",
-      "value": "$6.03",
-      "rawValue": 6.026,
-      "changePct": 10.92,
-      "chg1w": 11.37,
-      "chg1m": 7.82,
+      "value": "$5.98",
+      "rawValue": 5.9815,
+      "changePct": 10.11,
+      "chg1w": 10.54,
+      "chg1m": 7.02,
       "ticker": "HG=F",
       "sub": "자동 갱신 (2026-12-31)"
     },
@@ -84,7 +84,7 @@
     }
   ],
   "extraRatios": {
-    "copperGoldRatio": 0.00168,
+    "copperGoldRatio": 0.00166,
     "krwUsd": 1333.6
   },
   "krDirection": {
@@ -208,10 +208,10 @@
       },
       {
         "label": "원유 (WTI)",
-        "value": "$80.64",
-        "chg1d": 5.61,
-        "chg1w": -0.8,
-        "chg1m": -7.3,
+        "value": "$80.87",
+        "chg1d": 5.91,
+        "chg1w": -0.52,
+        "chg1m": -7.04,
         "trend": "횡보 관망",
         "role": "에너지 물가·지정학 바로미터",
         "date": "2026-12-31"
@@ -364,11 +364,11 @@
       "flag": "🇮🇳",
       "name": "인도 니프티 50",
       "ticker": "^NSEI",
-      "price": 25309.9,
-      "chg1d": 0.92,
-      "chg1w": -0.85,
-      "chg1m": -1.4,
-      "date": "2026-12-31",
+      "price": 25275.5,
+      "chg1d": -0.14,
+      "chg1w": -0.02,
+      "chg1m": -1.45,
+      "date": "2027-01-01",
       "yahooUrl": "https://finance.yahoo.com/quote/%5ENSEI",
       "naverUrl": "https://m.stock.naver.com/worldstock/index/.NSEI/total"
     },
