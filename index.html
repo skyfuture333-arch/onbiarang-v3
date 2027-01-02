@@ -3,10 +3,248 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>온비아랑 데이터창고 v3.25 — 투자·자산관리 나침반</title>
+<title>온비아랑 데이터창고 v3.36 — 투자·자산관리 나침반</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js">
+const MUSE_PROMPTS_DEFAULT = [
+  { id: 'p01', cat: '가볼 곳', title: '릴스 공유 → 서울 동네별 가볼 곳 정리', text: '앞으로 내가 릴스를 공유하면 영상에 나온 장소를 전부 뽑아서 [가볼 곳] 목록에 넣어줘. 이름, 동네, 추천한 이유, 영업시간을 적고 [서울]은 동네별로 묶어줘. 이미 있는 곳은 빼고, 확인 못 한 건 \'모름\'이라고 써줘. [금요일 저녁]마다 주말에 갈 3곳만 골라서 보내줘.' },
+  { id: 'p02', cat: '저녁 메뉴', title: '요리 저장글 → 3일 저녁·장보기 목록', text: '내 인스타 저장글에서 요리 영상만 찾아서 [30분 안에] 되는 걸로 [3일 치 저녁]을 골라줘. 겹치는 재료부터 쓰게 순서를 정하고, 장보기 목록은 [2인분]으로 채소, 고기, 양념을 나눠줘. 집에 있는 [간장, 계란, 양파]는 빼줘. 영상에 양이 안 나온 재료는 \'추측\'이라고 표시해줘.' },
+  { id: 'p03', cat: '저장글 정리', title: '저장글 300개 분류 & 만료 이벤트 분리', text: '내 인스타 저장글 [최근 300개]를 맛집, 여행, 쇼핑, 일, 운동으로 나눠줘. 분류마다 개수를 세고, 지금 써먹기 좋은 것 [3개씩] 링크랑 이유 한 줄을 붙여줘. 날짜 지난 행사랑 이벤트는 \'지워도 됨\'으로 따로 모아줘. 실제로 지우는 건 내가 할게. 못 읽은 글은 몇 개인지 말해줘.' },
+  { id: 'p04', cat: '아침 브리핑', title: '1분 아침 브리핑 (창동·AI·재테크)', text: '매일 아침 [7시 30분]에 브리핑을 보내줘. ① [서울 도봉구 창동] 날씨랑 옷차림 한 줄 ② 오늘 캘린더 일정이랑 집에서 나갈 시간 ③ [AI, 재테크] 뉴스 3개를 무슨 일인지, 나랑 무슨 상관인지 두 줄씩 ④ 오늘 꼭 할 일 1개. 전부 [1분 안에] 읽게 줄이고, 뉴스는 원문 링크를 붙여줘.' },
+  { id: 'p05', cat: '메일함', title: '안 읽은 메일 답장 초안·구독해지 후보', text: 'Gmail에서 [최근 7일] 안 읽은 메일을 봐줘. ① 오늘 답할 것 ② 이번 주에 볼 것 ③ 안 봐도 되는 것으로 나눠줘. ①은 보낸 사람, 부탁한 내용, 마감일을 표로 정리하고, 답장은 [정중하고 짧게] 초안까지만 써줘. 메일은 절대 보내지 마. 뉴스레터는 구독 끊을 후보만 알려줘.' },
+  { id: 'p06', cat: '구독료', title: '연간 구독료 합계·중복·갱신 알림', text: '내가 내는 구독이야. [영상 17,000원, 음악 11,000원, AI 29,000원, 운동 55,000원]. 월 합계랑 1년 합계를 표로 만들어줘. 기능이 겹치는 것부터 보여주고, 마지막으로 언제 썼는지 하나씩 물어봐줘. 내 답을 듣고 끊을 것, 쉴 것, 남길 것으로 나눠줘. 결제일 [3일 전]마다 알려줘. 해지는 내가 할게.' },
+  { id: 'p07', cat: '품절·가격', title: '재입고·목표가 알림 (결제 금지)', text: '[상품 링크]를 [하루 3번] 확인해줘. ① [240 사이즈]가 다시 들어오거나 ② 가격이 [59,000원] 아래로 내려가면 바로 알려줘. 알려줄 때 지금 가격, 배송비, 남은 사이즈, 링크를 한 번에 보내줘. 같은 알림은 한 번만 보내고, 페이지가 안 열리면 안 열린다고 말해줘. 결제는 내가 할게.' },
+  { id: 'p08', cat: '집 구하기', title: '전세·역세권 실거리 검증 매물 필터', text: '[도봉, 노원, 마포]에서 [전세 3억 이하, 방 2개, 역까지 걸어서 10분] 매물을 [3시간마다] 찾아줘. 전에 보여준 집은 빼고 새 매물만 알려줘. 광고에 적힌 역 거리랑 지도로 잰 거리가 다르면 표시해줘. 같은 집이 다른 가격으로 올라왔는지도 봐줘. 집 보러 가서 확인할 것 5개도 같이 적어줘.' },
+  { id: 'p09', cat: '여행', title: '예산 맞춤 2박 3일 비교·일정표', text: '[1월]에 [2박 3일], [2명]이 [70만 원]으로 갈 곳 3곳을 비교해줘. 내 인스타 저장글에 있는 여행지를 먼저 봐줘. 교통비, 숙소, 밥값을 나눠서 표로 적고, 가격은 오늘 확인한 링크가 있는 것만 써줘. 예산 넘는 곳은 어디서 줄일지도 알려줘. 내가 하나 고르면 시간표를 짜줘. 예약은 하지 마.' },
+  { id: 'p10', cat: '운동 자세', title: '운동 영상 초 단위 코칭 (1개만 교정)', text: '내 [스쿼트] 영상이야. 처음부터 끝까지 보고 자세가 흔들리는 순간을 [몇 초]인지 적어줘. 한 번에 다 말하지 말고 제일 먼저 고칠 것 1개랑 따라 할 연습 1개만 골라줘. 영상에 안 보이는 부분은 추측하지 마. 다음엔 [어느 각도]로 찍으면 더 잘 보이는지도 알려줘.' },
+  { id: 'p11', cat: '릴스 분석', title: '잘된 릴스에서 순서만 가져오기 (40초 대본)', text: '[릴스 링크] 이 영상을 봐줘. ① 첫 3초에 뭐가 보이고 뭐라고 말하는지 ② 화면이 몇 초마다 바뀌는지 ③ 저장하고 싶어지는 순간 3개를 초 단위로 적어줘. 그 순서만 가져와서 [내 주제]로 [40초] 대본을 써줘. 원래 문장은 베끼지 말고, 못 본 부분은 못 봤다고 말해줘.' },
+  { id: 'p12', cat: '다음 콘텐츠', title: '댓글에서 다음 콘텐츠 질문 TOP 3 뽑기', text: '내 인스타 [최근 게시물 10개] 댓글을 읽어줘. 자꾸 나오는 질문을 비슷한 것끼리 묶고 몇 번 나왔는지 세줘. 많이 나온 [3개]를 다음 콘텐츠로 바꿔서 첫 문장이랑 보여줄 화면까지 적어줘. 질문을 지어내지 말고 원래 댓글을 같이 붙여줘. 댓글에 답은 달지 마.' },
+  { id: 'p13', cat: '안전 규칙', title: '제일 먼저 붙여넣는 AI 비서 안전 규칙', text: '앞으로 이 규칙을 기억해줘. ① 조사, 정리, 초안은 묻지 말고 해 ② 메시지 보내기, 글 올리기, 예약, 결제는 매번 나한테 먼저 물어봐 ③ 비밀번호, 주민번호, 카드번호는 묻지도 저장하지도 마 ④ 확인한 것과 추측을 나눠서 말해줘. 지금 연결된 앱마다 네가 할 수 있는 일도 표로 보여줘.' }
+];
+
+function getSavedPromptEdits() {
+  try { return JSON.parse(localStorage.getItem('onbiarang_prompt_edits_v335') || '{}'); } catch (e) { return {}; }
+}
+function savePromptText(id, val) {
+  const map = getSavedPromptEdits();
+  map[id] = val;
+  localStorage.setItem('onbiarang_prompt_edits_v335', JSON.stringify(map));
+  const st = document.getElementById('promptVaultStatus');
+  if (st) st.textContent = '💾 수정 내용이 저장되었습니다 (' + id + ').';
+}
+function resetPromptText(id) {
+  const map = getSavedPromptEdits();
+  delete map[id];
+  localStorage.setItem('onbiarang_prompt_edits_v335', JSON.stringify(map));
+  renderPromptVault();
+}
+function copyPromptById(id) {
+  const def = MUSE_PROMPTS_DEFAULT.find(x => x.id === id);
+  const map = getSavedPromptEdits();
+  const txt = (map[id] !== undefined) ? map[id] : (def ? def.text : '');
+  navigator.clipboard?.writeText(txt);
+  const st = document.getElementById('promptVaultStatus');
+  if (st) st.textContent = '📋 클립보드에 복사 완료! 비서 새 대화에 붙여넣으세요.';
+}
+async function sendPromptToWebhook(id) {
+  const gasUrl = localStorage.getItem('onbiarang_gas_url') || '';
+  const pin = localStorage.getItem('onbiarang_gas_pin') || '';
+  const agent = document.getElementById('promptWebhookAgent')?.value || 'Muse';
+  const def = MUSE_PROMPTS_DEFAULT.find(x => x.id === id);
+  const map = getSavedPromptEdits();
+  const txt = (map[id] !== undefined) ? map[id] : (def ? def.text : '');
+  const st = document.getElementById('promptVaultStatus');
+  if (!gasUrl || !pin) {
+    if (st) st.textContent = '⚠️ 상단 [☁️ 시트 연동]에서 웹 앱 URL과 PIN을 먼저 저장해 주세요.';
+    return;
+  }
+  if (st) st.textContent = '☁️ ' + agent + ' 브리핑 시트에 전송 중...';
+  try {
+    const res = await fetch(gasUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        pin: pin,
+        action: 'ai_webhook',
+        agent: agent,
+        target: 'briefing',
+        payload: { topic: def ? def.title : id, summary: txt, priority: 'CUSTOM_PROMPT' }
+      })
+    });
+    const out = await res.json();
+    if (st) st.textContent = out.ok ? '✅ 시트 적재 완료 (' + out.savedTo + ')' : '🔴 전송 실패: ' + (out.error || '');
+  } catch (e) {
+    if (st) st.textContent = '🔴 웹훅 연결 오류';
+  }
+}
+function renderPromptVault() {
+  const grid = document.getElementById('promptVaultGrid');
+  if (!grid) return;
+  const q = (document.getElementById('promptVaultSearch')?.value || '').trim().toLowerCase();
+  const edits = getSavedPromptEdits();
+  const list = MUSE_PROMPTS_DEFAULT.filter(p => !q || p.title.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q) || (edits[p.id] || p.text).toLowerCase().includes(q));
+  grid.innerHTML = list.map(p => {
+    const curVal = edits[p.id] !== undefined ? edits[p.id] : p.text;
+    return `
+      <div class="prompt-card">
+        <div class="row-between">
+          <div><span class="badge b-blue">${p.cat}</span> <strong class="small">${p.title}</strong></div>
+          <div class="chips">
+            <button class="chip" onclick="copyPromptById('${p.id}')">📋 복사</button>
+            <button class="chip" onclick="sendPromptToWebhook('${p.id}')">☁️ 시트 전송</button>
+            <button class="chip" onclick="resetPromptText('${p.id}')">↺</button>
+          </div>
+        </div>
+        <textarea class="prompt-editor" onchange="savePromptText('${p.id}', this.value)">${curVal}</textarea>
+      </div>`;
+  }).join('');
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(renderPromptVault, 80));
+
+
+// ============================================================
+// v3.36: RIM (초과이익모형) Auto-Calculator & Trading Scenario Engine
+// 공식: 적정주가 = BPS + (BPS * (ROE - re)) / (re - g)  [지속성장 / 체감형(ω) 지원]
+// ============================================================
+function calcRimValues(bps, roePct, rePct, gPct, omega) {
+  const b = Math.max(0, Number(bps || 0));
+  const roe = Number(roePct || 0) / 100;
+  const re = Math.max(0.01, Number(rePct || 8) / 100);
+  const g = Math.min(re - 0.005, Math.max(-0.05, Number(gPct || 0) / 100));
+  const ri1 = b * (roe - re); // 초과이익 (Residual Income)
+  if (b <= 0) return { ri1: 0, fairZeroG: 0, fairConstG: 0, fairFade: 0, pbrImplied: 0 };
+  const fairZeroG = b + (ri1 / re);
+  const fairConstG = b + (ri1 / (re - g));
+  const w = (omega !== undefined ? Number(omega) : 0.9);
+  const fairFade = b + (ri1 * (w / (1 + re - w)));
+  return {
+    ri1: Math.round(ri1),
+    fairZeroG: Math.max(0, Math.round(fairZeroG)),
+    fairConstG: Math.max(0, Math.round(fairConstG)),
+    fairFade: Math.max(0, Math.round(fairFade)),
+    pbrImplied: +(fairFade / b).toFixed(2)
+  };
+}
+
+function getRimOpinion(curPrice, bear, base, bull) {
+  const p = Number(curPrice || 0);
+  if (p <= 0 || base <= 0) {
+    return { badge: '입력 대기', cls: 'b-gray', action: '보유/검증', text: 'BPS·ROE·현재가를 입력하면 초과이익모형(RIM) 기반 매수·보유·매도 시나리오 의견이 자동 생성됩니다.' };
+  }
+  const upside = +(((base - p) / p) * 100).toFixed(1);
+  if (p <= bear) {
+    return {
+      badge: '🟢 적극 매수 구간 (안전마진)', cls: 'b-green', action: '매수',
+      text: `현재가(${p.toLocaleString()})가 보수적(Bear) 적정가(${bear.toLocaleString()}) 이하입니다. 기본(Base) 적정가 대비 <strong>${upside >= 0 ? '+' : ''}${upside}%</strong> 여력으로 분할 매수 매력 구간입니다.`
+    };
+  }
+  if (p <= base * 0.92) {
+    return {
+      badge: '🟢 분할 매수 우호', cls: 'b-green', action: '매수',
+      text: `현재가(${p.toLocaleString()})가 기본(Base) 적정가(${base.toLocaleString()}) 대비 <strong>${upside >= 0 ? '+' : ''}${upside}%</strong> 저평가 구간입니다. 실적·컨센서스 상향 여부를 확인하며 분할 접근하세요.`
+    };
+  }
+  if (p <= bull) {
+    return {
+      badge: '🟡 보유 · 관망 구간', cls: 'b-amber', action: '보유',
+      text: `현재가(${p.toLocaleString()})가 적정가 범위(Base ${base.toLocaleString()} ~ Bull ${bull.toLocaleString()}) 안에 있습니다. 신규 추격 매수보다 보유·실적 추이에 따른 리밸런싱이 유리합니다.`
+    };
+  }
+  return {
+    badge: '🔴 매도 · 차익실현 경계', cls: 'b-red', action: '매도',
+    text: `현재가(${p.toLocaleString()})가 낙관적(Bull) 적정가(${bull.toLocaleString()})를 초과(Base 대비 <strong>${upside}%</strong>)했습니다. 기대가 과반영되었으므로 분할 익절·비중 축소를 검토하세요.`
+  };
+}
+
+function buildRimCardHTML(idPrefix, label, curPrice, defaultBps, defaultRoe, defaultRe, defaultG, currency) {
+  const cur = Number(curPrice || 0);
+  const bps = Number(defaultBps || 0);
+  const roe = Number(defaultRoe || 12);
+  const re = Number(defaultRe || 8.5);
+  const g = Number(defaultG || 0);
+  const unit = currency || '원';
+
+  const bear = calcRimValues(bps, roe, re + 1.0, g, 0.8);
+  const base = calcRimValues(bps, roe, re, g, 0.9);
+  const bull = calcRimValues(bps, roe, Math.max(4, re - 1.0), g, 0.95);
+  const op = getRimOpinion(cur, bear.fairFade, base.fairFade, bull.fairFade);
+
+  return `
+    <div class="rim-box" id="rimBox_${idPrefix}" data-cur="${cur}" data-unit="${unit}">
+      <div class="row-between">
+        <div>
+          <strong style="font-size:15px;">🧮 RIM 초과이익모형 자동 계산 &amp; 매매 시나리오 의견 — ${label}</strong>
+          <div class="small muted">단순 PER·PBR이 아닌 <strong>주주 요구수익률(re)을 초과한 이익</strong>으로 적정주가를 산출합니다. (적정주가 = BV₀ + 초과이익 현재가치)</div>
+        </div>
+        <span class="badge ${op.cls}" id="rimBadge_${idPrefix}">${op.badge}</span>
+      </div>
+
+      <div class="rim-grid">
+        <label class="small">주당순자산 BPS (${unit})
+          <input id="rimBps_${idPrefix}" type="number" class="input-field" value="${Math.round(bps)}" oninput="recalcRimCard('${idPrefix}')" />
+        </label>
+        <label class="small">예상 ROE (%)
+          <input id="rimRoe_${idPrefix}" type="number" step="0.5" class="input-field" value="${roe}" oninput="recalcRimCard('${idPrefix}')" />
+        </label>
+        <label class="small">요구수익률 re (%)
+          <input id="rimRe_${idPrefix}" type="number" step="0.5" class="input-field" value="${re}" oninput="recalcRimCard('${idPrefix}')" />
+        </label>
+        <label class="small">장기 성장률 g (%)
+          <input id="rimG_${idPrefix}" type="number" step="0.5" class="input-field" value="${g}" oninput="recalcRimCard('${idPrefix}')" />
+        </label>
+      </div>
+
+      <div class="rim-scen-grid">
+        <div class="rim-scen-card is-buy">
+          <div class="small muted"><strong>🟢 보수적 (Bear · ω=0.8)</strong></div>
+          <div style="font-size:18px;font-weight:800;margin-top:3px;" id="rimBear_${idPrefix}">${bear.fairFade.toLocaleString()} ${unit}</div>
+          <div class="small muted">re ${(re+1).toFixed(1)}% · 초과이익 체감</div>
+        </div>
+        <div class="rim-scen-card is-hold">
+          <div class="small muted"><strong>🟡 기본 (Base · ω=0.9)</strong></div>
+          <div style="font-size:18px;font-weight:800;margin-top:3px;" id="rimBase_${idPrefix}">${base.fairFade.toLocaleString()} ${unit}</div>
+          <div class="small muted">re ${re.toFixed(1)}% · 적정 PBR ${base.pbrImplied}x</div>
+        </div>
+        <div class="rim-scen-card is-sell">
+          <div class="small muted"><strong>🔴 낙관적 (Bull · ω=0.95)</strong></div>
+          <div style="font-size:18px;font-weight:800;margin-top:3px;" id="rimBull_${idPrefix}">${bull.fairFade.toLocaleString()} ${unit}</div>
+          <div class="small muted">re ${Math.max(4, re-1).toFixed(1)}% · 성장 지속 가정</div>
+        </div>
+      </div>
+
+      <div class="rim-verdict" id="rimVerdict_${idPrefix}">
+        <strong>💡 매매 타이밍 시나리오 의견 (${op.action}):</strong> ${op.text}
+      </div>
+    </div>`;
+}
+
+function recalcRimCard(idPrefix) {
+  const box = document.getElementById('rimBox_' + idPrefix);
+  if (!box) return;
+  const cur = Number(box.dataset.cur || 0);
+  const unit = box.dataset.unit || '원';
+  const bps = Number(document.getElementById('rimBps_' + idPrefix)?.value || 0);
+  const roe = Number(document.getElementById('rimRoe_' + idPrefix)?.value || 0);
+  const re = Number(document.getElementById('rimRe_' + idPrefix)?.value || 8.5);
+  const g = Number(document.getElementById('rimG_' + idPrefix)?.value || 0);
+
+  const bear = calcRimValues(bps, roe, re + 1.0, g, 0.8);
+  const base = calcRimValues(bps, roe, re, g, 0.9);
+  const bull = calcRimValues(bps, roe, Math.max(4, re - 1.0), g, 0.95);
+  const op = getRimOpinion(cur, bear.fairFade, base.fairFade, bull.fairFade);
+
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt('rimBear_' + idPrefix, bear.fairFade.toLocaleString() + ' ' + unit);
+  setTxt('rimBase_' + idPrefix, base.fairFade.toLocaleString() + ' ' + unit);
+  setTxt('rimBull_' + idPrefix, bull.fairFade.toLocaleString() + ' ' + unit);
+  const bEl = document.getElementById('rimBadge_' + idPrefix);
+  if (bEl) { bEl.className = 'badge ' + op.cls; bEl.textContent = op.badge; }
+  const vEl = document.getElementById('rimVerdict_' + idPrefix);
+  if (vEl) vEl.innerHTML = '<strong>💡 매매 타이밍 시나리오 의견 (' + op.action + '):</strong> ' + op.text;
+}
+
+</script>
 <style>
   :root {
     --bg: #F8F6F1;
@@ -747,6 +985,61 @@
     border-radius: 12px; padding: 12px 14px;
   }
 
+
+  /* v3.35 Mobile High-Contrast Light vs Dark Theme Differentiation */
+  :root { color-scheme: light; }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #050914;
+    --card: #0E172A;
+    --card-alt: #162238;
+    --navy: #030712;
+    --navy-2: #0F172A;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --border: #334155;
+    --accent: #38BDF8;
+    --accent-soft: #0C4A6E;
+    --green: #34D399;
+    --green-soft: #064E3B;
+    --amber: #FBBF24;
+    --amber-soft: #451A03;
+    --red: #FB7185;
+    --red-soft: #4C0519;
+  }
+  @media (max-width: 768px) {
+    body { border-top: 4px solid var(--accent); }
+    .card { border-width: 1.5px; }
+    [data-theme="dark"] .card { box-shadow: 0 6px 20px rgba(0,0,0,0.65); }
+    .prompt-lib-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  }
+  .prompt-lib-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  @media (max-width: 768px) { .prompt-lib-grid { grid-template-columns: 1fr; } }
+  .prompt-card { background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .prompt-editor { width: 100%; min-height: 92px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12px; line-height: 1.5; resize: vertical; }
+
+
+  /* v3.36 RIM (Residual Income Model) Auto-Calculator & Scenario Memo Card */
+  .rim-box {
+    margin-top: 12px; border: 1.5px solid var(--accent); border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent-soft), var(--card));
+    padding: 14px 16px;
+  }
+  .rim-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  @media (max-width: 768px) { .rim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rim-scen-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 640px) { .rim-scen-grid { grid-template-columns: 1fr; } }
+  .rim-scen-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; text-align: center;
+  }
+  .rim-scen-card.is-sell { border-top: 4px solid var(--red); }
+  .rim-scen-card.is-hold { border-top: 4px solid var(--amber); }
+  .rim-scen-card.is-buy { border-top: 4px solid var(--green); }
+  .rim-verdict {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: var(--card); border-left: 5px solid var(--accent); font-size: 12.5px; line-height: 1.6;
+  }
+
 </style>
 </head>
 <body>
@@ -754,7 +1047,7 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-badge">온비아랑 v3.25</div>
+      <div class="brand-badge">온비아랑 v3.36</div>
       <div>
         <div class="brand-title">투자·자산관리 데이터창고</div>
         <div class="brand-sub">한·미 전종목(Yahoo+Naver) · 글로벌 14대 증시 · 부동산 · 자산+가계부</div>
@@ -888,6 +1181,67 @@
       </div>
     </div>
 
+
+    <!-- v3.27 Batch #10: 24-Month PhD Dissertation Checklist (cumulative 81장 반영) -->
+    <div class="card mt16" style="border-left:5px solid var(--accent);">
+      <div class="card-title">
+        <span>✅ 박사학위논문 24개월 체크리스트 (배치 #10 · 누적 81장 반영)</span>
+        <span class="badge b-blue">2주마다 초안 피드백 필수</span>
+      </div>
+      <div class="small muted mb8">
+        충남대 식품학 석박사통합(부분제 · 2029년 상반기 목표) 기준으로 역산 매핑한 24개월 실행 체크리스트입니다. 면담 2~3일 전 초안 제출·피드백 반영·다음 목표 합의를 루틴화하세요.
+      </div>
+      <div class="concept-grid">
+        <div class="concept-item">
+          <strong>1~3개월 차 · 주제 &amp; 독창성 정립</strong>
+          선행연구 탐색·학위요건 확인 → 연구 공백 정리·질문 구체화 → 범위·일정 확정 (2주: 후보/문헌표/서론, 4주: 계획/질문초안/수정본).
+        </div>
+        <div class="concept-item">
+          <strong>4~6개월 차 · 이론적 틀 &amp; 연구 설계</strong>
+          이론적 틀·문헌고찰 집필 → 분석법·표집·타당성 계획 → 프로포절 승인 및 윤리/IRB·자료관리 검토.
+        </div>
+        <div class="concept-item">
+          <strong>7~9개월 차 · 윤리 승인 &amp; 본연구 준비</strong>
+          IRB/동의서·비식별화 정비 → 예비연구 실시·도구 검증 → 설계 보완 후 본연구 일정 확정.
+        </div>
+        <div class="concept-item">
+          <strong>10~12개월 차 · 본연구 수행 &amp; 자료 엄밀성</strong>
+          설계 기반 자료 수집·연구일지 기록 → 누락/오류/편향 점검 → 미비점 보완·코딩 기준 확정.
+        </div>
+        <div class="concept-item">
+          <strong>13~15개월 차 · 자료 분석 &amp; 결과 검증</strong>
+          질문별 코딩·분석 및 근거 추적 기록 → 신뢰성·타당성·예외 검토 → 표/도표 구조화 및 결과 장 초안.
+        </div>
+        <div class="concept-item">
+          <strong>16~18개월 차 · 논의 &amp; 학문적 기여</strong>
+          선행연구 비교·해석 → 독창적 기여·시사점 정리 → 한계/반례 검토 및 결론 논리 연결.
+        </div>
+        <div class="concept-item">
+          <strong>19~21개월 차 · 원고 통합 &amp; 예비심사</strong>
+          전체 장 통합·AI 사용 고지 확인 → 초록/인용/참고문헌·저작권 대조 → 학과 양식·예비심사 자료 준비.
+        </div>
+        <div class="concept-item" style="border-left:3px solid var(--green);">
+          <strong>22~24개월 차 · 디펜스 &amp; 학위논문 마무리</strong>
+          최종 원고·예상 Q&amp;A 정리 → 구술·본심사 대응 및 답변서 작성 → 인준 확인·보존용 최종본 제출/유보 이행.
+        </div>
+      </div>
+    </div>
+
+
+    <!-- v3.32 Batch #15: SNU 7 Research Tools -->
+    <div class="card mt16" style="border-left:5px solid var(--green);">
+      <div class="card-title">
+        <span>🔬 배치 #15 · 서울대생 연구 꿀팁 도구 7선 (충남대 SCI 2편 연동)</span>
+        <span class="badge b-green">Claude Code 호환</span>
+      </div>
+      <div class="concept-grid">
+        <div class="concept-item"><strong>[선행연구 조사]</strong>1. Connected Papers(시각적 탐색) · 2. Google Scholar Alerts(최신 논문 메일 알림)</div>
+        <div class="concept-item"><strong>[설계·실험]</strong>3. Supervisor-Skills(타당성·설계·리뷰) · 4. Scientific-Agent-Skills(과학 DB·분석·계산)</div>
+        <div class="concept-item"><strong>[작성·시각화]</strong>5. Academic-Research-Skills(조사~수정 워크플로) · 6. Nature-Skills(학술 표현·Figure 제작)</div>
+        <div class="concept-item"><strong>[관리·검증]</strong>7. Zotero(PDF·참고문헌·인용 자동화)</div>
+      </div>
+    </div>
+
     <!-- Batch #6 Summary -->
     <div class="card mt16" style="border-left:5px solid var(--red);">
       <div class="card-title"><span>📦 배치 #6 적재 요약 (AI 구독료 12법칙 · 2026 코스피 TOP5 · 10무료자격증 · 부자신호 12 · 뮤즈 감시6)</span><span class="badge b-red">누적 48장 반영</span></div>
@@ -965,6 +1319,90 @@
       </div>
     </div>
 
+
+
+    <!-- v3.28: Stock Study 7-Step Interactive Curriculum & Account Ladder (in Education Hub) -->
+    <div class="card mt16" style="border-left:5px solid var(--accent);">
+      <div class="card-title">
+        <span>📚 미국·한국 주식 공부 7단계 커리큘럼 &amp; 계좌 사다리 (배치 #11 · 누적 91장 반영)</span>
+        <span class="badge b-blue">교육 허브 통합 · 인터랙티브</span>
+      </div>
+      <div class="small muted mb8">
+        <strong>구조적 배치 판단:</strong> 계좌·세금·시장·실적·환율·분산·심리는 단일 종목 호가가 아니라 <strong>반복 학습용 커리큘럼</strong>이므로 <code>🧠 AI 도구 &amp; 교육 허브</code>에 배치하고, <code>🤖 에이전트 허브</code>에는 요약 카드만 연동했습니다.
+      </div>
+
+      <!-- 7-Step Infographic SVG -->
+      <div class="svg-flow-wrap" style="margin:8px 0 12px;">
+        <svg viewBox="0 0 740 86" xmlns="http://www.w3.org/2000/svg">
+          <g>
+            <rect x="6" y="8" width="96" height="70" rx="10" fill="#1D4ED8"/><text x="54" y="34" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">1. 시장</text><text x="54" y="56" text-anchor="middle" fill="#E0E7FF" font-size="10">S&amp;P500·나스닥</text>
+            <rect x="110" y="8" width="96" height="70" rx="10" fill="#0F766E"/><text x="158" y="34" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">2. 기업</text><text x="158" y="56" text-anchor="middle" fill="#CCFBF1" font-size="10">매출·해자</text>
+            <rect x="214" y="8" width="96" height="70" rx="10" fill="#7C3AED"/><text x="262" y="34" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">3. 실적</text><text x="262" y="56" text-anchor="middle" fill="#EDE9FE" font-size="10">공시·마진</text>
+            <rect x="318" y="8" width="96" height="70" rx="10" fill="#D97706"/><text x="366" y="34" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">4. 가격</text><text x="366" y="56" text-anchor="middle" fill="#FEF3C7" font-size="10">PER·밸류</text>
+            <rect x="422" y="8" width="96" height="70" rx="10" fill="#0284C7"/><text x="470" y="34" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">5. 금리·환율</text><text x="470" y="56" text-anchor="middle" fill="#E0F2FE" font-size="10">FX·금리</text>
+            <rect x="526" y="8" width="96" height="70" rx="10" fill="#059669"/><text x="574" y="34" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">6. 분산</text><text x="574" y="56" text-anchor="middle" fill="#D1FAE5" font-size="10">바구니 10개</text>
+            <rect x="630" y="8" width="104" height="70" rx="10" fill="#B91C1C"/><text x="682" y="34" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">7. 심리</text><text x="682" y="56" text-anchor="middle" fill="#FEE2E2" font-size="10">중간 -14%</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Step Chips -->
+      <div class="chips" id="study7Chips">
+        <button class="chip active" onclick="renderStudy7Step(1, this)">1. 시장 (S&amp;P500 vs 나스닥)</button>
+        <button class="chip" onclick="renderStudy7Step(2, this)">2. 기업 (매출·해자)</button>
+        <button class="chip" onclick="renderStudy7Step(3, this)">3. 실적 (공시·마진)</button>
+        <button class="chip" onclick="renderStudy7Step(4, this)">4. 가격 (25년 본전 함정)</button>
+        <button class="chip" onclick="renderStudy7Step(5, this)">5. 금리·환율 (FX 역풍)</button>
+        <button class="chip" onclick="renderStudy7Step(6, this)">6. 분산 (1종목 vs 10종목)</button>
+        <button class="chip" onclick="renderStudy7Step(7, this)">7. 심리 (46년 중 35년 상승)</button>
+        <button class="chip" onclick="renderStudy7Step(8, this)">🏦 계좌 사다리 5단계</button>
+      </div>
+
+      <div id="study7Detail" class="mt12"></div>
+      <div class="mt16">
+        <div class="small mb8"><strong>📊 7단계 학습 체감 변동성·낙폭 비교 차트 (참고 지표)</strong></div>
+        <canvas id="study7Chart" height="95"></canvas>
+      </div>
+    </div>
+
+
+    <!-- v3.31 Batch #14: AI Tool 7-Category Learning Roadmap (cumulative 116장 반영) -->
+    <div class="card mt16" style="border-left:5px solid var(--accent);">
+      <div class="card-title">
+        <span>🧭 배치 #14 · 학습 우선순위 AI Tool 7대 카테고리 재정리 (누적 116장)</span>
+        <span class="badge b-blue">실무·박사·대시보드 최적화</span>
+      </div>
+      <div class="concept-grid">
+        <div class="concept-item">
+          <strong>1순위 · 기획/리서치 (핵심 3종)</strong>
+          <strong>클로드(1위)</strong> · ChatGPT(2위) · 제미나이(3위) — 전략 초안, 반박·역인터뷰, 논문 구조화.
+        </div>
+        <div class="concept-item">
+          <strong>2순위 · AI 에이전트 (실무 비서)</strong>
+          <strong>피클(1위·메일비서)</strong> · 뮤즈(2위) · 클로드 듀엣(3위) — <em>한국 내 전화대신·결제 가드레일 유지</em>.
+        </div>
+        <div class="concept-item">
+          <strong>3순위 · 레퍼런스 수집 (데이터 파이프라인)</strong>
+          <strong>Apify(1위·스크래퍼)</strong> · Sort Feed(2위·피드정렬) · 뷰트랩(3위·유튜브분석).
+        </div>
+        <div class="concept-item">
+          <strong>4순위 · 이미지 생성 (인포그래픽·POP)</strong>
+          <strong>Nano Banana 3(1위)</strong> · ChatGPT Image 2.6(2위) · Microsoft Image 2.7(3위).
+        </div>
+        <div class="concept-item">
+          <strong>5순위 · 영상 생성 (캠페인·홍보)</strong>
+          <strong>Seedance 2.5(1위)</strong> · Kling 4.0(2위) · HappyWan(3위).
+        </div>
+        <div class="concept-item">
+          <strong>6순위 · 영상 편집 (가편집·타임라인)</strong>
+          <strong>클로드 AI 가편집(1위)</strong> · 캡컷 Pro(2위) · 프리미어 프로(3위).
+        </div>
+        <div class="concept-item" style="grid-column:1 / -1;border-left:3px solid var(--green);">
+          <strong>7순위 · 오디오 (보이스·나레이션)</strong>
+          <strong>Qwen Audio 3.1(1위)</strong> · ElevenLabs v4(2위) · Fish Audio S3(3위) — <em>연구 브리핑·제품 소개 음성 자동화</em>.
+        </div>
+      </div>
+    </div>
 
     <!-- v3.22 Batch #5: AI Tier Matrix & 20 Free AI Courses -->
     <div class="card mt16" style="border-left:5px solid var(--green);">
@@ -1204,6 +1642,236 @@
         <button class="chip" onclick="copyAi6Prompt('emp5','삼성전자')">직원5 한장요약 복사</button>
         <button class="chip" onclick="copyAi6Prompt('emp6','삼성전자')">직원6 사지마 복사</button>
       </div>
+    </div>
+
+
+    <!-- v3.26 Batch #9 Summary (cumulative 72장 반영: AI 비서 실무 범위 + 10분 밸류에이션 프레임워크) -->
+    <div class="card mt16" style="border-left:5px solid var(--accent);">
+      <div class="card-title">
+        <span>📐 배치 #9 적재 요약 (AI 비서 실무 범위 · 10분 P/E·PEG·PSR 밸류에이션)</span>
+        <span class="badge b-blue">누적 72장 반영</span>
+      </div>
+      <div class="concept-grid">
+        <div class="concept-item">
+          <strong>📱 AI 비서 실무 분담 (2026.12.30 기준)</strong>
+          대신 전화(피클·에이닷올) · KTX/예매(톡톡박사·이음큐브) · 장소예약(네이버 버드·카카오 카나나) · 등본/서류(PASS) · 메일(뮤즈·제미나이). <em>주의: 결제 전 직접 확인, 한국 내 뮤즈·제미나이 대신 전화 불가, 챗GPT 닷·클로드 듀엣은 유료.</em>
+        </div>
+        <div class="concept-item">
+          <strong>🧮 10분 밸류에이션 6단계</strong>
+          1) P/E(TTM) 확인(미국 대기업 평균 ~25배, 역사 평균 ~16배) · 2) PEG(P/E÷성장률: 1 안팎 적정, 2 초과 고평가) · 3) 동종업계 비교 · 4) 과거 5년 P/E 밴드 비교 · 5) 가치함정(반토막 테스트) · 6) 적자 시 PSR &amp; 매출총이익률(마진).
+        </div>
+      </div>
+    </div>
+
+
+    <!-- v3.27 Batch #10 Summary (cumulative 81장 반영: 박사학위논문 24개월 체크리스트) -->
+    <div class="card mt16" style="border-left:5px solid var(--green);">
+      <div class="card-title">
+        <span>🎓 배치 #10 적재 요약 (박사학위논문 24개월 체크리스트 · 2주 피드백 루틴)</span>
+        <span class="badge b-green">누적 81장 반영</span>
+      </div>
+      <div class="small" style="line-height:1.7;">
+        1~3M 주제·독창성 → 4~6M 설계·프로포절 → 7~9M IRB·예비연구 → 10~12M 본연구·엄밀성 → 13~15M 분석·검증 → 16~18M 논의·기여 → 19~21M 통합·예비심사 → 22~24M 디펜스·최종제출까지 8단계 마일스톤과 2주 단위 지도교수 피드백 루틴을 <strong>🎓 충남대 박사 · SCI 논문 2편</strong> 탭에 반영했습니다.
+      </div>
+    </div>
+
+
+    <!-- v3.28 Batch #11 Summary (cumulative 91장 반영: 7단계 주식공부 + 계좌 사다리) -->
+    <div class="card mt16" style="border-left:5px solid var(--accent);">
+      <div class="card-title">
+        <span>📚 배치 #11 적재 요약 (주식공부 7단계 · 계좌 사다리 5선 → 교육 허브 배치)</span>
+        <span class="badge b-blue">누적 91장 반영</span>
+      </div>
+      <div class="small" style="line-height:1.7;">
+        1.시장(S&amp;P500·나스닥) → 2.기업 → 3.실적 → 4.가격(시스코 25년 본전 사례) → 5.금리·환율 → 6.분산 → 7.심리(연중 -14%·46년 중 35년 상승) 및 계좌 사다리(CMA·ISA·SPLG/QQQM·IRP·KRX금)를 <strong>🧠 AI 도구 &amp; 교육 허브</strong>에 인터랙티브 차트·기법으로 반영했습니다.
+      </div>
+    </div>
+
+
+    <!-- v3.29 Batch #12 Summary (cumulative 101장 반영: 2027 예산 825조·ChatGPT 12법·툴킷·나중에 공부할 3가지) -->
+    <div class="card mt16" style="border-left:5px solid var(--red);">
+      <div class="card-title">
+        <span>🏛️ 배치 #12 적재 요약 (2027 예산 825조 · ChatGPT 12법 · 투자 툴킷 · 나중에 공부할 3가지)</span>
+        <span class="badge b-red">누적 101장 반영</span>
+      </div>
+      <div class="concept-grid">
+        <div class="concept-item">
+          <strong>🏛️ 2027 예산 825조 (전년比 +13.3%)</strong>
+          방산 22조2,864억(KAI·한화에어로·한화시스템·LIG·현대로템) · 우주항공 1조6,251억(누리호·초소형위성·아리랑8호) · AI 4조6,250억(삼성SDS·NAVER·NHN·카카오·SKT) · 전력망 5,724억(효성중공·HD현대일렉·LS일렉·일진전기·LS전선) · 반도체 펀드대출 2조5,792억(삼성전자 2.5조·두산테스나·피에스케이·테크윙·하나마이크론).
+        </div>
+        <div class="concept-item">
+          <strong>🤖 ChatGPT 활용 12가지</strong>
+          전문가화 · 역인터뷰 · 반박요청 · 계약서함정 · 화면공유 · 협상시뮬 · 사진→엑셀 · 뉴스비서 · 구매후회예측 · 사업실패예측 · 의사결정계산기 · 업무매뉴얼.
+        </div>
+        <div class="concept-item" style="border-left:3px solid var(--amber);">
+          <strong>⛔ 나중에 공부할 3가지 (초보 보류)</strong>
+          1) 차트(기업 이해 후) · 2) 옵션(만기·0원 위험) · 3) 3배 레버리지(변동성·음의복리 주의).
+        </div>
+        <div class="concept-item" style="border-left:3px solid var(--blue);">
+          <strong>🧰 투자자 툴킷 &amp; 급소 심리</strong>
+          Investopedia·Coursera·Finviz·TradingView·Macrotrends·GoogleSheets. 심리 급소: 부자(손실공포) · 경영자(효율화) · 부모(자녀) · 시니어(건강).
+        </div>
+      </div>
+    </div>
+
+
+    <!-- v3.30 Batch #13 Audit & Integration (cumulative 109장 반영: 전략천재 8원칙·피지컬AI·AI ETF 5종) -->
+    <div class="card mt16" style="border-left:5px solid var(--green);">
+      <div class="card-title">
+        <span>♟️ 배치 #13 전략천재 멘탈모델 감사 &amp; 반영 (누적 109장)</span>
+        <span class="badge b-green">전수 감사 완료</span>
+      </div>
+      <div class="concept-grid">
+        <div class="concept-item">
+          <strong>1~4. 자리(Position) · 집중 · 비대칭</strong>
+          01 중심 장악(체스 8칸 vs 2칸) · 02 레버리지(사람/자본/코드·미디어/AI) · 03 한 점 집중(1940 아르덴·90일 2개 중단) · 04 비대칭 전장(미니멀·틈새).
+        </div>
+        <div class="concept-item">
+          <strong>5~8. 수(Tempo) · 협상 · 전쟁 · 시간</strong>
+          05 OODA 루프 &amp; 침묵 · 06 BATNA(위협은 쓰지 않을 때 강함) · 07 갬빗(전투 패·전쟁 승) · 08 파비우스 지연전(생존이 시간).
+        </div>
+        <div class="concept-item" style="border-left:3px solid var(--blue);">
+          <strong>🤖 AI ETF 5종 (중복 체크)</strong>
+          OAIW(소프트뱅크 15%) · ANTW(앤트로픽 21.1%) · DEPW(구글 20.2%) · MTAW(메타 19.5%) · XAIW(스페이스X 18.6%) — <em>브로드컴 3개 ETF 중복 주의</em>.
+        </div>
+        <div class="concept-item" style="border-left:3px solid var(--amber);">
+          <strong>🦾 피지컬 AI 530억 과제</strong>
+          LG전자(340억 주관)·로보티즈·KT·현대로템(국방 과제). <em>주의: 3% 룰·단일/상위10 ETF 중복 점검 필요</em>.
+        </div>
+      </div>
+    </div>
+
+
+    <!-- v3.31 Batch #14 Summary -->
+    <div class="card mt16" style="border-left:5px solid var(--accent);">
+      <div class="card-title">
+        <span>🛠️ 배치 #14 적재 요약 (AI Tool 7대 카테고리 순위 → 교육 허브 반영)</span>
+        <span class="badge b-blue">누적 116장 반영</span>
+      </div>
+      <div class="small" style="line-height:1.7;">
+        에이전트(피클·뮤즈·클로드듀엣) · 레퍼런스(Apify·SortFeed·뷰트랩) · 기획(클로드·ChatGPT·제미나이) · 이미지(Nano Banana 3·Image 2.6·2.7) · 영상생성(Seedance 2.5·Kling 4.0·HappyWan) · 영상편집(클로드·캡컷Pro·프리미어) · 오디오(Qwen Audio 3.1·ElevenLabs v4·Fish Audio S3)를 <strong>🧠 AI 도구 &amp; 교육 허브</strong>에 학습 우선순위별로 재정리했습니다.
+      </div>
+    </div>
+
+
+    <!-- v3.32 Batch #15 Summary (cumulative 121장 반영) -->
+    <div class="card mt16" style="border-left:5px solid var(--green);">
+      <div class="card-title">
+        <span>🤖 배치 #15 적재 요약 (울트론 12에이전트 · 서울대 연구 7도구 · 5억 사다리 · AI 32 매트릭스 · Data 3직무)</span>
+        <span class="badge b-green">누적 121장 반영</span>
+      </div>
+      <div class="concept-grid">
+        <div class="concept-item">
+          <strong>🧠 프로젝트 울트론 (Claude Code · 12에이전트)</strong>
+          설계자 · 개발자 · 리서처 · 트레이더 · 크리에이터 · 운영자 · 마케터 · 세일즈 · 메모리 · 비평가 · 진화자 · 수호자 — 마스터(뮤즈 Main) 산하 12역할 표준화.
+        </div>
+        <div class="concept-item">
+          <strong>🎓 서울대생 연구 꿀팁 7도구 (박사 탭 연동)</strong>
+          Connected Papers · Google Scholar Alerts · Supervisor-Skills · Scientific-Agent-Skills · Academic-Research-Skills · Nature-Skills · Zotero.
+        </div>
+        <div class="concept-item" style="border-left:3px solid var(--blue);">
+          <strong>📊 AI 관련주 32사 매트릭스</strong>
+          1) 핵심주도(NVDA·MSFT·GOOGL·AVGO·AMD·PLTR·SK하이닉스·ANET) · 2) 인프라(TSM·ASML·AMAT·LRCX·VRT·ETN·GEV·삼성전자) · 3) 미래수혜(OKLO·SMR·IONQ·RGTI·QBTS·QUBT·두산로보·레인보우) · 4) 미래성장(SOUN·AI·BBAI·RXRX·TEM·CRWV·루닛·솔트룩스).
+        </div>
+        <div class="concept-item" style="border-left:3px solid var(--amber);">
+          <strong>🛣️ Data 3직무 &amp; 3-40대 5억 5단계</strong>
+          Scientist(Python~ML배포) · Engineer(PySpark/Airflow/ETL/Docker) · Analyst(Excel/SQL/BI/스토리텔링). 5억 사다리: ①안전마진(CMA) → ②절세계좌 ETF → ③성장주 바스켓 → ④연금 → ⑤퇴직연금.
+        </div>
+      </div>
+    </div>
+
+
+    <!-- v3.33 Batch #16 Summary (cumulative 127장 반영: 메타 뮤즈 25스킬 + 양방향 웹훅) -->
+    <div class="card mt16" style="border-left:5px solid #2563EB;">
+      <div class="card-title">
+        <span>🧩 배치 #16 적재 요약 (메타 뮤즈 25스킬 &amp; Apps Script 양방향 웹훅 Hub)</span>
+        <span class="badge b-blue">누적 127장 · v3.33</span>
+      </div>
+      <div class="concept-grid">
+        <div class="concept-item">
+          <strong>1. 디자인 &amp; 영상 (5종)</strong>
+          Frontend Design · Canvas Design · Algorithmic Art · Theme Factory · Remotion Create (대시보드 UI·루솔 POP·숏폼).
+        </div>
+        <div class="concept-item">
+          <strong>2. 문서 &amp; 자료 (5종)</strong>
+          DOCX · PPTX · XLSX · PDF · Doc Coauthoring (에르코스 2027 보고서·SCI 논문 PDF 병합/추출).
+        </div>
+        <div class="concept-item">
+          <strong>3. 마케팅 (5종)</strong>
+          Copywriting · SEO Audit · CRO · Emails · Social (상세페이지·B2B/KOICA 제안 이메일).
+        </div>
+        <div class="concept-item">
+          <strong>4. 개발 (5종)</strong>
+          Writing Plans · Subagent-Driven Dev · Git Worktrees · MCP Builder · Skill Creator (외부 DB·API 연결).
+        </div>
+        <div class="concept-item">
+          <strong>5. 테스트 &amp; 검증 (5종)</strong>
+          Webapp Testing · Systematic Debugging · TDD · Requesting Code Review · Verification Before Completion.
+        </div>
+        <div class="concept-item" style="border-left:3px solid var(--green);">
+          <strong>🔗 양방향 웹훅 연결 (`Code_v3_8_webhook.gs`)</strong>
+          • GET <code>?action=get_ai_feed&amp;pin=...</code> (비서가 창고 데이터 읽기)<br>
+          • POST <code>action: "ai_webhook"</code> (뮤즈·피클·버드·모두의 A → 시트 자동 적재)<br>
+          • 안전 가드레일: 알리기만(자동 매수·발송 금지), 중지 확인, 주간 예약 점검.
+        </div>
+      </div>
+    </div>
+
+
+    <!-- v3.34 Batch #17 Summary (cumulative 133장 반영: 주가4단계·AI업무비서12·보조지표10·2027코스피12·지원100·무자본20·Muse100) -->
+    <div class="card mt16" style="border-left:5px solid #0F766E;">
+      <div class="card-title">
+        <span>📌 배치 #17 적재 요약 (주가 4단계 · AI 비서 12 · 보조지표 10 · 2027 코스피 12 · Muse 100)</span>
+        <span class="badge b-green">누적 133장 · v3.34</span>
+      </div>
+      <div class="concept-grid">
+        <div class="concept-item">
+          <strong>📈 주가 4단계 &amp; 영업이익 증가율</strong>
+          1단계(횡보·바닥) → 2단계(돌파·후퇴·상승) → 3단계(고점 박스·저항/지지) → 4단계(이탈·하락). 이익 증가율 변곡과 함께 점검.
+        </div>
+        <div class="concept-item">
+          <strong>💼 AI 업무 비서 12 (Claude·ChatGPT·NotebookLM·Notion AI·Browse AI)</strong>
+          상사 의도·실수 방지·거래처 협상·회의 준비·인수인계·엑셀 오류·계약서 리스크·감정 조절·경쟁사 감시·기억·반복 발견·연봉 협상.
+        </div>
+        <div class="concept-item">
+          <strong>📊 핵심 보조지표 TOP 10</strong>
+          볼린저 밴드·MACD·RSI·200 EMA·21 EMA·거래량·VWAP·ATR·ADX·볼륨 프로필 (<em>참고용 · 기업 펀더멘털 우선</em>).
+        </div>
+        <div class="concept-item">
+          <strong>🇰🇷 2027 코스피 증권사 12곳 전망</strong>
+          평균 예상 하단 4,558 ~ 상단 8,375 (기준 5,173.41 대비 상단 평균 +61.9%, 한화투자 9,300 · KB/현대차 9,000).
+        </div>
+        <div class="concept-item">
+          <strong>🏛️ 직장인 정부지원 100선 &amp; AI 무자본 20</strong>
+          고용24·국세청·복지로·주택도시기금 100항목 체크 + 1인 크리에이터·뉴스레터·자동화·컨설팅 20아이템.
+        </div>
+        <div class="concept-item" style="border-left:3px solid var(--accent);">
+          <strong>✨ Muse 100가지 체크리스트 (10영역)</strong>
+          인스타·스레드·전자책·영상/이미지·메타광고·업무자동화·돈/사업·일상비서·만들기·협업/연결.
+        </div>
+      </div>
+    </div>
+
+
+    <!-- v3.35 Batch #18: Editable Muse Prompt Vault (10 Prompts) + Webhook Sync Tester -->
+    <div class="card mt16" style="border-left:5px solid var(--accent);" id="musePromptVaultCard">
+      <div class="card-title">
+        <span>✏️ 뮤즈·비서 커스텀 프롬프트 보관소 (검색·직접 수정·복사·웹훅 전송 · 배치 #18)</span>
+        <div class="chips">
+          <input id="promptVaultSearch" type="text" class="input-field" style="width:200px;margin-top:0;padding:5px 9px;" placeholder="프롬프트 검색 (예: 브리핑, 메일, 구독)..." oninput="renderPromptVault()" />
+          <select id="promptWebhookAgent" class="input-field" style="width:125px;margin-top:0;padding:5px 8px;">
+            <option value="Muse">뮤즈(Muse)</option>
+            <option value="Pickle">피클(Pickle)</option>
+            <option value="Bird">버드(Bird)</option>
+            <option value="EveryoneA">모두의 A</option>
+          </select>
+        </div>
+      </div>
+      <div class="small muted mb8">
+        원하는 항목을 검색해 <code>[대괄호]</code> 값을 바로 수정한 뒤, <strong>📋 복사</strong>로 비서에 붙여넣거나 <strong>☁️ 시트 전송</strong>으로 <code>Code_v3_8_webhook.gs</code>에 기록하세요. (수정 내용은 브라우저에 자동 저장)
+      </div>
+      <div id="promptVaultGrid" class="prompt-lib-grid"></div>
+      <div id="promptVaultStatus" class="small mt8" style="font-weight:700;color:var(--green);"></div>
     </div>
 
     <!-- Batch 1 Routine Prompts Vault -->
@@ -1775,6 +2443,23 @@
       <div class="card-title"><span>19개 심층 산업 도메인 내비게이터</span><span class="badge b-blue">4단 표준 모듈: 컨셉 · 3축 대장주 · 숨은 진주 · 심층 실적</span></div>
       <div class="chips mt8" id="domainChips"></div>
     </div>
+
+    <div class="card mt16" style="border-left:5px solid var(--green);">
+      <div class="card-title">
+        <span>🏛️ 2027년 정부 예산 825조 핵심 섹터 맵 (배치 #12 · 클릭 시 실시간 조회)</span>
+        <span class="badge b-green">방산·우주·AI·전력망·반도체</span>
+      </div>
+      <div class="chips mt8">
+        <span class="chip" onclick="runLiveSearch('한국항공우주')">방산 22.3조 · KAI ↗</span>
+        <span class="chip" onclick="runLiveSearch('한화에어로스페이스')">한화에어로 ↗</span>
+        <span class="chip" onclick="runLiveSearch('한화시스템')">우주항공 1.6조 · 한화시스템 ↗</span>
+        <span class="chip" onclick="runLiveSearch('삼성SDS')">AI 4.6조 · 삼성SDS ↗</span>
+        <span class="chip" onclick="runLiveSearch('효성중공업')">전력망 5,724억 · 효성중공업 ↗</span>
+        <span class="chip" onclick="runLiveSearch('삼성전자')">반도체 펀드대출 2.5조 · 삼성전자 ↗</span>
+        <span class="chip" onclick="runLiveSearch('테크윙')">HBM 테스트 · 테크윙 ↗</span>
+      </div>
+    </div>
+
     <div id="domainDetail" class="mt16"></div>
   </section>
 
@@ -2686,7 +3371,7 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
       if (tab === 'realestate') { renderRe30Chart(); renderReMedia('all'); }
       if (tab === 'tools') { renderMediaHub('all'); }
       if (tab === 'fortune') { renderFortuneAll(); }
-      if (tab === 'aitools') { renderAiToolsHub('all'); }
+      if (tab === 'aitools') { renderAiToolsHub('all'); renderStudy7Step(1); initStudy7Chart(); }
     }, 30);
   });
 });
@@ -2828,6 +3513,7 @@ function renderCompanyProfileHTML(prof) {
         <div class="concept-item" style="border-left:3px solid var(--red);"><strong>⚠️ 핵심 주의 리스크</strong>${prof.risks}</div>
         <div class="concept-item"><strong>🔎 실적 발표 시 꼭 볼 숫자</strong>${prof.checkMetrics}</div>
       </div>
+      ${buildRimCardHTML('comp_' + prof.key.replace(/[^a-zA-Z0-9가-힣]/g, ''), prof.key, 0, 50000, 12, 8.5, 0, prof.market && prof.market.includes('KRX') ? '원' : '$')}
       ${renderIndustryConceptHTML(prof.domainNo, true)}
       ${renderMediaLinksAndFeed(prof.key, prof.domainNo)}
     </div>`;
@@ -3293,6 +3979,7 @@ async function runLiveSearch(preset, forceStock) {
           </div>
           ${maHtml}
           ${fundHtml}
+          ${buildRimCardHTML('search', d.name || normQ, d.price, (d.fundamentals && d.fundamentals.priceToBook > 0 ? Math.round(d.price / d.fundamentals.priceToBook) : Math.round(d.price * 0.6)), (d.fundamentals && d.fundamentals.roePct ? d.fundamentals.roePct : 12), 8.5, 0, d.currency)}
           ${researchHtml}
           ${extLinksDynamic}
           ${buildAi6PromptBarHTML(d.name || normQ)}
@@ -6483,7 +7170,7 @@ function renderAgentsHub() {
 }
 
 function copyMuseMasterPrompt() {
-  const txt = '[뮤즈 MAIN 오케스트레이터] 온비아랑 데이터창고 v3.25 기준으로 클로드 듀엣(아침브리핑), 그록봇(주말/센티먼트), 버디(용어/일정/기업), 피클(100장+ 이미지 OCR·JSON 적재) 출력을 통합해 오늘의 핵심 업데이트를 작성해줘.';
+  const txt = '[뮤즈 MAIN 오케스트레이터] 온비아랑 데이터창고 v3.36 기준으로 클로드 듀엣(아침브리핑), 그록봇(주말/센티먼트), 버디(용어/일정/기업), 피클(100장+ 이미지 OCR·JSON 적재) 출력을 통합해 오늘의 핵심 업데이트를 작성해줘.';
   navigator.clipboard?.writeText(txt);
   alert('뮤즈 MAIN 마스터 지시문이 복사되었습니다.');
 }
@@ -6492,7 +7179,69 @@ function exportImageBatchJson() {
   const payload = {
     version: 'v3.17', mainAgent: 'Meta Muse',
     subAgents: ['Claude Duet', 'Grok Bot', 'Buddy', 'Pickle'],
-    batch8: {
+    batch19: {
+        museEditablePrompts13: true,
+        rimAutoCalculator: true,
+        rimTradingScenario: ['매수','보유','매도']
+      },
+      batch18: {
+        museEditablePrompts10: true,
+        mobileHighContrastTheme: true,
+        webhookSyncEnabled: true
+      },
+      batch17: {
+        stage4Profit: true,
+        aiWorkAssistants12: true,
+        indicatorsTop10: ['BB','MACD','RSI','EMA200','EMA21','VOL','VWAP','ATR','ADX','VP'],
+        kospi2027Range12: { lowAvg: 4558, highAvg: 8375, base: 5173.41 },
+        govSupport100: true,
+        aiSoloBusiness20: true,
+        museChecklist100: true
+      },
+      batch16: {
+        muse25Skills: {
+          designVideo: ['Frontend Design','Canvas Design','Algorithmic Art','Theme Factory','Remotion Create'],
+          docsData: ['DOCX','PPTX','XLSX','PDF','Doc Coauthoring'],
+          marketing: ['Copywriting','SEO Audit','CRO','Emails','Social'],
+          dev: ['Writing Plans','Subagent-Driven Dev','Git Worktrees','MCP Builder','Skill Creator'],
+          qa: ['Webapp Testing','Systematic Debugging','TDD','Requesting Code Review','Verification Before Completion']
+        },
+        webhookEndpoint: 'Code_v3_8_webhook.gs (GET get_ai_feed / POST ai_webhook)'
+      },
+      batch15: {
+        ultron12Agents: ['설계자','개발자','리서처','트레이더','크리에이터','운영자','마케터','세일즈','메모리','비평가','진화자','수호자'],
+        snuResearchTools7: ['Connected Papers','Google Scholar Alerts','Supervisor-Skills','Scientific-Agent-Skills','Academic-Research-Skills','Nature-Skills','Zotero'],
+        aiMatrix32: true,
+        dataRoles3: ['Data Scientist','Data Engineer','Data Analyst']
+      },
+      batch14: {
+        aiCategories7: ['에이전트','레퍼런스수집','기획','이미지생성','영상생성','영상편집','오디오'],
+        topPicks: ['피클','Apify','클로드','NanoBanana3','Seedance2.5','클로드가편집','QwenAudio3.1']
+      },
+      batch13: {
+        strategy8Models: ['01_Center','02_Leverage','03_Focus','04_Asymmetry','05_OODA','06_BATNA','07_Gambit','08_Fabius'],
+        aiEtfs5: ['OAIW','ANTW','DEPW','MTAW','XAIW'],
+        physicalAiBudgetKRW_B: 53
+      },
+      batch12: {
+        budget2027TrillionKRW: 825,
+        budgetSectors: ['방산','우주항공','AI','전력망','반도체펀드대출'],
+        studyLater3: ['차트','옵션','3배레버리지'],
+        chatgpt12Count: 12
+      },
+      batch11: {
+        study7Steps: ['시장','기업','실적','가격','금리환율','분산','심리'],
+        accountLadder: ['CMA','ISA중개형','SPLG_QQQM','IRP','KRX금현물']
+      },
+      batch10: {
+        phd24mChecklist: ['1-3M_Topic','4-6M_Design','7-9M_IRB','10-12M_Fieldwork','13-15M_Analysis','16-18M_Discussion','19-21M_PreDefense','22-24M_Defense'],
+        advisorFeedbackIntervalWeeks: 2
+      },
+      batch9: {
+        aiAssistantScope: { phone: ['피클','에이닷올'], rail: ['톡톡박사','이음큐브'], booking: ['네이버 버드','카카오 카나나'], mail: ['뮤즈','제미나이'] },
+        valuation10Min: ['PE_TTM','PEG','Peer_PE','Historical_PE','Value_Trap_Half_Test','PSR_Margin']
+      },
+      batch8: {
         ai6Employees: ['거품감시원','기대치계산원','조건발굴원','뉴스영향분석가','한장요약가','사지마담당'],
         quantum5Pillars: ['IONQ','RGTI','QBTS','IBM','GOOGL','MSFT','NVDA','ARQQ','QTUM'],
         apartmentTerms16: 16,
@@ -6877,6 +7626,104 @@ function buildAi6PromptBarHTML(stockLabel) {
       </div>
       <div class="small muted mt8">💡 <strong>언제 쓰나:</strong> 처음 볼 때(직원5) → 매수 직전(직원6·직원2) → 큰 뉴스(직원4) → 급등·익절 고민(직원1) → 새 후보(직원3)</div>
     </div>`;
+}
+
+
+// ============================================================
+// v3.28 ENGINE: Stock Study 7-Step Curriculum & Account Ladder
+// ============================================================
+const STUDY_7_STEPS = {
+  1: {
+    title: '1단계 · 시장 (S&P500 vs 나스닥) — 버핏 2과목: 기업가치 × 주가대응',
+    phenomenon: '2022년 긴축장에서 S&P500(-19%) 대비 나스닥(-33%)이 더 크게 흔들렸습니다.',
+    example: 'S&P500은 500대 우량주(금융·헬스케어·소비재 포함), 나스닥은 기술주 비중이 높아 금리 민감도가 큽니다.',
+    technique: '기법: 핵심 코어(S&P500)를 바닥에 깔고, 성장(나스닥)은 분할 적립으로 변동성을 완충하세요.',
+    chartNote: '2022 하락폭: S&P500 -19% vs 나스닥 -33%'
+  },
+  2: {
+    title: '2단계 · 기업 (뭘 팔아서 돈을 버는지)',
+    phenomenon: '같은 빅테크라도 수익 모델(기기 판매·광고·AI 반도체·구독료)에 따라 현금흐름 질이 다릅니다.',
+    example: '애플(기기·생태계), 구글(광고·클라우드), 엔비디아(AI 칩·CUDA), 넷플릭스(월 구독료).',
+    technique: '기법: "내가 쓰는 물건·서비스는 어느 회사 것인가?"를 먼저 적고 매출 상위 3개 구조를 확인합니다.',
+    chartNote: '현금창출력 가시성 높은 구독·플랫폼 비중 점검'
+  },
+  3: {
+    title: '3단계 · 실적 (공시와 실적표 읽는 법)',
+    phenomenon: '매출이 늘어도 원가·이자·일회성 비용이 커지면 남는 돈이 줄어듭니다.',
+    example: '100달러 매출 중 72달러를 쓰고 28달러가 남는 구조(영업이익률 28%)처럼 매출 대비 잔여 이익을 봅니다.',
+    technique: '기법: 분기 실적 발표 시 매출 성장률 + 영업이익률 + 영업현금흐름(OCF) 세 줄을 함께 봅니다.',
+    chartNote: '예시 마진: 100 매출 - 72 비용 = 28 이익(28%)'
+  },
+  4: {
+    title: '4단계 · 가격 (좋은 회사도 비싸면 25년 물릴 수 있다)',
+    phenomenon: '2000년 시스코($80, 이익 대비 과열)는 2002년 $8.6까지 급락한 뒤 본전($80) 회복까지 약 25년이 걸렸습니다.',
+    example: '1주 가격보다 "몇 년 치 이익을 내고 사는지(P/E)"가 핵심입니다.',
+    technique: '기법: 과거 5년 P/E 밴드·동종업계 배수·PEG를 교차 확인하고 분할 매수합니다.',
+    chartNote: '시스코 사례: 2000년 $80 → 2002년 $8.6 → 2025년 $80'
+  },
+  5: {
+    title: '5단계 · 금리·환율 (내 수익을 바꾸는 둘)',
+    phenomenon: '2026년 달러 기준 주가가 +6% 올라도 환율이 -8% 하락하면 원화 환산 수익은 역전될 수 있습니다.',
+    example: '$1,000(1,439원→144만 원)가 $1,061(1,326원→141만 원)로 환산되는 환노출 현상.',
+    technique: '기법: 환노출(달러 자산 축적)과 환헤지(원화 변동 방어)를 계좌 목적에 맞게 나누고 금리 경로를 동행 체크합니다.',
+    chartNote: '주가 +6% · 환율 -8% → 원화 체감 약 -2~3%'
+  },
+  6: {
+    title: '6단계 · 분산 (돈을 나눠 담는 법)',
+    phenomenon: '한 종목이 -89% 급락할 때 100만 원 몰빵은 11만 원이 되지만, 10종목 분산(나머지 불변 가정)은 91만 원이 남습니다.',
+    example: '테마 개별주 비중 3% 이내 가드레일과 코어 ETF 병행.',
+    technique: '기법: 상관관계가 다른 자산(주식·채권·금·현금)으로 바구니를 분리합니다.',
+    chartNote: '단일 -89% 잔존 11만 원 vs 10분산 잔존 91만 원'
+  },
+  7: {
+    title: '7단계 · 심리 (오르는 해에도 중간엔 떨어진다)',
+    phenomenon: '1980~2025년 S&P500은 연중 평균 -14% 조정을 겪었으나 46년 중 35년이 상승 마감했습니다.',
+    example: '연중 하락 뉴스에 전량 투매하면 다음 반등장을 놓치기 쉽습니다.',
+    technique: '기법: 사전에 정한 현금 비중·분할매수 구간(-15%/-25%)을 기계적으로 따릅니다.',
+    chartNote: '연중 평균 -14% 조정 · 46년 중 35년 상승(76%)'
+  },
+  8: {
+    title: '🏦 계좌 사다리 5단계 (현금 → 절세 → 미국ETF → 연금 → 금)',
+    phenomenon: '같은 수익률이라도 어느 계좌에 담느냐에 따라 세후 실수령액이 달라집니다.',
+    example: '1. CMA(대기금) → 2. ISA 중개형(비과세 한도 확인) → 3. SPLG·QQQM → 4. IRP(세액공제) → 5. KRX 금현물.',
+    technique: '기법: 세법·한도·수수료는 연도별 개정 사항을 반드시 재확인하고 계좌별 목적을 분리하세요.',
+    chartNote: '계좌 사다리 5단계 체크리스트 (세법 최신 확인)'
+  }
+};
+let chStudy7 = null;
+function renderStudy7Step(stepNo, btnEl) {
+  if (btnEl) {
+    document.querySelectorAll('#study7Chips .chip').forEach(c => c.classList.remove('active'));
+    btnEl.classList.add('active');
+  }
+  const s = STUDY_7_STEPS[stepNo];
+  const el = document.getElementById('study7Detail');
+  if (!s || !el) return;
+  el.innerHTML = `
+    <div class="concept-card" style="margin-bottom:0;">
+      <div class="row-between"><strong style="font-size:15px">${s.title}</strong><span class="badge b-green">${s.chartNote}</span></div>
+      <div class="concept-grid mt8">
+        <div class="concept-item"><strong>📉 현상</strong>${s.phenomenon}</div>
+        <div class="concept-item"><strong>💡 예시</strong>${s.example}</div>
+        <div class="concept-item" style="grid-column:1/-1;border-left:3px solid var(--accent);"><strong>🛠️ 실전 기법</strong>${s.technique}</div>
+      </div>
+    </div>`;
+}
+function initStudy7Chart() {
+  const ctx = document.getElementById('study7Chart');
+  if (!ctx || chStudy7) return;
+  chStudy7 = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['S&P500(22년)', '나스닥(22년)', '시스코(00~02)', '단일 -89% 잔존', '10분산 잔존', '연중 평균 MDD'],
+      datasets: [{
+        label: '참고 지표 (%)',
+        data: [-19, -33, -89, 11, 91, -14],
+        backgroundColor: ['#1D4ED8','#7C3AED','#DC2626','#F59E0B','#0F766E','#0284C7']
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
 }
 
 // Boot
