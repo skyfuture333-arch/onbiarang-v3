@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>온비아랑 데이터창고 v3.36 — 투자·자산관리 나침반</title>
+<title>온비아랑 데이터창고 v3.41 — 투자·자산관리 나침반</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js">
@@ -1040,6 +1040,53 @@ function recalcRimCard(idPrefix) {
     background: var(--card); border-left: 5px solid var(--accent); font-size: 12.5px; line-height: 1.6;
   }
 
+
+  /* v3.39 Interactive Term Glossary & News Card Clickable Drawer */
+  .news-card { cursor: pointer; transition: transform 0.14s, border-color 0.14s; }
+  .news-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .kr-reason-item {
+    cursor: pointer; padding: 4px 6px; border-radius: 6px; margin-bottom: 3px;
+    transition: background 0.12s;
+  }
+  .kr-reason-item:hover { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .glossary-drawer {
+    margin-top: 10px; padding: 14px; border-radius: 12px;
+    background: var(--card); border: 1.5px solid var(--accent);
+    box-shadow: var(--shadow); display: none;
+  }
+  .glossary-drawer.open { display: block; }
+
+
+  /* v3.40 Global 14 Markets Period Pills & Issue Drawer */
+  .gm-periods { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; font-size: 10.5px; }
+  .gm-p-pill { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; font-weight: 700; }
+  .gm-drawer {
+    margin-top: 12px; padding: 16px; border-radius: 14px;
+    background: var(--card); border: 2px solid var(--accent);
+    box-shadow: var(--shadow); display: none;
+  }
+  .gm-drawer.open { display: block; }
+  .gm-period-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 640px) { .gm-period-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .gm-period-box { background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px; padding: 9px; text-align: center; }
+
+
+  /* v3.41 6-Factor Flow Interactive Drawer & Enhanced Interpretation Guide */
+  .factor-card { cursor: pointer; transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s; }
+  .factor-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow); }
+  .factor-drawer {
+    margin-top: 12px; padding: 16px; border-radius: 14px;
+    background: var(--card); border: 2px solid var(--accent);
+    box-shadow: var(--shadow); display: none;
+  }
+  .factor-drawer.open { display: block; }
+  .ff-meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  @media (max-width: 768px) { .ff-meta-grid { grid-template-columns: 1fr; } }
+  .ff-meta-box { background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.6; }
+  .ff-ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+  @media (max-width: 768px) { .ff-ex-grid { grid-template-columns: 1fr; } }
+  .ff-ex-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.6; }
+
 </style>
 </head>
 <body>
@@ -1047,7 +1094,7 @@ function recalcRimCard(idPrefix) {
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-badge">온비아랑 v3.36</div>
+      <div class="brand-badge">온비아랑 v3.41</div>
       <div>
         <div class="brand-title">투자·자산관리 데이터창고</div>
         <div class="brand-sub">한·미 전종목(Yahoo+Naver) · 글로벌 14대 증시 · 부동산 · 자산+가계부</div>
@@ -1071,7 +1118,9 @@ function recalcRimCard(idPrefix) {
       <button class="nav-btn" data-tab="aitools">🧠 AI 도구 &amp; 교육 허브</button>
       <button class="nav-btn" data-tab="phd">🎓 충남대 박사 · SCI 논문 2편</button>
       <button class="nav-btn" data-tab="finance">💼 자산 &amp; 가계부</button>
+      <button class="nav-btn" data-tab="erkos">🏢 에르코스 경영(VP)</button>
       <button class="nav-btn" data-tab="fortune">🔮 나의 운세</button>
+      <button class="nav-btn" data-tab="calendar">📅 캘린더</button>
       <button class="nav-btn" data-tab="realestate">🏘️ 부동산 (서울·전국)</button>
       <button class="nav-btn" data-tab="domains">🧭 19대 산업 도메인</button>
       <button class="nav-btn" data-tab="company">🏢 기업 딥다이브</button>
@@ -1081,7 +1130,6 @@ function recalcRimCard(idPrefix) {
       <button class="nav-btn" data-tab="cycle30">📈 30년 사이클</button>
       <button class="nav-btn" data-tab="btc">₿ 비트코인</button>
       <button class="nav-btn" data-tab="liquidity">💧 유동성</button>
-      <button class="nav-btn" data-tab="calendar">📅 캘린더</button>
       <button class="nav-btn" data-tab="tools">📺 리서치·유튜브 허브</button>
     </nav>
   </div>
@@ -1090,11 +1138,8 @@ function recalcRimCard(idPrefix) {
 <!-- Universal Live Search (v3.8: KOSPI/KOSDAQ + US S&P500/Dow/Nasdaq + Yahoo/Naver + Real Estate) -->
 <div class="search-bar-wrap">
   <div class="search-mode-bar">
-    <span class="small muted"><strong>검색 대상:</strong></span>
-    <button class="chip active" id="smode-auto" onclick="setSearchMode('auto')">🌐 전체 자동</button>
-    <button class="chip" id="smode-stock" onclick="setSearchMode('stock')">📈 주식·ETF 전종목 (코스피·코스닥·S&amp;P500·다우·나스닥)</button>
-    <button class="chip" id="smode-re" onclick="setSearchMode('re')">🏘️ 부동산 (서울·전국)</button>
-    <span class="small muted" style="margin-left:auto;">Yahoo Finance + 네이버증권 실시간 동시 연동</span>
+    <span class="badge b-blue">⚡ 스마트 통합 검색</span>
+    <span class="small muted">종목(SK하이닉스·NVDA)·운세(조심할 시간대)·부동산(창동)·에르코스(자금수지·BEP)·캘린더 입력 시 해당 탭/카드로 자동 이동</span>
   </div>
   <div class="search-box">
     <span>🔎</span>
@@ -1883,11 +1928,31 @@ function recalcRimCard(idPrefix) {
 
   <!-- TAB 1: TODAY -->
   <section id="tab-today" class="section active">
-    <div class="steps">
-      <div class="step-box"><strong>01 시장 (Macro)</strong><span>국면·금리·물가·신용스프레드</span></div>
-      <div class="step-box"><strong>02 비중 (Cash)</strong><span>"종목보다 현금부터" · 200일선</span></div>
-      <div class="step-box"><strong>03 섹터 (RRG)</strong><span>상대강도·2027 주도섹터</span></div>
-      <div class="step-box"><strong>04 종목 (Earnings)</strong><span>제품·매출비중·컨센서스 상향</span></div>
+    <div class="grid g-4 mb12" id="todayCompassCards">
+      <div class="card" style="cursor:pointer;border-left:5px solid var(--amber);" onclick="document.querySelector('.nav-btn[data-tab=liquidity]').click()">
+        <div class="row-between"><strong>01 시장 (Macro)</strong><span class="badge b-amber">경계 74/100</span></div>
+        <div class="small mt8">10Y <strong>4.89%</strong> · VIX <strong>21.91</strong> · DXY <strong>106.3</strong></div>
+        <div class="small muted mt8">범위: 최저 3.8% ~ 최고 5.0% · 1W/1M/3M/6M: ↘ / ↗ / ↗ / ↗</div>
+        <div class="small mt8" style="color:var(--accent);font-weight:700;">클릭 → 유동성·매크로 Deep 보기 ↗</div>
+      </div>
+      <div class="card" style="cursor:pointer;border-left:5px solid var(--accent);" onclick="document.querySelector('.nav-btn[data-tab=finance]').click()">
+        <div class="row-between"><strong>02 비중 (Cash)</strong><span class="badge b-blue">방어 56%</span></div>
+        <div class="small mt8">현금·방어 <strong>56%</strong> vs 공격 <strong>44%</strong></div>
+        <div class="small muted mt8">권장 밴드: 40~65% · 1W/1M/3M/6M: → / ↗ / ↗ / ↗</div>
+        <div class="small mt8" style="color:var(--accent);font-weight:700;">클릭 → 자산·가계부 Deep 보기 ↗</div>
+      </div>
+      <div class="card" style="cursor:pointer;border-left:5px solid var(--green);" onclick="jumpDomain(3)">
+        <div class="row-between"><strong>03 섹터 (RRG)</strong><span class="badge b-green">전력·AI·보안</span></div>
+        <div class="small mt8">주도: <strong>전력기기·HBM·보안</strong></div>
+        <div class="small muted mt8">2027 예산 825조 연동 · 1W/1M/3M/6M: ↗ / ↗ / ↘ / ↗</div>
+        <div class="small mt8" style="color:var(--accent);font-weight:700;">클릭 → 19대 도메인 Deep 보기 ↗</div>
+      </div>
+      <div class="card" style="cursor:pointer;border-left:5px solid var(--red);" onclick="runLiveSearch('SK하이닉스', true)">
+        <div class="row-between"><strong>04 종목 (RIM)</strong><span class="badge b-red">SK하이닉스</span></div>
+        <div class="small mt8">52주 낙폭 <strong>-60.4%</strong> · RIM 시나리오</div>
+        <div class="small muted mt8">1W/1M/3M/6M: ↘ / ↘ / ↗ / ↗ · 즉시 조회</div>
+        <div class="small mt8" style="color:var(--accent);font-weight:700;">클릭 → SK하이닉스 RIM Deep 보기 ↗</div>
+      </div>
     </div>
 
 
@@ -1966,6 +2031,24 @@ function recalcRimCard(idPrefix) {
           <div class="g-row"><span class="g-tag">🔴 금리↑ + 원유↑</span><span>인플레이션 재점화 신호 — 고밸류 성장주 부담, 에너지·현금·단기채 방어 유리.</span></div>
           <div class="g-row"><span class="g-tag">🟠 주식↓ + 채권↑·금↑</span><span>경기 침체·지정학 공포로 안전자산 쏠림(Risk-Off) — 채권(TLT)·금(GLD) 헤지 작동.</span></div>
           <div class="g-row"><span class="g-tag">⚠️ 주식↓ + 채권↓</span><span>유동성 긴축 구간 — 장기채도 방어 못 하므로 단기채(SGOV)·현금이 최선.</span></div>
+          <div class="ff-ex-grid">
+            <div class="ff-ex-card" style="border-left-color:var(--green);">
+              <strong>예시 1 · 골디락스 (2023~2024 초)</strong><br>
+              물가가 꺾이고 금리가 안정되며 AI 실적 성장이 겹친 구간. <b>S&amp;P 500·나스닥(QQQ)</b> 중심으로 추세 추종이 가장 잘 먹힙니다.
+            </div>
+            <div class="ff-ex-card" style="border-left-color:var(--red);">
+              <strong>예시 2 · 인플레 재점화 (2022년)</strong><br>
+              WTI 유가 급등과 연준의 연속 금리 인상으로 <b>주식·장기채(TLT)가 동반 하락</b>. 현금·단기채(SGOV)·에너지(XLE)만 방어했습니다.
+            </div>
+            <div class="ff-ex-card" style="border-left-color:var(--amber);">
+              <strong>예시 3 · 경기침체·지정학 공포 (Risk-Off)</strong><br>
+              고용 급랭이나 지정학 충돌 시 주식이 빠지면서 <b>장기채(TLT)와 금(GLD)이 동반 상승</b>해 포트폴리오 완충 역할을 합니다.
+            </div>
+            <div class="ff-ex-card" style="border-left-color:var(--accent);">
+              <strong>예시 4 · 시장 국면 전환 체크 기준 (3종 중 2종↑)</strong><br>
+              ① 미 10년물 금리 <b>4.5% 하향 안착</b> · ② <b>S&amp;P 500 20일·200일선 회복</b> · ③ <b>HYG/TLT(신용 비율) 반등</b> 시 방어→공격 비중을 단계적으로 늘립니다.
+            </div>
+          </div>
         </div>
       </details>
     </div>
@@ -3270,6 +3353,71 @@ function recalcRimCard(idPrefix) {
           <a class="chip" style="text-decoration:none;padding:12px;" target="_blank" href="https://www.asiae.co.kr/fortune/"><strong>📰 아시아경제 운세 ↗</strong><div class="small muted mt8">오늘의 띠별·직장·재물운</div></a>
         </div>
         <div class="small muted mt12">※ 본 탭의 사주·운세는 양력 1975-03-23 10:30(남) 기준 만세력·토정비결·서양 별자리 해석을 기반으로 구성된 <strong>자기 점검·라이프스타일 나침반</strong>입니다.</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- TAB: ERKOS VP EXECUTIVE (v3.38 · 2027_erkos_PL_Tree_FINAL_Master_2.xlsx 반영) -->
+  <section id="tab-erkos" class="section">
+    <div class="ag-hero" style="background:linear-gradient(135deg,#0F1D32,#0F766E);">
+      <div>
+        <div class="badge b-amber mb8">대외비 · 에르코스 농업회사법인 VP 관제</div>
+        <div style="font-size:20px;font-weight:800;">🏢 2027 에르코스 경영(P&amp;L Tree · BEP · 자금수지) 마스터</div>
+        <div class="small" style="color:#E2E8F0;margin-top:4px;">
+          개인 투자·자산과 분리된 부사장 전용 경영 대시보드 · 17개 시트 통합 기준(순매출 430억 목표 · 영업이익률 8.0% · 안전시재 5.0억)
+        </div>
+      </div>
+      <div class="chips">
+        <span class="btn-top">수식오류 0건 정제본</span>
+      </div>
+    </div>
+
+    <div class="grid g-4">
+      <div class="card">
+        <div class="small muted">2027 순매출 목표</div>
+        <div class="kpi-num">430.0억</div>
+        <div class="small muted">2026 예상 373.4억 대비 성장</div>
+      </div>
+      <div class="card">
+        <div class="small muted">목표 영업이익률 (EBIT)</div>
+        <div class="kpi-num" style="color:var(--green);">8.0%</div>
+        <div class="small muted">임의차감(-25억) 제거 후 실측 관리</div>
+      </div>
+      <div class="card">
+        <div class="small muted">연간 순현금증감 (A+B+C)</div>
+        <div class="kpi-num" style="color:var(--accent);">+21.75억</div>
+        <div class="small muted">최소 필요 운전자금 5.06억</div>
+      </div>
+      <div class="card">
+        <div class="small muted">최소 목표 안전시재</div>
+        <div class="kpi-num" style="color:var(--amber);">5.00억</div>
+        <div class="small muted">상반기 방어 · Q4 편중 완화</div>
+      </div>
+    </div>
+
+    <div class="grid g-2 mt16">
+      <div class="card">
+        <div class="card-title"><span>🚨 P0 긴급 재검토 과제 (03_VP_재검토_체크리스트)</span><span class="badge b-red">부사장 결재</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>우선순위</th><th>계정/항목</th><th>관련 금액</th><th>핵심 조치</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge b-red">P0</span></td><td><strong>8339105 판관-부서용역비</strong></td><td>25.75억</td><td>인사·총무/매장운영 도급인력 중복 제거, R167 임의차감 삭제</td></tr>
+              <tr><td><span class="badge b-red">P0</span></td><td><strong>5299999 포장비 / 5029 부재료</strong></td><td>32.00억</td><td>전략구매·생산·물류 계정 귀속 통일, R169~170 정리</td></tr>
+              <tr><td><span class="badge b-amber">P1</span></td><td><strong>2026 비교기준 보정</strong></td><td>-6.3억 / -22.4억</td><td>4대보험 원가상계 및 상품원가 하드코딩 왜곡 대사</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📋 17개 시트 통합 마스터 구조</span><span class="badge b-blue">FINAL Master</span></div>
+        <div class="small" style="line-height:1.75;">
+          <p><strong>• 경영진 시트(01~04):</strong> VP Executive 요약 · 손익Tree 수정안 · 재검토 체크리스트 · 부서별 지침가이드</p>
+          <p class="mt8"><strong>• 자금·BEP 시트(05~09):</strong> 월별 자금수지표 · 상반기방어/Q4편중완화 · BEP 분석 · 자금수지 매뉴얼 · 본부장회의 지침</p>
+          <p class="mt8"><strong>• 원가·예산 시트(10~17):</strong> 고정비 가이드 · 월별 매출데이터 · 제조/상품 손익Tree · 예산입력양식(1,2) · 계정/부서코드 마스터 · 기타</p>
+        </div>
       </div>
     </div>
   </section>
@@ -7170,7 +7318,7 @@ function renderAgentsHub() {
 }
 
 function copyMuseMasterPrompt() {
-  const txt = '[뮤즈 MAIN 오케스트레이터] 온비아랑 데이터창고 v3.36 기준으로 클로드 듀엣(아침브리핑), 그록봇(주말/센티먼트), 버디(용어/일정/기업), 피클(100장+ 이미지 OCR·JSON 적재) 출력을 통합해 오늘의 핵심 업데이트를 작성해줘.';
+  const txt = '[뮤즈 MAIN 오케스트레이터] 온비아랑 데이터창고 v3.41 기준으로 클로드 듀엣(아침브리핑), 그록봇(주말/센티먼트), 버디(용어/일정/기업), 피클(100장+ 이미지 OCR·JSON 적재) 출력을 통합해 오늘의 핵심 업데이트를 작성해줘.';
   navigator.clipboard?.writeText(txt);
   alert('뮤즈 MAIN 마스터 지시문이 복사되었습니다.');
 }
@@ -7784,6 +7932,658 @@ initTools();
     <div id="ftModalBody" class="small" style="line-height:1.7;"></div>
   </div>
 </div>
+
+
+<script>
+(function() {
+  const ORDER_KEY = 'onbiarang_nav_order_v337';
+  const DEFAULT_ORDER = [
+    'today', 'agents', 'aitools', 'phd', 'finance',
+    'fortune', 'calendar', 'realestate', 'domains', 'company',
+    'etf', 'dividend', 'signal', 'cycle30', 'btc', 'liquidity', 'tools'
+  ];
+
+  function getNavOrder() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null');
+      if (Array.isArray(saved) && saved.length) {
+        const nav = document.getElementById('mainNav');
+        const existing = Array.from(nav.querySelectorAll('.nav-btn')).map(b => b.dataset.tab);
+        const merged = saved.filter(t => existing.includes(t));
+        existing.forEach(t => { if (!merged.includes(t)) merged.push(t); });
+        return merged;
+      }
+    } catch (e) {}
+    return DEFAULT_ORDER.slice();
+  }
+
+  function saveNavOrder(order) {
+    localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+  }
+
+  function applyNavOrder(order) {
+    const nav = document.getElementById('mainNav');
+    if (!nav) return;
+    const activeTab = nav.querySelector('.nav-btn.active')?.dataset.tab || 'today';
+    const btnMap = {};
+    Array.from(nav.querySelectorAll('.nav-btn')).forEach(b => { btnMap[b.dataset.tab] = b; });
+    order.forEach(tab => {
+      const btn = btnMap[tab];
+      if (btn) {
+        btn.setAttribute('draggable', 'true');
+        btn.classList.toggle('active', tab === activeTab);
+        nav.appendChild(btn);
+      }
+    });
+    bindTopNavDrag();
+  }
+
+  let dragSrcTab = null;
+  function bindTopNavDrag() {
+    const nav = document.getElementById('mainNav');
+    if (!nav) return;
+    nav.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.ondragstart = (e) => {
+        dragSrcTab = btn.dataset.tab;
+        btn.classList.add('dragging');
+        try { e.dataTransfer.setData('text/plain', dragSrcTab); } catch (err) {}
+      };
+      btn.ondragover = (e) => {
+        e.preventDefault();
+        const rect = btn.getBoundingClientRect();
+        const isLeft = (e.clientX - rect.left) < rect.width / 2;
+        btn.classList.toggle('drag-over-left', isLeft);
+        btn.classList.toggle('drag-over-right', !isLeft);
+      };
+      btn.ondragleave = () => {
+        btn.classList.remove('drag-over-left', 'drag-over-right');
+      };
+      btn.ondrop = (e) => {
+        e.preventDefault();
+        const rect = btn.getBoundingClientRect();
+        const isLeft = (e.clientX - rect.left) < rect.width / 2;
+        btn.classList.remove('drag-over-left', 'drag-over-right');
+        const targetTab = btn.dataset.tab;
+        const srcTab = dragSrcTab || (() => { try { return e.dataTransfer.getData('text/plain'); } catch(err){ return null; } })();
+        if (!srcTab || srcTab === targetTab) return;
+        const order = getNavOrder().filter(t => t !== srcTab);
+        const idx = order.indexOf(targetTab);
+        order.splice(isLeft ? idx : idx + 1, 0, srcTab);
+        saveNavOrder(order);
+        applyNavOrder(order);
+        dragSrcTab = null;
+      };
+      btn.ondragend = () => {
+        btn.classList.remove('dragging', 'drag-over-left', 'drag-over-right');
+        dragSrcTab = null;
+      };
+    });
+  }
+
+  let selectedModalTab = null;
+
+  window.openNavOrderModal = function() {
+    selectedModalTab = null;
+    renderOrderList();
+    document.getElementById('navOrderModal').classList.add('open');
+  };
+  window.closeNavOrderModal = function() {
+    document.getElementById('navOrderModal').classList.remove('open');
+  };
+  window.resetNavOrder = function() {
+    localStorage.removeItem(ORDER_KEY);
+    selectedModalTab = null;
+    applyNavOrder(DEFAULT_ORDER.slice());
+    renderOrderList();
+  };
+
+  function moveTabToIndex(tab, newIdx) {
+    const order = getNavOrder().filter(t => t !== tab);
+    const clamped = Math.max(0, Math.min(order.length, newIdx));
+    order.splice(clamped, 0, tab);
+    saveNavOrder(order);
+    applyNavOrder(order);
+    renderOrderList();
+  }
+
+  function renderOrderList() {
+    const listEl = document.getElementById('navOrderList');
+    if (!listEl) return;
+    const nav = document.getElementById('mainNav');
+    const labelMap = {};
+    nav.querySelectorAll('.nav-btn').forEach(b => { labelMap[b.dataset.tab] = b.textContent.trim(); });
+    const order = getNavOrder();
+
+    let modalDragTab = null;
+    listEl.innerHTML = order.map((tab, idx) => {
+      const isSel = (selectedModalTab === tab);
+      return `
+        <div class="order-row" draggable="true" data-tab="${tab}"
+          style="${isSel ? 'border:2px solid var(--accent);background:var(--accent-soft);' : ''}"
+          onclick="handleModalRowClick('${tab}', ${idx})">
+          <div class="order-row-left">
+            <span class="order-num">${idx + 1}</span>
+            <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${labelMap[tab] || tab}</strong>
+            ${isSel ? '<span class="badge b-blue">이동 대상 선택됨 · 다른 줄 클릭해 이동</span>' : ''}
+          </div>
+          <div class="order-btns" onclick="event.stopPropagation()">
+            <button ${idx === 0 ? 'disabled' : ''} onclick="moveTabRelative('${tab}', -1)" title="위로">▲</button>
+            <button ${idx === order.length - 1 ? 'disabled' : ''} onclick="moveTabRelative('${tab}', 1)" title="아래로">▼</button>
+            <button onclick="placeNextToFortune('${tab}')" title="나의 운세 옆으로">🔮옆</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    listEl.querySelectorAll('.order-row').forEach(row => {
+      row.ondragstart = () => { modalDragTab = row.dataset.tab; row.classList.add('dragging'); };
+      row.ondragover = (e) => { e.preventDefault(); row.classList.add('drag-over'); };
+      row.ondragleave = () => row.classList.remove('drag-over');
+      row.ondrop = (e) => {
+        e.preventDefault();
+        row.classList.remove('drag-over');
+        const targetTab = row.dataset.tab;
+        if (!modalDragTab || modalDragTab === targetTab) return;
+        const orderNow = getNavOrder();
+        const targetIdx = orderNow.indexOf(targetTab);
+        moveTabToIndex(modalDragTab, targetIdx);
+        modalDragTab = null;
+      };
+      row.ondragend = () => { row.classList.remove('dragging', 'drag-over'); modalDragTab = null; };
+    });
+  }
+
+  window.moveTabRelative = function(tab, delta) {
+    const order = getNavOrder();
+    const idx = order.indexOf(tab);
+    if (idx < 0) return;
+    moveTabToIndex(tab, idx + delta);
+  };
+
+  window.placeNextToFortune = function(tab) {
+    const order = getNavOrder().filter(t => t !== tab);
+    const fIdx = order.indexOf('fortune');
+    order.splice(fIdx >= 0 ? fIdx + 1 : 1, 0, tab);
+    saveNavOrder(order);
+    applyNavOrder(order);
+    renderOrderList();
+  };
+
+  window.handleModalRowClick = function(tab, idx) {
+    if (!selectedModalTab) {
+      selectedModalTab = tab;
+      renderOrderList();
+    } else if (selectedModalTab === tab) {
+      selectedModalTab = null;
+      renderOrderList();
+    } else {
+      const moving = selectedModalTab;
+      selectedModalTab = null;
+      moveTabToIndex(moving, idx);
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applyNavOrder(getNavOrder());
+  });
+})();
+</script>
+
+
+<script>
+(function() {
+  const origSearch = window.runLiveSearch;
+  window.runLiveSearch = async function(preset, forceStock) {
+    const inp = document.getElementById('globalSearchInput');
+    const rawQ = String(preset || (inp ? inp.value : '') || '').trim();
+    if (!rawQ) return;
+    if (inp) inp.value = rawQ;
+
+    const qLower = rawQ.toLowerCase();
+    // Auto-route non-stock intent queries to the right tab
+    if (!forceStock) {
+      if (qLower.includes('운세') || qLower.includes('시간대') || qLower.includes('사주') || qLower.includes('토정')) {
+        document.querySelector('.nav-btn[data-tab="fortune"]')?.click();
+        const box = document.getElementById('searchResultBox');
+        if (box) {
+          box.style.display = 'block';
+          box.innerHTML = `<div class="row-between"><strong>🔮 "${rawQ}" → 나의 운세 탭으로 이동했습니다.</strong><button class="chip" onclick="this.parentElement.parentElement.style.display='none'">닫기</button></div><div class="small muted mt8">오늘의 시간대별 운세·주의 시간대·금/수 보완 루틴을 확인하세요.</div>`;
+        }
+        return;
+      }
+      if (qLower.includes('에르코스') || qLower.includes('자금수지') || qLower.includes('bep') || qLower.includes('손익') || qLower.includes('vp')) {
+        document.querySelector('.nav-btn[data-tab="erkos"]')?.click();
+        return;
+      }
+      if (qLower.includes('캘린더') || qLower.includes('일정') || qLower.includes('fomc') || qLower.includes('cpi')) {
+        document.querySelector('.nav-btn[data-tab="calendar"]')?.click();
+        return;
+      }
+      if (qLower.includes('뮤즈') || qLower.includes('프롬프트') || qLower.includes('비서')) {
+        document.querySelector('.nav-btn[data-tab="agents"]')?.click();
+        return;
+      }
+      if (qLower.includes('박사') || qLower.includes('sci') || qLower.includes('논문')) {
+        document.querySelector('.nav-btn[data-tab="phd"]')?.click();
+        return;
+      }
+    }
+
+    if (typeof origSearch === 'function') {
+      await origSearch(rawQ, forceStock);
+    }
+
+    // Ensure SK하이닉스 / 000660 shows rich built-in card even if GAS is offline/unconfigured
+    const box = document.getElementById('searchResultBox');
+    if (box && (qLower.includes('하이닉스') || qLower.includes('000660'))) {
+      const prof = (typeof findCompanyProfile === 'function') ? findCompanyProfile('SK하이닉스') : null;
+      const rimHtml = (typeof buildRimCardHTML === 'function')
+        ? buildRimCardHTML('hynix_inst', 'SK하이닉스 (000660.KS)', 1155000, 460000, 24, 8.5, 2, '원')
+        : '';
+      if (!box.innerHTML.includes('rimBox_hynix_inst')) {
+        box.style.display = 'block';
+        box.innerHTML = `
+          <div class="row-between">
+            <div>
+              <strong style="font-size:19px;">SK하이닉스</strong>
+              <span class="badge b-blue">000660.KS</span>
+              <span class="badge b-green">HBM 글로벌 1위 · 내장 인포그래픽</span>
+            </div>
+            <button class="chip" onclick="document.getElementById('searchResultBox').style.display='none'">닫기</button>
+          </div>
+          <div class="vs-hero-grid">
+            <div class="vs-card"><div class="small muted">기준 참고가(12/15)</div><div class="vs-price-big">1,155,000원</div><div class="small muted">1W ↘ · 1M ↘ · 3M ↗ · 6M ↗</div></div>
+            <div class="vs-card"><div class="small muted">고점 대비 낙폭</div><div class="vs-price-big" style="color:var(--red);">-60.4%</div><div class="small muted">52주 변동성·수급 동시 점검</div></div>
+            <div class="vs-card"><div class="small muted">핵심 촉매</div><div class="small"><strong>HBM3E 12단·HBM4 양산</strong><br>AI 서버 eSSD 마진</div></div>
+          </div>
+          ${rimHtml}
+          ${prof && typeof renderCompanyProfileHTML === 'function' ? renderCompanyProfileHTML(prof) : ''}`;
+      }
+    }
+  };
+})();
+</script>
+
+
+<script>
+(function() {
+  const TERM_GLOSSARY = {
+    ewy: {
+      title: '외국인 야간 한국물 심리부담 (MSCI 한국 ETF · EWY)',
+      summary: '미국 정규장·야간 거래에서 한국 대표 지수를 추종하는 EWY ETF가 하락하면, 다음 날 개장 직후 외국인 현물·선물 매도 압력이 커질 수 있다는 뜻입니다.',
+      detail: '① 한국 장이 닫힌 뒤 미국에서 거래되는 대표 한국 바스켓 가격 ② 원화 약세(달러 강세)가 겹치면 환차손 우려로 외국인 차익실현이 빨라짐 ③ 단, 장 초반 갭하락 뒤 외국인이 저가 매수로 전환하는지도 함께 확인해야 합니다.',
+      query: 'EWY MSCI Korea 외국인 수급 전망',
+      ytQuery: 'MSCI Korea EWY 외국인 수급 설명',
+      tab: 'cycle30'
+    },
+    sox: {
+      title: '필라델피아 반도체(SOX) 시초가 압박',
+      summary: '미국 반도체 지수(SOX)가 약세를 보이면 삼성전자·SK하이닉스 등 국내 HBM·파운드리 대형주의 장 초반 투자심리가 위축될 가능성이 높습니다.',
+      detail: '① 미국 AI 설비투자(CapEx)·GPU·장비주 동향과 연동 ② 국내 반도체는 실적(HBM 수율·ASP)과 외국인 수급이 받쳐주면 장중 낙폭을 만회하기도 합니다.',
+      query: '필라델피아 반도체 지수 SOX 전망',
+      ytQuery: '필라델피아 반도체 지수 SOX 보는법',
+      tab: 'domains'
+    },
+    fx: {
+      title: '원/달러 환율 & 외국인 순매수 상관관계',
+      summary: '원화가 강세(환율 하락)로 돌아서면 달러 기준 외국인 투자자의 환차손 부담이 줄어들어 한국 증시 수급에 우호적으로 작용합니다.',
+      detail: '① 1,400원대 고환율 구간에서는 외인 이탈 경계가 커지고 ② 1,300원대 초반 안정 시 외국인 패시브·액티브 자금 유입 여지가 생깁니다.',
+      query: '원달러 환율 외국인 순매수 전망',
+      ytQuery: '원달러 환율 주식시장 영향 설명',
+      tab: 'liquidity'
+    },
+    us10y: {
+      title: '미국 10년물 국채금리 할인율 압박',
+      summary: '장기 국채금리가 오르면 미래 이익을 현재 가치로 환산하는 할인율이 높아져 성장주·기술주 밸류에이션에 부담을 줍니다.',
+      detail: '① 4.8~5.0% 이상 고점권에서는 고PER 성장주 변동성이 커지고 ② 금리 상승 원인이 경기 호황인지 인플레이션 재점화인지 구분해야 합니다.',
+      query: '미국 10년물 국채금리 FOMC 통화정책',
+      ytQuery: '미국 10년물 국채금리 주식 영향 설명',
+      tab: 'liquidity'
+    },
+    stockNews: {
+      title: '주식·증시 핵심 이슈 (중요도순)',
+      summary: 'AI 반도체·HBM 수급, 빅테크 CapEx, 외국인 현·선물 방향성이 오늘 국내 지수 상단을 결정합니다.',
+      query: '삼성전자 최신뉴스 중요도순',
+      ytQuery: '삼성전자 SK하이닉스 증시 전망',
+      tab: 'company'
+    },
+    bondNews: {
+      title: '채권·금리 핵심 이슈 (FOMC·국채)',
+      summary: '미 연준(FOMC) 금리 경로와 10년물 입찰 결과가 성장주 멀티플과 달러 강세 폭을 좌우합니다.',
+      query: '미국 10년물 국채금리 FOMC 최신뉴스',
+      ytQuery: 'FOMC 금리 국채금리 설명',
+      tab: 'liquidity'
+    },
+    commNews: {
+      title: '원자재·원유 핵심 이슈 (WTI·금·구리)',
+      summary: 'WTI 유가·구리·금은 인플레이션 기대와 실물 경기(전력·AI 인프라) 수요를 동시에 보여줍니다.',
+      query: 'WTI 유가 금 구리 최신뉴스',
+      ytQuery: 'WTI 유가 구리 금 원자재 설명',
+      tab: 'domains'
+    }
+  };
+
+  window.openGlossaryDrawer = function(key, containerId) {
+    const info = TERM_GLOSSARY[key];
+    if (!info) return;
+    let drawer = document.getElementById('v339GlossaryDrawer');
+    if (!drawer) {
+      drawer = document.createElement('div');
+      drawer.id = 'v339GlossaryDrawer';
+      drawer.className = 'glossary-drawer';
+      const anchor = document.getElementById(containerId) || document.getElementById('top3NewsGrid')?.parentElement;
+      if (anchor) anchor.appendChild(drawer);
+    }
+    drawer.classList.add('open');
+    drawer.innerHTML = `
+      <div class="row-between">
+        <div><span class="badge b-blue">용어·맥락 해설</span> <strong style="font-size:15px;">${info.title}</strong></div>
+        <button class="chip" onclick="document.getElementById('v339GlossaryDrawer').classList.remove('open')">닫기</button>
+      </div>
+      <div class="small mt8" style="font-weight:700;">${info.summary}</div>
+      ${info.detail ? `<div class="small muted mt8">${info.detail}</div>` : ''}
+      <div class="chips mt12">
+        <a class="chip" style="text-decoration:none" target="_blank" href="https://www.google.com/search?q=${encodeURIComponent(info.query)}">📰 중요도순 뉴스 검색 ↗</a>
+        <a class="chip" style="text-decoration:none" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(info.ytQuery)}">📺 유튜브 해설 영상 ↗</a>
+        <button class="btn-primary" style="padding:5px 10px;font-size:11.5px;" onclick="document.querySelector('.nav-btn[data-tab=${info.tab}]')?.click()">해당 탭 Deep 이동 →</button>
+      </div>
+    `;
+    drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  window.runQuickNewsSearch = function(mode) {
+    const inp = document.getElementById('quickNewsSearchInput');
+    const raw = (inp?.value || '삼성전자').trim() || '삼성전자';
+    const q = raw.includes('뉴스') ? raw : `${raw} 최신뉴스 중요도순`;
+    if (mode === 'google') {
+      window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank');
+      return;
+    }
+    const gInp = document.getElementById('globalSearchInput');
+    if (gInp) gInp.value = raw;
+    if (typeof window.runLiveSearch === 'function') {
+      window.runLiveSearch(raw, true);
+    }
+  };
+
+  function enhanceTodayBoards() {
+    // Make KR reasons clickable
+    const ul = document.getElementById('krDirReasons');
+    if (ul) {
+      const items = Array.from(ul.querySelectorAll('li'));
+      const keys = ['ewy', 'sox', 'fx', 'us10y'];
+      items.forEach((li, idx) => {
+        const k = keys[idx] || 'ewy';
+        li.classList.add('kr-reason-item');
+        li.title = '클릭해 용어 설명·유튜브 해설 보기';
+        li.onclick = () => window.openGlossaryDrawer(k, 'krDirReasons');
+      });
+    }
+    // Upgrade Top 3 News cards & buttons
+    const grid = document.getElementById('top3NewsGrid');
+    if (grid) {
+      const cards = Array.from(grid.querySelectorAll('.news-card'));
+      const configs = [
+        { key: 'stockNews', qLabel: '삼성전자 최신뉴스 중요도순', searchArg: '삼성전자', extUrl: 'https://www.google.com/search?q=' + encodeURIComponent('삼성전자 최신뉴스 중요도순') },
+        { key: 'bondNews', qLabel: '채권·금리 최신뉴스 중요도순', searchArg: 'TLT', extUrl: 'https://www.google.com/search?q=' + encodeURIComponent('미국 10년물 국채금리 FOMC 최신뉴스 중요도순') },
+        { key: 'commNews', qLabel: '원유·원자재 최신뉴스 중요도순', searchArg: 'GLD', extUrl: 'https://www.google.com/search?q=' + encodeURIComponent('WTI 유가 금 구리 최신뉴스 중요도순') }
+      ];
+      cards.forEach((card, i) => {
+        const cfg = configs[i];
+        if (!cfg) return;
+        card.onclick = () => window.openGlossaryDrawer(cfg.key, 'top3NewsGrid');
+        const links = card.querySelectorAll('a');
+        if (links[0]) { links[0].href = cfg.extUrl; links[0].textContent = '중요도순 뉴스 ↗'; }
+        const btns = card.querySelectorAll('button, .chip');
+        btns.forEach(b => {
+          if (b.textContent.includes('바로검색')) {
+            b.onclick = (ev) => { ev.stopPropagation(); window.runLiveSearch(cfg.searchArg, true); };
+          }
+        });
+      });
+    }
+    // Fix bottom quick search bar labels
+    const qInp = document.getElementById('quickNewsSearchInput');
+    if (qInp && !qInp.value) qInp.value = '삼성전자';
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(enhanceTodayBoards, 250);
+    setTimeout(enhanceTodayBoards, 1200);
+  });
+})();
+</script>
+
+
+<script>
+(function() {
+  const GM_META = {
+    '^GSPC': { name: 'S&P 500', region: '미국', p: { '1W': '-1.53%', '1M': '-1.83%', '3M': '+2.4%', '6M': '+6.8%', '12M': '+14.2%' }, headline: '고금리(5.20%) 할인율 부담과 AI CapEx 수익화 검증이 맞물리며 차익실현 출회', drivers: ['미 10년물 국채 5.20% 급등으로 성장주 밸류에이션 압박', '연초 지표·실적 발표 앞둔 포지션 축소'], q: 'S&P 500 증시 핵심 뉴스' },
+    '^IXIC': { name: '나스닥 종합', region: '미국', p: { '1W': '-2.14%', '1M': '-0.79%', '3M': '+3.1%', '6M': '+8.5%', '12M': '+18.6%' }, headline: '국채금리 상승에 따른 빅테크·고밸류 멀티플 조정 압력', drivers: ['장기금리 상승 시 미래 현금흐름 할인율 확대', 'AI 반도체·소프트웨어 간 옥석 가리기 진행'], q: 'Nasdaq 증시 핵심 뉴스' },
+    '^DJI': { name: '다우존스 (DJIA)', region: '미국', p: { '1W': '-1.17%', '1M': '-3.39%', '3M': '+0.9%', '6M': '+4.2%', '12M': '+11.1%' }, headline: '산업재·금융주 혼조 속 연준 통화정책 경계감 반영', drivers: ['고금리 지속 시 대출·설비투자 비용 부담', '방어주·배당주 상대 강도 점검 필요'], q: 'Dow Jones 증시 핵심 뉴스' },
+    '^SOX': { name: '필라델피아 반도체', region: '미국', p: { '1W': '-5.00%', '1M': '-2.98%', '3M': '-1.2%', '6M': '+5.4%', '12M': '+16.0%' }, headline: '단기 급등 피로감과 수출·규제 변수로 변동성 확대', drivers: ['장비·메모리·파운드리 차익실현 매물', '국내 HBM·반도체 시초가 심리 연동'], q: '필라델피아 반도체 지수 뉴스' },
+    '^KS11': { name: 'KOSPI', region: '한국', p: { '1W': '-1.8%', '1M': '+1.2%', '3M': '+6.5%', '6M': '+12.0%', '12M': '+24.5%' }, headline: '외국인 야간 한국물(EWY) 심리 부담 vs 1월 실적 기대', drivers: ['반도체·전력기기 대형주 수급 공방', '원/달러 환율 및 외국인 선물 동향 핵심'], q: '코스피 증시 핵심 뉴스' },
+    '^KQ11': { name: 'KOSDAQ', region: '한국', p: { '1W': '-2.3%', '1M': '-4.1%', '3M': '-6.8%', '6M': '-12.5%', '12M': '-20.3%' }, headline: '금리 민감도·수급 쏠림 완화로 종목별 차별화 장세', drivers: ['바이오·로봇·소재 테마 변동성 주의', '실적·현금흐름 우량주 선별 필요'], q: '코스닥 증시 핵심 뉴스' },
+    '^N225': { name: '닛케이 225', region: '아시아', p: { '1W': '-0.9%', '1M': '+1.6%', '3M': '+4.8%', '6M': '+7.9%', '12M': '+15.4%' }, headline: '엔화 변동성·일본은행(BOJ) 금리 경로에 따른 수출주 등락', drivers: ['엔화 강세 전환 시 자동차·기계 마진 압박', '기업 지배구조 개혁·자사주 매입 하방 지지'], q: '닛케이 225 증시 뉴스' },
+    '^TWII': { name: '대만 가권 (TAIEX)', region: '아시아', p: { '1W': '-3.1%', '1M': '-5.4%', '3M': '-2.0%', '6M': '+4.1%', '12M': '-14.1%' }, headline: '파운드리·AI 서버 공급망 단기 조정 여파 반영', drivers: ['글로벌 14대 지수 중 최근 낙폭 상위권 체크', 'TSMC·AI 하드웨어 수주 가이던스 주시'], q: '대만 가권지수 TAIEX 뉴스' },
+    '000001.SS': { name: '상하이종합', region: '아시아', p: { '1W': '+0.4%', '1M': '+1.1%', '3M': '+3.0%', '6M': '+5.2%', '12M': '+9.8%' }, headline: '내수 부양·정책 기대와 부동산·소비 지표 간 줄다리기', drivers: ['정책 모멘텀 유입 시 원자재·철강 반응', '실물 소비 회복 강도 확인 필요'], q: '상하이종합 증시 뉴스' },
+    '^HSI': { name: '항셍 (HSI)', region: '아시아', p: { '1W': '+0.6%', '1M': '+2.2%', '3M': '+4.5%', '6M': '+8.1%', '12M': '+13.4%' }, headline: '중국 빅테크·플랫폼 밸류에이션 및 본토 자금 유입 점검', drivers: ['남향자금(港股通) 순유입 지속 여부', '미·중 통상 이슈 헤드라인 민감'], q: '항셍지수 증시 뉴스' },
+    '^NSEI': { name: '인도 니프티 50', region: '아시아', p: { '1W': '+1.2%', '1M': '+3.5%', '3M': '+6.1%', '6M': '+8.9%', '12M': '+9.6%' }, headline: '내수 성장·제조업 유입으로 글로벌 14대 지수 중 상대 강세', drivers: ['금융·IT·인프라 내수 비중 높음', '루피화·원유 수입 비용 부담은 변수'], q: '인도 니프티50 증시 뉴스' },
+    '^STOXX50E': { name: '유로스톡스 50', region: '유럽', p: { '1W': '-0.5%', '1M': '+0.8%', '3M': '+2.1%', '6M': '+4.7%', '12M': '+10.2%' }, headline: 'ECB 금리 경로·럭셔리/산업재 수출 회복세 반영', drivers: ['미국 금리 상승 파급력 제한적·일부 방어', '유로화 환율과 중국 수요 연동'], q: '유로스톡스 50 증시 뉴스' },
+    '^GDAXI': { name: '독일 DAX', region: '유럽', p: { '1W': '-0.3%', '1M': '+1.4%', '3M': '+3.6%', '6M': '+6.9%', '12M': '+12.8%' }, headline: '방산·전력·산업재 중심 견조세 vs 제조업 PMI 점검', drivers: ['유럽 내 상대적 이익 모멘텀 유지', '에너지 비용·대미 관세 협상 주시'], q: '독일 DAX 증시 뉴스' },
+    '^FTSE': { name: '영국 FTSE 100', region: '유럽', p: { '1W': '+0.2%', '1M': '+0.9%', '3M': '+1.8%', '6M': '+3.9%', '12M': '+8.4%' }, headline: '에너지·원자재·배당주 비중이 높은 방어적 흐름', drivers: ['WTI/브렌트 유가 강세 시 정유·광산주 지지', '파운드화·영란은행 금리 경로 확인'], q: '영국 FTSE 100 증시 뉴스' }
+  };
+
+  function getMetaForCard(card) {
+    const txt = card.textContent || '';
+    for (const [sym, m] of Object.entries(GM_META)) {
+      if (txt.includes(m.name) || txt.includes(sym)) return { sym, ...m };
+    }
+    return { sym: '^GSPC', name: '글로벌 지수', region: '글로벌', p: { '1W': '-', '1M': '-', '3M': '-', '6M': '-', '12M': '-' }, headline: '거시금리·환율·실적 이슈를 함께 확인하세요.', drivers: ['최근 1주~12개월 추세 비교', '원문 뉴스·차트 교차 확인'], q: '글로벌 증시 핵심 뉴스' };
+  }
+
+  window.openGlobalMarketDrawer = function(sym) {
+    const m = GM_META[sym] || { sym, name: sym, region: '글로벌', p: { '1W':'-','1M':'-','3M':'-','6M':'-','12M':'-' }, headline: '시장 이슈 확인 필요', drivers: ['지수·환율·금리 변수 점검'], q: sym + ' 증시 뉴스' };
+    const grid = document.getElementById('globalMarketsGrid');
+    if (!grid) return;
+    let drawer = document.getElementById('gmIssueDrawer');
+    if (!drawer) {
+      drawer = document.createElement('div');
+      drawer.id = 'gmIssueDrawer';
+      drawer.className = 'gm-drawer';
+      grid.parentElement.appendChild(drawer);
+    }
+    drawer.classList.add('open');
+    const pBoxes = Object.entries(m.p).map(([k, v]) => {
+      const isNeg = String(v).startsWith('-');
+      const isPos = String(v).startsWith('+');
+      return `<div class="gm-period-box"><div class="small muted">${k}</div><div style="font-size:15px;font-weight:800;color:${isNeg?'var(--red)':(isPos?'var(--green)':'var(--text)')}">${v}</div></div>`;
+    }).join('');
+    drawer.innerHTML = `
+      <div class="row-between">
+        <div><span class="badge b-blue">${m.region}</span> <strong style="font-size:17px;">${m.name} (${m.sym}) 이슈·기간별 상세</strong></div>
+        <button class="chip" onclick="document.getElementById('gmIssueDrawer').classList.remove('open')">닫기</button>
+      </div>
+      <div class="diag-bar mt8"><span>📰 <strong>핵심 헤드라인:</strong></span><span>${m.headline}</span></div>
+      <div class="gm-period-grid">${pBoxes}</div>
+      <ul class="small mt12" style="padding-left:18px;line-height:1.7;">${m.drivers.map(d => `<li>${d}</li>`).join('')}</ul>
+      <div class="chips mt12">
+        <a class="chip" style="text-decoration:none" target="_blank" href="https://www.google.com/search?q=${encodeURIComponent(m.q)}">📰 핵심 이슈 뉴스 검색 ↗</a>
+        <a class="chip" style="text-decoration:none" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.name + ' 증시 전망 설명')}">📺 유튜브 해설 ↗</a>
+        <a class="chip" style="text-decoration:none" target="_blank" href="https://finance.yahoo.com/quote/${encodeURIComponent(m.sym)}">🟣 Yahoo 차트 ↗</a>
+      </div>
+    `;
+    drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  function enhanceGlobalMarketCards() {
+    const grid = document.getElementById('globalMarketsGrid');
+    if (!grid) return;
+    grid.querySelectorAll('.gm-card').forEach(card => {
+      const meta = getMetaForCard(card);
+      if (!card.querySelector('.gm-periods')) {
+        const pDiv = document.createElement('div');
+        pDiv.className = 'gm-periods';
+        pDiv.innerHTML = Object.entries(meta.p).map(([k, v]) => `<span class="gm-p-pill">${k} ${v}</span>`).join('');
+        const links = card.querySelector('.gm-links');
+        if (links) card.insertBefore(pDiv, links);
+        else card.appendChild(pDiv);
+      }
+      card.onclick = () => window.openGlobalMarketDrawer(meta.sym);
+      card.querySelectorAll('a, button').forEach(el => {
+        if (el.textContent.includes('상세')) {
+          el.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); window.openGlobalMarketDrawer(meta.sym); };
+        }
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(enhanceGlobalMarketCards, 300);
+    setTimeout(enhanceGlobalMarketCards, 1300);
+  });
+})();
+</script>
+
+
+<script>
+(function() {
+  const FACTOR_META = {
+    stock: {
+      name: '주식 (S&P 500)', badge: '하락 추세 · 방어 우위', badgeCls: 'b-red',
+      trendReason: '미국 10년물 국채금리 상승(5%대 경계)으로 성장주 할인율 부담이 커졌고, 연초 빅테크 실적·CapEx 검증을 앞두고 차익실현 매물이 출회되었습니다.',
+      duration: '일반적으로 금리 급등기 단기 조정은 2~6주 내외 지속되는 경향이 있으며, 1월 중순 CPI·실적 시즌 통과 여부가 분수령입니다.',
+      reversalSignals: [
+        'S&P 500이 20일 이동평균선을 거래량 동반해 재돌파하고 3거래일 이상 안착',
+        '미 10년물 국채금리가 4.5% 아래로 하향 안정화',
+        '필라델피아 반도체(SOX) 및 나스닥이 2거래일 이상 동반 강세 전환'
+      ],
+      changeBasis: '위 3개 신호 중 2개 이상 충족 시 "단기 하락 추세 종료 → 반등/중립 전환"으로 판정',
+      query: 'S&P 500 나스닥 반등 조건 전망', ytQuery: 'S&P 500 금리 주식 추세 전환 설명', tab: 'cycle30'
+    },
+    bond: {
+      name: '채권 (장기채 TLT)', badge: '하락 추세 · 금리 경계', badgeCls: 'b-red',
+      trendReason: '재정적자·국채 발행 부담과 인플레이션 재자극 우려가 맞물려 장기 금리가 오르며(채권 가격 하락) 주식과 동반 약세를 보였습니다.',
+      duration: '연준(FOMC)의 추가 인하 신호나 고용 지표 둔화가 확인되기 전까지 수주~수개월 박스권·약세 압력이 이어질 수 있습니다.',
+      reversalSignals: [
+        '미국 비농업 고용(NFP)·CPI가 시장 예상치를 하회하며 금리 인하 기대 부활',
+        '미 10년물 국채금리가 직전 저점(4.3~4.5%)을 하향 이탈',
+        '장기채(TLT)가 20일선을 회복하고 거래량이 늘어나는 바닥 다지기 출현'
+      ],
+      changeBasis: '근원 CPI 둔화 + 10년물 금리 4.5% 하회 시 "채권 약세 종료 → 헤지 기능 복원"으로 판정',
+      query: '미국 장기채 TLT 전망 FOMC', ytQuery: '미국 장기채 TLT 금리 관계 설명', tab: 'liquidity'
+    },
+    rate: {
+      name: '금리 (미 10년물)', badge: '상승 추세 · 성장주 압박', badgeCls: 'b-amber',
+      trendReason: '견조한 미국 경기·고용, 관세·유가발 물가 경계, 연준의 신중한 금리 인하 스탠스가 장기금리 상방을 밀어올리고 있습니다.',
+      duration: '물가·고용 지표가 명확히 식기 전까지 4.5~5.2%의 높은 변동성 구간이 1~3개월 이어질 가능성이 있습니다.',
+      reversalSignals: [
+        '연준(FOMC) 의사록·발언에서 대차대조표(QT) 축소 또는 비둘기파(완화) 톤 전환',
+        '미국 10년물 국채 입찰 수요(응찰률) 호조로 기간프리미엄 진정',
+        'WTI 유가가 $75 아래로 하락하며 기대인플레이션(BEI) 안정'
+      ],
+      changeBasis: '10년물 4.5% 하회 안착 및 20일선 하향 돌파 시 "금리 상승 압박 완화"로 판정',
+      query: '미국 10년물 국채금리 상승 원인 전망', ytQuery: '미국 10년물 국채금리 주식 영향', tab: 'liquidity'
+    },
+    comm: {
+      name: '원자재 (PDBC)', badge: '단기 조정 · 변동성 주의', badgeCls: 'b-amber',
+      trendReason: '강달러 부담과 중국 실물 수요 회복 지연 우려로 구리·농산물 등 비에너지 원자재 바스켓이 단기 조정을 받았습니다.',
+      duration: '달러 인덱스(DXY) 고점이 꺾이거나 중국 부양책이 발표되기 전까지 몇 주간 등락 장세가 예상됩니다.',
+      reversalSignals: [
+        '달러 인덱스(DXY)가 103 아래로 하락하며 비달러 자산 매수세 유입',
+        '중국 제조업 PMI가 기준선(50)을 상회하고 구리 가격이 반등',
+        '구리/금 비율이 20일 이동평균선을 상향 돌파'
+      ],
+      changeBasis: '구리 강세 + DXY 약세 동반 시 "실물 경기 확장 전환 신호"로 판정',
+      query: '원자재 PDBC 구리 가격 전망', ytQuery: '구리 금 비율 경기 판단 방법', tab: 'domains'
+    },
+    oil: {
+      name: '원유 (WTI)', badge: '횡보·반등 · 물가 변수', badgeCls: 'b-amber',
+      trendReason: '지정학 긴장 및 OPEC+ 감산 이슈가 하단을 지지하나, 글로벌 경기 둔화 우려가 상단을 제한하며 급등락하고 있습니다.',
+      duration: '중동·러시아 공급 차질 뉴스가 진정되지 않으면 $75~$85 박스권이 당분간 지속될 가능성이 높습니다.',
+      reversalSignals: [
+        'WTI가 $85를 돌파해 안착 시 → 인플레이션 재점화(주식·채권 경고)',
+        'WTI가 $75 아래로 내려가 안착 시 → 기업 원가·물가 안정(주식 우호)',
+        '미국 원유 재고가 연속 증가하며 공급 여유 확인'
+      ],
+      changeBasis: '종가 기준 $85 상향 돌파(위험) 또는 $75 하향 안착(안정)으로 국면 변화 판정',
+      query: 'WTI 국제유가 전망 OPEC', ytQuery: '국제유가 WTI 인플레이션 주식 영향', tab: 'domains'
+    },
+    gold: {
+      name: '금 (GLD)', badge: '하락·숨고르기 · 장기 방어', badgeCls: 'b-blue',
+      trendReason: '미국 실질금리(명목금리−기대인플레) 상승과 초강달러가 이자 없는 실물 금에 단기 차익실현 압력을 가하고 있습니다.',
+      duration: '금리 급등세가 진정되는 2~8주간 숨고르기 후, 각국 중앙은행 매입 수요가 하단을 받치는 흐름이 일반적입니다.',
+      reversalSignals: [
+        '미국 실질금리(10Y TIPS)가 고점에서 꺾이며 하락 전환',
+        '달러 인덱스(DXY) 약세 전환 또는 지정학 리스크 재부각',
+        'GLD가 20일·50일 이동평균선을 거래량 동반해 재탈환'
+      ],
+      changeBasis: '실질금리 하락 + GLD 20일선 회복 시 "안전자산 방어·상승 추세 복귀"로 판정',
+      query: '국제 금 시세 GLD 전망', ytQuery: '금투자 GLD 실질금리 관계 설명', tab: 'domains'
+    }
+  };
+
+  function detectFactorKey(card) {
+    const t = (card.textContent || '').toLowerCase();
+    if (t.includes('주식') || t.includes('s&p')) return 'stock';
+    if (t.includes('채권') || t.includes('tlt')) return 'bond';
+    if (t.includes('금리') || t.includes('10년물')) return 'rate';
+    if (t.includes('원자재') || t.includes('pdbc')) return 'comm';
+    if (t.includes('원유') || t.includes('wti')) return 'oil';
+    if (t.includes('금 (') || t.includes('gld')) return 'gold';
+    return 'stock';
+  }
+
+  window.openFactorDrawer = function(key) {
+    const m = FACTOR_META[key];
+    const grid = document.getElementById('factorFlowGrid');
+    if (!m || !grid) return;
+    let drawer = document.getElementById('factorDetailDrawer');
+    if (!drawer) {
+      drawer = document.createElement('div');
+      drawer.id = 'factorDetailDrawer';
+      drawer.className = 'factor-drawer';
+      grid.parentElement.insertBefore(drawer, grid.nextSibling);
+    }
+    drawer.classList.add('open');
+    drawer.innerHTML = `
+      <div class="row-between">
+        <div><span class="badge ${m.badgeCls}">${m.badge}</span> <strong style="font-size:16px;">${m.name} — 추세 원인·지속 기간·전환 신호</strong></div>
+        <button class="chip" onclick="document.getElementById('factorDetailDrawer').classList.remove('open')">닫기</button>
+      </div>
+      <div class="ff-meta-grid">
+        <div class="ff-meta-box"><strong>📉/📈 현재 추세 원인</strong><br>${m.trendReason}</div>
+        <div class="ff-meta-box"><strong>⏳ 예상 지속 기간</strong><br>${m.duration}</div>
+        <div class="ff-meta-box" style="border-left:3px solid var(--green);"><strong>✅ 국면 변화 판단 기준</strong><br>${m.changeBasis}</div>
+      </div>
+      <div class="concept-item mt8" style="border-left:3px solid var(--accent);">
+        <strong>🔄 상승(또는 반전) 추세 전환 시 체크할 신호 3가지</strong>
+        <ul style="padding-left:18px;margin-top:4px;line-height:1.65;">${m.reversalSignals.map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>
+      <div class="chips mt12">
+        <a class="chip" style="text-decoration:none" target="_blank" href="https://www.google.com/search?q=${encodeURIComponent(m.query)}">📰 최신 뉴스·전망 검색 ↗</a>
+        <a class="chip" style="text-decoration:none" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.ytQuery)}">📺 유튜브 해설 영상 ↗</a>
+        <button class="btn-primary" style="padding:5px 10px;font-size:11.5px;" onclick="document.querySelector('.nav-btn[data-tab=${m.tab}]')?.click()">해당 탭 Deep 이동 →</button>
+      </div>
+    `;
+    drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  function bindFactorCards() {
+    const grid = document.getElementById('factorFlowGrid');
+    if (!grid) return;
+    grid.querySelectorAll('.factor-card').forEach(card => {
+      const k = detectFactorKey(card);
+      card.title = '클릭해 추세 원인·지속 기간·전환 신호 보기';
+      card.onclick = () => window.openFactorDrawer(k);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(bindFactorCards, 300);
+    setTimeout(bindFactorCards, 1300);
+  });
+})();
+</script>
 
 </body>
 </html>
